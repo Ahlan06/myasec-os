@@ -1,0 +1,83 @@
+# Myasec OS — Cahier des charges
+
+Version de cadrage 1.0 · Cible produit 1.0 « Genesis » · Projet en préparation
+
+## 1. Promesse et périmètre
+
+Une étudiante doit pouvoir démarrer une VM sans réseau, ouvrir un terminal et analyser une capture réseau locale. Un ingénieur doit pouvoir installer le même environnement sur SSD puis ajouter les outils de son fournisseur cloud. Ces deux parcours doivent fonctionner sans commande de configuration obligatoire.
+
+La première cible est un PC ou une VM x86-64 en UEFI. Le support ARM64, notamment Apple Silicon, vient après la validation de cette cible. Le projet est gratuit et open source. Aucun compte Myasec ne sera requis.
+
+Le terme « hybride » désigne ici une base utilisable hors connexion et des profils téléchargeables. La possibilité de démarrer depuis une clé USB doit être testée séparément.
+
+## 2. Critères du premier jalon — 0.1 Alpha
+
+L’équipe produit une ISO avec Archiso sur un hôte Arch Linux x86-64. Dans une VM QEMU/KVM en UEFI, réseau débranché et sans disque cible, le choix par défaut doit atteindre automatiquement une session live interactive. Le clavier fonctionne, la machine peut s’éteindre proprement et un second démarrage réussit.
+
+Une console suffit à ce jalon. Conserver la commande de construction, la liste des paquets et versions, la somme SHA-256 et le compte rendu du test A01. KDE, l’installation sur disque, les profils métiers et le travail graphique ne bloquent pas cette première preuve.
+
+## 3. Parcours utilisateur cible
+
+| Étape | Comportement attendu | Critère de validation |
+| --- | --- | --- |
+| Démarrage | Proposer Essayer, Installer, mode graphique de secours, diagnostic, système existant si détecté, redémarrage et arrêt | Essayer est le choix par défaut et ne modifie aucun disque cible |
+| Accueil | Choisir français ou anglais, clavier et fuseau horaire avec valeurs proposées | La saisie se teste avant de créer le compte |
+| Réseau | Proposer Ethernet ou Wi-Fi et une option visible pour continuer hors ligne | Débrancher le réseau ne bloque jamais la base |
+| Disque | Présenter les disques par modèle et capacité, puis les choix guidé, coexistence ou manuel | Aucun effacement présélectionné. Le récapitulatif nomme les partitions touchées |
+| Protection | Proposer LUKS pour les données du système installé et expliquer le rôle de la phrase secrète | Confirmer la saisie et préciser les éléments non chiffrés, dont la partition EFI |
+| Logiciels | Afficher la base incluse, les profils cumulables, l’espace nécessaire et le volume à télécharger | Les doublons sont éliminés et les choix en attente sont conservés hors ligne |
+| Compte | Créer un utilisateur administrateur via sudo | Root verrouillé, aucun mot de passe live réutilisé |
+| Confirmation | Résumer disque, opérations, chiffrement et logiciels | Annuler avant confirmation laisse intact le partitionnement |
+| Fin | Afficher la progression, les erreurs utiles et le choix de redémarrer | Après retrait de l’ISO, le compte ouvre Plasma sans terminal |
+
+**Dual boot Windows.** Préserver les partitions Windows et les fichiers EFI existants. Si le redimensionnement est incertain, si le volume est verrouillé ou si l’état de Windows empêche une opération sûre, suspendre cette option et expliquer comment préparer un espace libre. Ne jamais basculer automatiquement vers l’effacement. Tester le démarrage des deux systèmes sur disques de test sauvegardés.
+
+**Matériel.** Détecter Intel, AMD, NVIDIA et les périphériques virtuels. Sélectionner les pilotes compatibles disponibles, expliquer tout téléchargement ou composant soumis à des conditions particulières et conserver un démarrage graphique de secours. Ne pas promettre la prise en charge de Secure Boot avant validation de la chaîne signée.
+
+## 4. Architecture retenue
+
+| Domaine | Choix |
+| --- | --- |
+| Base | Arch Linux rolling release, Pacman, noyau courant et Linux LTS de secours sur le système installé |
+| Démarrage et stockage | GRUB, UEFI, Btrfs avec compression Zstd par défaut, LUKS en option |
+| Bureau | KDE Plasma 6, Wayland, SDDM, PipeWire, NetworkManager, BlueZ |
+| Distribution | Archiso, Calamares, dépôt Myasec signé, Flatpak en complément, AUR facultatif avec avertissement |
+| Développement | Qt 6 et QML, scripts Bash et Python, automatisation GitHub Actions |
+| Langues | Développement en anglais, parcours utilisateur et documentation publique en français et anglais |
+
+Le [catalogue](../profiles/catalog.md) fixe la sélection fonctionnelle. Les outils essentiels doivent fonctionner depuis l’image, dans la limite des services distants dont ils dépendent. Les clients cloud ne contiennent aucun identifiant. Un téléchargement interrompu doit pouvoir reprendre sans réinstaller le système. Les services lourds restent arrêtés tant que l’utilisateur ne les demande pas.
+
+## 5. Sécurité et restauration
+
+- Aucune télémétrie ni collecte par défaut. Les journaux de diagnostic restent locaux et les secrets sont masqués avant export.
+- Pare-feu actif, connexions entrantes non sollicitées bloquées et serveur SSH arrêté. Activer AppArmor avec des profils testés. Ne pas ajouter automatiquement un utilisateur à un groupe donnant un accès équivalent à root.
+- Vérifier les signatures des paquets. Avant une mise à jour système, créer un instantané Btrfs et contrôler l’espace disponible. En cas d’échec, suspendre l’opération et proposer une action compréhensible.
+- Permettre de restaurer un état cohérent du système, du noyau et de ses modules même si le bureau ne démarre plus. Isoler les données personnelles du retour arrière. Les instantanés ne remplacent pas une sauvegarde externe.
+- Publier chaque ISO distribuée avec sa somme SHA-256, sa signature, l’empreinte de la clé de vérification et les limites connues. Garder les clés privées hors du dépôt et des images.
+
+## 6. Applications et identité
+
+La V1 comprend Welcome, Center, Store, Update, Recovery et Toolbox. Leurs [responsabilités](../apps/README.md) peuvent être regroupées dans une interface commune. La V2 prévoit AI, Lab et Connect. L’assistant sera facultatif, local avec Ollama ou connecté à une API sur consentement explicite. Aucun secret ni fichier ne sera envoyé implicitement.
+
+Le design est reporté. Conserver Plasma standard pour les premiers tests graphiques. La direction ultérieure est un bureau Liquid Glass original avec barre supérieure, dock flottant, modes clair et sombre et effets réduits en VM. Les maquettes, le logo, Plymouth et le thème SDDM ne conditionnent pas le démarrage. Toute ressource graphique doit être autorisée à la redistribution.
+
+## 7. Validation et publication
+
+Objectifs à mesurer, sans garantie à ce stade. Minimum visé de 2 cœurs, 4 Gio de RAM, 40 Gio de disque et 1280 × 720. Configuration recommandée de 4 à 8 cœurs, 16 Gio, 100 Gio et 1920 × 1080. Mesurer séparément la base et les profils volumineux.
+
+Tester d’abord QEMU/KVM, puis VirtualBox, VMware, Proxmox et Hyper-V. Tester ensuite sur des PC Intel et AMD avec GPU Intel, AMD et NVIDIA. Pour chaque combinaison, publier le résultat observé et distinguer les configurations non testées.
+
+| Version | Condition de passage |
+| --- | --- |
+| 0.1 Alpha | Démarrage live reproductible selon A01 |
+| 0.2 Alpha | Session Plasma fonctionnelle, y compris sans accélération 3D |
+| 0.3 Alpha | Installation graphique hors ligne sur disque virtuel vierge |
+| 0.4 Alpha | Base métier disponible et profils installables |
+| 0.5 Alpha | Welcome et Store gèrent le premier démarrage et la reprise |
+| 0.6 Alpha | Sécurité, mises à jour et restauration vérifiées |
+| 0.7 Beta | Mesures de ressources et matrice des VM publiées |
+| 0.8 Beta | Pilotes, SSD, chiffrement et dual boot testés |
+| 0.9 RC | Parcours bilingues, applications V1, licences et signatures vérifiés |
+| 1.0 Genesis | Tests bloquants réussis, guide de dépannage et téléchargement officiel disponibles |
+
+Le site officiel présentera les téléchargements vérifiables, les guides FR/EN, le catalogue, les notes de version et la feuille de route. GitHub Issues et Discussions serviront au suivi public. Un espace Discord est prévu ultérieurement. Aucun service externe n’est requis pour utiliser le système localement.

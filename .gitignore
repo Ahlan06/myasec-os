@@ -1,0 +1,16 @@
+/build/
+/out/
+/work/
+*.iso
+*.img
+*.qcow2
+*.vmdk
+*.vdi
+*.ova
+*.pkg.tar.*
+.env
+.env.*
+*.key
+*.pem
+.DS_Store
+__pycache__/

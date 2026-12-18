@@ -1,0 +1,17 @@
+# Acceptance matrix
+
+All cases are pending. Record the Git revision, ISO SHA-256, firmware, hypervisor or hardware, RAM, CPU, graphics, network state, locale, observed result and evidence for each run. Mark pass, fail or blocked. Use disposable disks and synthetic data.
+
+| ID | Setup and action | Pass condition |
+| --- | --- | --- |
+| A01 | QEMU/KVM x86-64, UEFI, Secure Boot off, 2 vCPU, 4 GiB, no NIC or target disk. Boot from ISO twice using defaults. Run uname -m and poweroff in the live console. | Both boots reach an interactive shell without network prompts, report x86_64 and shut down cleanly |
+| A02 | Boot Plasma with and without 3D acceleration | Desktop, keyboard, terminal and safe graphics work |
+| A03 | Install offline onto a blank 40 GiB virtual disk. Detach ISO and reboot | User reaches Plasma, sudo works, live account absent, core tools available |
+| A04 | Cancel at final confirmation on a disk with test data | Partition table and test data checksums unchanged |
+| A05 | Install alongside a disposable Windows UEFI installation, then repeat with a locked volume | Both systems boot in the first case. Unsafe resize is blocked in the second |
+| A06 | Install with LUKS and test wrong and correct passphrases | Wrong phrase denies access. Correct phrase unlocks the target and boots |
+| A07 | Select overlapping profiles offline, reconnect and interrupt download | Base remains usable. Retry completes without duplicates |
+| A08 | Update, create a personal file, then restore from rescue media | Previous kernel and modules boot together. Personal file survives |
+| A09 | Inspect fresh boot, active listeners, firewall, AppArmor and outbound traffic | No telemetry, incoming SSH or unrequested heavy services. Security policy enforced |
+| A10 | Repeat standard install in French and English | No terminal needed, correct keyboard and locale persist |
+| A11 | Verify release signature and digest, then change a copy of the image | Authentic artifact passes, altered copy fails |

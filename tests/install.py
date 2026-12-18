@@ -72,7 +72,20 @@ def guest(tmp, installing):
                                 raise RuntimeError(response)
                             time.sleep(.13)
             yield tty.sendall, wait, keys, monitor
-            if vm.wait(timeout=90) != 0:
+            # Keep draining the serial socket while the kernel writes shutdown logs.
+            deadline = time.monotonic() + 100
+            tail = b""
+            while vm.poll() is None and time.monotonic() < deadline:
+                try:
+                    block = tty.recv(65536)
+                    if not block:
+                        break
+                    tail = (tail + block)[-1800:]
+                except socket.timeout:
+                    pass
+            if vm.poll() is None and time.monotonic() >= deadline:
+                print(tail.decode(errors="replace"))
+            if vm.wait(timeout=10) != 0:
                 raise RuntimeError("VM shutdown failed")
         except Exception:
             if vm.poll() is None and Path(monitor).exists():
@@ -126,7 +139,12 @@ with tempfile.TemporaryDirectory() as name:
         capture(qmp, "finished")
         # Calamares has Restart now selected. -no-reboot stops QEMU on reset.
         keys("alt-d")
-        # QEMU exits cleanly on guest restart, even if firmware omits a serial message.
+        # Fall back to the desktop power action if logout was inhibited.
+        time.sleep(6)
+        try:
+            send(b"systemctl --no-ask-password poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
+        except BrokenPipeError:
+            pass
     with guest(tmp, False) as (send, wait, keys, qmp):
         wait(b"login:", 300)
         send(b"tester\n")

@@ -1,31 +1,78 @@
-"""A01: boot twice with fresh UEFI variables, no network and no target disk."""
+"""Boot twice offline, exercise the Wayland session and capture the display."""
+import base64
 import os
 from pathlib import Path
 import selectors
 import shutil
+import socket
 import subprocess
 import tempfile
 import time
 
 out = Path("out")
-iso = out / "myasec-os-0.1-alpha-x86_64.iso"
+iso = out / "myasec-os-0.2-alpha-x86_64.iso"
 firmware = Path("/usr/share/OVMF")
+kvm = os.access("/dev/kvm", os.R_OK | os.W_OK)
+# Run from the serial session as the same unprivileged user as Plasma.
+probe = r"""
+test -d /sys/firmware/efi && printf 'A01:%s:%s:%s\n' "$(uname -m)" "$(uname -n)" "$(id -u)"
+export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+for i in {1..90}; do
+  if systemctl --user is-active --quiet plasma-plasmashell.service && busctl --user status org.kde.plasmashell >/dev/null 2>&1 && busctl --user status org.kde.KWin >/dev/null 2>&1; then break; fi
+  sleep 2
+done
+systemctl --user --failed
+systemctl --user show-environment | grep WAYLAND_DISPLAY
+export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n 's/^WAYLAND_DISPLAY=//p')
+test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" || exit 1
+export QT_QPA_PLATFORM=wayland
+dolphin "$HOME" &
+konsole --separate -e bash -c 'echo "Myasec OS 0.2 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
+for i in {1..60}; do
+  if test -e "$XDG_RUNTIME_DIR/konsole-ready" && busctl --user list | grep -q '^org.kde.dolphin' && busctl --user status org.kde.plasmashell >/dev/null && busctl --user status org.kde.KWin >/dev/null; then
+    printf 'A02:%s\n' desktop-ready
+    break
+  fi
+  sleep 2
+done
+"""
+
+
+def capture(path, attempt):
+    with socket.socket(socket.AF_UNIX) as sock:
+        sock.settimeout(15)
+        sock.connect(path)
+        sock.recv(4096)
+        target = (out / f"desktop-{attempt}.ppm").resolve()
+        sock.sendall(f"screendump {target}\n".encode())
+        buf = b""
+        while b"(qemu)" not in buf:
+            chunk = sock.recv(4096)
+            if not chunk:
+                break
+            buf += chunk
+        if not target.exists() or target.stat().st_size < 100000:
+            raise RuntimeError("Display capture failed")
 
 
 def boot(attempt):
     with tempfile.TemporaryDirectory() as tmp, (out / f"boot-{attempt}.log").open("wb") as log:
         nvram = shutil.copy(firmware / "OVMF_VARS_4M.fd", tmp)
-        cmd = ["qemu-system-x86_64", "-machine", "q35,accel=tcg", "-cpu", "max",
-               "-smp", "2", "-m", "4096", "-nic", "none", "-display", "none",
-               "-serial", "stdio", "-monitor", "none", "-no-reboot",
+        monitor = tmp + "/monitor"
+        cmd = ["qemu-system-x86_64", "-machine", "q35", "-accel", "kvm" if kvm else "tcg",
+               "-cpu", "host" if kvm else "max", "-smp", "2", "-m", "4096",
+               "-nic", "none", "-display", "none", "-vga", "virtio" if attempt == 1 else "std",
+               "-device", "qemu-xhci", "-device", "usb-tablet",
+               "-serial", "stdio", "-monitor", f"unix:{monitor},server,nowait", "-no-reboot",
                "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}/OVMF_CODE_4M.fd",
                "-drive", f"if=pflash,format=raw,file={nvram}", "-cdrom", str(iso)]
+        print("Starting", cmd, flush=True)
         with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT) as vm, selectors.DefaultSelector() as sel:
             sel.register(vm.stdout, selectors.EVENT_READ)
-            deadline = time.monotonic() + 300
+            deadline = time.monotonic() + (330 if kvm else 1100)
             data = b""
-            sent = False
+            sent = ready = False
             try:
                 while time.monotonic() < deadline:
                     if not sel.select(1):
@@ -36,19 +83,27 @@ def boot(attempt):
                     log.write(chunk)
                     log.flush()
                     data += chunk
-                    if not sent and b"Temporary root session" in data:
-                        time.sleep(1)
-                        vm.stdin.write(b"test -d /sys/firmware/efi && printf 'A01:%s:%s:%s\\n' \"$(uname -m)\" \"$(uname -n)\" \"$(id -u)\" && poweroff\n")
+                    if not sent and b"0.2 Alpha | Live console" in data:
+                        time.sleep(2)
+                        payload = base64.b64encode(probe.encode())
+                        vm.stdin.write(b"echo " + payload + b" | base64 -d | bash\n")
                         vm.stdin.flush()
                         sent = True
+                    if not ready and b"A02:desktop-ready" in data:
+                        time.sleep(6)
+                        capture(monitor, attempt)
+                        vm.stdin.write(b"systemctl poweroff\n")
+                        vm.stdin.flush()
+                        ready = True
                 else:
-                    raise TimeoutError("UEFI boot or shutdown timed out")
-                if (vm.wait(timeout=10) != 0 or b"A01:x86_64:myasec-live:0" not in data
-                        or b"Power down" not in data):
-                    raise RuntimeError("Missing live UEFI shell proof or QEMU error")
-                print(f"A01 boot {attempt} passed")
+                    capture(monitor, attempt)
+                    raise TimeoutError("Desktop boot or shutdown timed out")
+                if (vm.wait(timeout=10) != 0 or b"A01:x86_64:myasec-live:1000" not in data
+                        or not ready or b"Power down" not in data):
+                    raise RuntimeError("Missing UEFI, desktop or shutdown proof")
+                print(f"A01/A02 boot {attempt} passed", flush=True)
             except Exception:
-                print(data[-2500:].decode(errors="replace"))
+                print(data[-3500:].decode(errors="replace"))
                 raise
             finally:
                 if vm.poll() is None:

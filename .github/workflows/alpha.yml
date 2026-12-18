@@ -1,4 +1,4 @@
-name: Myasec OS 0.1 Alpha
+name: Myasec OS 0.2 Alpha
 on:
   workflow_dispatch:
   push:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   alpha:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,10 +24,11 @@ jobs:
       - name: Install VM tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf
-      - name: Verify checksum and boot twice offline
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf acl
+      - name: Verify checksum and boot Plasma twice offline
         run: |
           (cd out && sha256sum -c SHA256SUMS)
+          if test -c /dev/kvm; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
           python3 tests/boot.py
       - uses: actions/upload-artifact@v4
         if: always()
@@ -35,11 +36,12 @@ jobs:
           name: alpha-evidence
           path: |
             out/*.log
+            out/*.ppm
             out/*.txt
             out/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: myasec-os-0.1-alpha-x86_64
+          name: myasec-os-0.2-alpha-x86_64
           compression-level: 0
           path: |
             out/*.iso

@@ -31,11 +31,23 @@ jobs:
         with:
           path: cache
           key: ${{ steps.calcache.outputs.cache-primary-key }}
+      - uses: actions/cache/restore@v4
+        id: imagecache
+        if: github.event_name == 'push'
+        with:
+          path: out
+          key: iso03-${{ hashFiles('iso/**', 'installer/**', '.github/workflows/alpha.yml') }}
       - name: Assemble live image
+        if: steps.imagecache.outputs.cache-hit != 'true'
         run: |
           docker run --rm --privileged -v "$PWD:/src:ro" -v "$PWD/out:/build/out" -v "$PWD/cache:/build/cache:ro" -w /build archlinux:base bash -ec '
             pacman -Syu --noconfirm archlinux-keyring archiso
             bash /src/iso/build.sh'
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'push' && steps.imagecache.outputs.cache-hit != 'true'
+        with:
+          path: out
+          key: ${{ steps.imagecache.outputs.cache-primary-key }}
       - name: Install VM tools
         run: |
           sudo apt-get update

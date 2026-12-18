@@ -7,6 +7,7 @@ image=/run/archiso/bootmnt/arch/x86_64/airootfs.sfs
 exec >>/var/log/myasec-install.log 2>&1
 trap 'echo "Failed at line $LINENO"' ERR
 blank() {
+    set -x
     test -d /sys/firmware/efi
     systemd-detect-virt --vm
     lsblk -dnpo NAME,TYPE,SIZE
@@ -19,7 +20,8 @@ blank() {
     [[ $(lsblk -nrpo NAME "$d" | wc -l) == 1 ]]
     sig=$(wipefs -n --noheadings -o TYPE "$d")
     [[ -z $sig && $(blockdev --getro "$d") == 0 ]]
-    ! mountpoint -q "$target" || exit 1
+    if mountpoint -q "$target"; then exit 1; fi
+    set +x
 }
 case "${1:-}" in
 check)

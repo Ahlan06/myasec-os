@@ -48,11 +48,11 @@ def guest(tmp, installing):
                         break
                     data += chunk
                     if b"Failed at line " in data:
-                        print(data[-1800:].decode(errors="replace"))
+                        print(data[-5000:].decode(errors="replace"))
                         raise RuntimeError("Deployment failed")
                     if marker in data:
                         return
-                print(data[-1700:].decode(errors="replace"))
+                print(data[-5000:].decode(errors="replace"))
                 raise TimeoutError(marker)
             def keys(*seq):
                 with socket.socket(socket.AF_UNIX) as q:
@@ -97,7 +97,9 @@ with tempfile.TemporaryDirectory() as name:
         wait(b"GUI:ready", 300)
         time.sleep(6)
         send(b"systemd-run --user --unit=myasec-install /usr/bin/sudo -n /usr/bin/bash /usr/local/lib/myasec/launch\n")
-        time.sleep(7)
+        send(b"for i in {1..100}; do if test -f /var/log/myasec-install.log; then sleep 3; cat /var/log/myasec-install.log; tail /var/log/myasec-launch.log; printf 'A03:%s\\n' started; break; fi; sleep 1; done\n")
+        wait(b"A03:started", 110)
+        time.sleep(3)
         capture(qmp, "target")
         keys("left", "ret")
         time.sleep(7)

@@ -29,7 +29,7 @@ check)
 prepare)
     blank
     [[ $d == "$(cat "$state/disk")" ]]
-    cmp "$state/seq" "/sys/class/block/${d##*/}/diskseq"
+    [[ $(cat "$state/seq") == "$(cat "/sys/class/block/${d##*/}/diskseq")" ]]
     sgdisk -n 1:0:+1G -t 1:ef00 -n 2:0:0 -t 2:8300 "$d"
     partprobe "$d"
     udevadm settle
@@ -56,7 +56,7 @@ prepare)
 finish)
     mountpoint -q "$target"
     mountpoint -q "$target/boot/efi"
-    cp "$target"/usr/lib/modules/*/vmlinuz "$target/boot/vmlinuz-linux"
+    cp /run/archiso/bootmnt/arch/boot/x86_64/vmlinuz-linux "$target/boot/vmlinuz-linux"
     chroot "$target" mkinitcpio -k "$(uname -r)" -g /boot/initramfs-linux.img
     chroot "$target" grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram
     echo 'GRUB_CMDLINE_LINUX_DEFAULT="console=tty0 console=ttyS0,115200n8"' >> "$target/etc/default/grub"

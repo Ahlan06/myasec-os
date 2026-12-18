@@ -115,5 +115,6 @@ def boot(attempt):
                     vm.kill()
 
 
-for index in (1, 2):
-    boot(index)
+if __name__ == "__main__":
+    for index in (1, 2):
+        boot(index)

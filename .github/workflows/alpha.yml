@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['iso/**', 'installer/**', 'tests/boot.py', '.github/workflows/alpha.yml']
+    paths: ['iso/**', 'installer/**', 'tests/*.py', '.github/workflows/alpha.yml']
 permissions:
   contents: read
 jobs:
@@ -45,6 +45,8 @@ jobs:
           (cd out && sha256sum -c SHA256SUMS)
           if test -c /dev/kvm; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
           python3 tests/boot.py
+      - name: Install via Calamares and boot without the ISO
+        run: python3 tests/install.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

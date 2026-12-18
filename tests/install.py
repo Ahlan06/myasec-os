@@ -52,13 +52,13 @@ def guest(tmp, installing):
                         break
                     data += chunk
                     if b"Failed at line " in data:
-                        print(data[-5000:].decode(errors="replace"))
+                        print(data[-5000:].decode(errors="replace").replace(password, "[redacted]") if installing else "Installed session: serial output withheld")
                         raise RuntimeError("Deployment failed")
                     if marker in data:
                         if marker.startswith(b"A03:"):
                             print(marker.decode(), flush=True)
                         return
-                print(data[-5000:].decode(errors="replace"))
+                print(data[-5000:].decode(errors="replace").replace(password, "[redacted]") if installing else "Installed session: serial output withheld")
                 raise TimeoutError(marker)
             def keys(*seq):
                 with socket.socket(socket.AF_UNIX) as q:
@@ -90,7 +90,7 @@ def guest(tmp, installing):
                 except socket.timeout:
                     pass
             if vm.poll() is None and time.monotonic() >= deadline:
-                print(tail.decode(errors="replace"))
+                print(tail.decode(errors="replace").replace(password, "[redacted]") if installing else "Installed session did not shut down")
             if vm.wait(timeout=10) != 0:
                 raise RuntimeError("VM shutdown failed")
         except Exception:
@@ -162,13 +162,11 @@ with tempfile.TemporaryDirectory() as name:
         keys(*password, "ret")
         send(b"test -d /sys/firmware/efi && test $(findmnt -no FSTYPE /) = btrfs && ! id live && ! test -e /usr/local/lib/myasec/launch && printf 'A03:%s\\n' disk\n")
         wait(b"A03:disk", 20)
-        send(b"sudo -k -S -p 'Admin check: ' id -u\n")
-        wait(b"Admin check: ", 20)
-        time.sleep(1)
+        # Match the expanded prompt, never the command echoed by the terminal.
+        send(b"sudo -k; sudo -p 'Admin %u: ' -v && test $(sudo -n id -u) = 0 && echo A03:$(id -un):sudo\n")
+        wait(b"Admin tester: ", 90)
         send(password.encode() + b"\n")
-        time.sleep(2)
-        send(b"sudo -n true && echo A03:$(id -un):sudo\n")
-        wait(b"A03:tester:sudo", 20)
+        wait(b"A03:tester:sudo", 90)
         send(b"until busctl --user status org.kde.plasmashell >/dev/null 2>&1; do sleep 2; done; printf 'A03:%s\\n' plasma\n")
         wait(b"A03:plasma", 120)
         time.sleep(6)

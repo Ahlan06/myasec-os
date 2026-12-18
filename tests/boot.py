@@ -1,5 +1,6 @@
 """Boot twice offline, exercise the Wayland session and capture the display."""
 import base64
+import json
 import os
 from pathlib import Path
 import selectors
@@ -42,15 +43,19 @@ def capture(path, attempt):
     with socket.socket(socket.AF_UNIX) as sock:
         sock.settimeout(15)
         sock.connect(path)
-        sock.recv(4096)
         target = (out / f"desktop-{attempt}.ppm").resolve()
-        sock.sendall(f"screendump {target}\n".encode())
-        buf = b""
-        while b"(qemu)" not in buf:
-            chunk = sock.recv(4096)
-            if not chunk:
-                break
-            buf += chunk
+        with sock.makefile("rb") as stream:
+            if "QMP" not in json.loads(stream.readline()):
+                raise RuntimeError("Missing QMP greeting")
+            for command in [{"execute": "qmp_capabilities"},
+                            {"execute": "screendump", "arguments": {"filename": str(target)}}]:
+                sock.sendall(json.dumps(command).encode() + b"\n")
+                while True:
+                    reply = json.loads(stream.readline())
+                    if "error" in reply:
+                        raise RuntimeError(reply)
+                    if "return" in reply:
+                        break
         if not target.exists() or target.stat().st_size < 100000:
             raise RuntimeError("Display capture failed")
 
@@ -63,7 +68,7 @@ def boot(attempt):
                "-cpu", "host" if kvm else "max", "-smp", "2", "-m", "4096",
                "-nic", "none", "-display", "none", "-vga", "virtio" if attempt == 1 else "std",
                "-device", "qemu-xhci", "-device", "usb-tablet",
-               "-serial", "stdio", "-monitor", f"unix:{monitor},server,nowait", "-no-reboot",
+               "-serial", "stdio", "-qmp", f"unix:{monitor},server,nowait", "-no-reboot",
                "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}/OVMF_CODE_4M.fd",
                "-drive", f"if=pflash,format=raw,file={nvram}", "-cdrom", str(iso)]
         print("Starting", cmd, flush=True)
@@ -92,7 +97,7 @@ def boot(attempt):
                     if not ready and b"A02:desktop-ready" in data:
                         time.sleep(6)
                         capture(monitor, attempt)
-                        vm.stdin.write(b"systemctl poweroff\n")
+                        vm.stdin.write(b"systemctl poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
                         vm.stdin.flush()
                         ready = True
                 else:

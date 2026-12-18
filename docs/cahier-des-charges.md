@@ -59,7 +59,7 @@ Le [catalogue](../profiles/catalog.md) fixe la sélection fonctionnelle. Les out
 
 La V1 comprend Welcome, Center, Store, Update, Recovery et Toolbox. Leurs [responsabilités](../apps/README.md) peuvent être regroupées dans une interface commune. La V2 prévoit AI, Lab et Connect. L’assistant sera facultatif, local avec Ollama ou connecté à une API sur consentement explicite. Aucun secret ni fichier ne sera envoyé implicitement.
 
-Le design est reporté. Conserver Plasma standard pour les premiers tests graphiques. La direction ultérieure est un bureau Liquid Glass original avec barre supérieure, dock flottant, modes clair et sombre et effets réduits en VM. Les maquettes, le logo, Plymouth et le thème SDDM ne conditionnent pas le démarrage. Toute ressource graphique doit être autorisée à la redistribution.
+La 0.3.5 ajoute les thèmes Éclipse, Azur et Aurore. La direction visuelle est un bureau Liquid Glass original avec barre supérieure, dock flottant, modes clair et sombre et effets réduits en VM. Les maquettes, le logo, Plymouth et le thème SDDM ne conditionnent pas le démarrage. Toute ressource graphique doit être autorisée à la redistribution.
 
 ## 7. Validation et publication
 
@@ -72,6 +72,7 @@ Tester d’abord QEMU/KVM, puis VirtualBox, VMware, Proxmox et Hyper-V. Tester e
 | 0.1 Alpha | Démarrage live reproductible selon A01 |
 | 0.2 Alpha | Session Plasma fonctionnelle, y compris sans accélération 3D |
 | 0.3 Alpha | Installation graphique hors ligne sur disque virtuel vierge |
+| 0.3.5 Alpha | Trois thèmes globaux KDE et sélection hors ligne en VM |
 | 0.4 Alpha | Base métier disponible et profils installables |
 | 0.5 Alpha | Welcome et Store gèrent le premier démarrage et la reprise |
 | 0.6 Alpha | Sécurité, mises à jour et restauration vérifiées |

@@ -2,7 +2,15 @@
 
 An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built for students and professionals who want a ready-to-use KDE desktop in a VM or on an SSD.
 
-**0.3 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
+**0.3.5 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
+
+## Desktop
+
+Open **Myasec Appearance** in the application menu or dock. Choose Éclipse, Azur or Aurore and apply the theme with or without its wallpaper. All three are also available in KDE Global Themes. [Guide en français](docs/apparence.md).
+
+| Éclipse | Azur | Aurore |
+| --- | --- | --- |
+| ![Éclipse](desktop/art/Eclipse-preview.png) | ![Azur](desktop/art/Azur-preview.png) | ![Aurore](desktop/art/Aurore-preview.png) |
 
 ## Start here
 

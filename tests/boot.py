@@ -38,26 +38,37 @@ systemctl --user --failed
 systemctl --user show-environment | grep WAYLAND_DISPLAY
 export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n 's/^WAYLAND_DISPLAY=//p')
 test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" || exit 1
+# Bring the serial probe into the same settings context as applications opened in Plasma.
+while IFS= read -r entry; do
+  case "$entry" in
+    XDG_CONFIG_DIRS=*|XDG_CURRENT_DESKTOP=*|KDE_FULL_SESSION=*|KDE_SESSION_VERSION=*|QT_QPA_PLATFORMTHEME=*) export "$entry";;
+  esac
+done < <(systemctl --user show-environment)
 export QT_QPA_PLATFORM=wayland
 if test "$CHECK_THEMES" = 1; then
   sleep 6
-  plasma-apply-lookandfeel --list | grep myasec
+  test "$(plasma-apply-lookandfeel --list | grep -c '^org.myasec')" -eq 3 || { echo THEME_ERROR; exit 1; }
+  grep -q '^plugin=org.myasec.pulse$' ~/.config/plasma-org.kde.plasma.desktop-appletsrc || { echo THEME_ERROR; exit 1; }
   grep -E '^plugin=org.myasec|^launchers=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc
   for theme in Azur Aurore Eclipse; do
     python /usr/share/myasec/appearance.py --apply "$theme" || { echo THEME_ERROR; exit 1; }
     sleep 4
     active=$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)
     echo "Global theme: $active"
+    icons=$(kreadconfig6 --file kdeglobals --group Icons --key Theme)
+    palette=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)
+    echo "Icons=$icons Colors=$palette"
+    test "$icons/$palette" = "Myasec$theme/Myasec$theme" || { echo THEME_ERROR; exit 1; }
     test "$active" = "org.myasec.${theme,,}.desktop" || { echo THEME_ERROR; exit 1; }
     grep -E '^(MemAvailable|MemTotal)' /proc/meminfo
-    printf 'THEME:%s\\n' "$theme"
+    printf 'THEME:%s\n' "$theme"
     sleep 3
   done
   python /usr/share/myasec/appearance.py &
   picker=$!
   sleep 4
   kill -0 "$picker" || { echo THEME_ERROR; exit 1; }
-  printf 'THEME:%s\\n' selector
+  printf 'THEME:%s\n' selector
   sleep 3
   kill "$picker"
 fi

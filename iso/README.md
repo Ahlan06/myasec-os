@@ -1,11 +1,11 @@
-# Myasec OS 0.3 Alpha — live desktop
+# Myasec OS 0.3.5 Alpha — live desktop
 
 This experimental x86-64 image boots in UEFI mode with Secure Boot disabled. It starts stock Plasma 6 on Wayland via SDDM and a serial console as the temporary unprivileged user live. Root is locked. Use an isolated VM without shared folders, networking or attached disks. For installation use a separate new disk as described in the [installation guide](../docs/installation-vm.md). There is no production signing.
 
 ## Generate and retrieve the ISO
 
-1. Open [Actions → Myasec OS 0.3 Alpha](https://github.com/Ahlan06/myasec-os/actions/workflows/alpha.yml). Select **Run workflow** on main. Pushes to main affecting the build, workflow or VM test also trigger it.
-2. Open a successful run. Download **myasec-os-0.3-alpha-x86_64** under Artifacts and extract the ZIP. GitHub may require sign-in. These are temporary CI artifacts.
+1. Open [Actions → Myasec OS 0.3.5 Alpha](https://github.com/Ahlan06/myasec-os/actions/workflows/alpha.yml). Select **Run workflow** on main. Pushes to main affecting the build, workflow or VM test also trigger it.
+2. Open a successful run. Download **myasec-os-0.3.5-alpha-x86_64** under Artifacts and extract the ZIP. GitHub may require sign-in. These are temporary CI artifacts.
 3. In the extracted directory run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. A matching digest checks integrity, not publisher identity.
 4. Download **alpha-evidence** for the source revision, package manifest, builder version and both serial logs. Failed runs may have partial evidence.
 

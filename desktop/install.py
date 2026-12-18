@@ -63,7 +63,8 @@ def icons(theme, a, b):
     base = share / "icons" / theme
     write(base / "index.theme", f"""[Icon Theme]
 Name={theme}
-Inherits=breeze,hicolor
+Inherits={"breeze-dark," if theme == "MyasecEclipse" else ""}breeze,hicolor
+FollowsColorScheme=true
 Example=folder
 Directories=scalable/places,scalable/apps
 """ + "".join(f"""
@@ -136,9 +137,11 @@ Image={theme}
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.breeze
 theme=Breeze
+BorderSize=None
+""")
+    write(pack / "contents/layouts/defaults", """[kwinrc][org.kde.kdecoration2]
 ButtonsOnLeft=XIA
 ButtonsOnRight=
-BorderSize=None
 """)
 
 widget = share / "plasma/plasmoids/org.myasec.pulse"

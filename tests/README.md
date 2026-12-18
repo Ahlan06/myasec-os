@@ -15,3 +15,7 @@ A01, the software-rendered desktop checks and A03 run in GitHub Actions. Acceler
 | A09 | Inspect fresh boot, active listeners, firewall, AppArmor and outbound traffic | No telemetry, incoming SSH or unrequested heavy services. Security policy enforced |
 | A10 | Repeat standard install in French and English | No terminal needed, correct keyboard and locale persist |
 | A11 | Verify release signature and digest, then change a copy of the image | Authentic artifact passes, altered copy fails |
+
+## Desktop acceptance for 0.3.5
+
+The first live boot switches through Azur, Aurore and Éclipse. Check the theme IDs in the serial log and inspect the three desktop captures plus the selector in alpha-evidence. Verify that a single top panel and a centered dock remain available, the wallpaper follows the selection and no missing widget is visible. The second boot checks the standard VGA fallback. The disk-only test exercises a newly installed user. Memory observations in the serial log are diagnostics, not comparative benchmarks.

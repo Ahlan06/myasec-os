@@ -35,3 +35,6 @@ grub
 arch-install-scripts
 kdialog
 parted
+python-pyqt6
+kate
+plasma-systemmonitor

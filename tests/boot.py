@@ -12,7 +12,7 @@ import tempfile
 import time
 
 out = Path("out")
-iso = out / "myasec-os-0.3-alpha-x86_64.iso"
+iso = out / "myasec-os-0.3.5-alpha-x86_64.iso"
 firmware = Path("/usr/share/OVMF")
 def kvm_available():
     """Recheck permission for each VM. Device ACLs can change between boots."""
@@ -39,8 +39,30 @@ systemctl --user show-environment | grep WAYLAND_DISPLAY
 export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n 's/^WAYLAND_DISPLAY=//p')
 test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" || exit 1
 export QT_QPA_PLATFORM=wayland
+if test "$CHECK_THEMES" = 1; then
+  sleep 6
+  plasma-apply-lookandfeel --list | grep myasec
+  grep -E '^plugin=org.myasec|^launchers=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc
+  for theme in Azur Aurore Eclipse; do
+    python /usr/share/myasec/appearance.py --apply "$theme" || { echo THEME_ERROR; exit 1; }
+    sleep 4
+    active=$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)
+    echo "Global theme: $active"
+    test "$active" = "org.myasec.${theme,,}.desktop" || { echo THEME_ERROR; exit 1; }
+    grep -E '^(MemAvailable|MemTotal)' /proc/meminfo
+    printf 'THEME:%s\\n' "$theme"
+    sleep 3
+  done
+  python /usr/share/myasec/appearance.py &
+  picker=$!
+  sleep 4
+  kill -0 "$picker" || { echo THEME_ERROR; exit 1; }
+  printf 'THEME:%s\\n' selector
+  sleep 3
+  kill "$picker"
+fi
 dolphin "$HOME" &
-konsole --separate -e bash -c 'echo "Myasec OS 0.3 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
+konsole --separate -e bash -c 'echo "Myasec OS 0.3.5 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
 for i in {1..60}; do
   if test -e "$XDG_RUNTIME_DIR/konsole-ready" && busctl --user list | grep -q '^org.kde.dolphin' && busctl --user status org.kde.plasmashell >/dev/null && busctl --user status org.kde.KWin >/dev/null; then
     printf 'A02:%s\n' desktop-ready
@@ -91,6 +113,7 @@ def boot(attempt):
             deadline = time.monotonic() + (330 if kvm else 1100)
             data = b""
             sent = ready = False
+            captured = set()
             try:
                 while time.monotonic() < deadline:
                     if not sel.select(1):
@@ -101,13 +124,22 @@ def boot(attempt):
                     log.write(chunk)
                     log.flush()
                     data += chunk
-                    if not sent and b"0.3 Alpha | Live console" in data:
+                    if not sent and b"0.3.5 Alpha | Live console" in data:
                         time.sleep(2)
-                        payload = base64.b64encode(probe.encode())
+                        payload = base64.b64encode((f"CHECK_THEMES={int(attempt == 1)}\n" + probe).encode())
                         vm.stdin.write(b"echo " + payload + b" | base64 -d | bash\n")
                         vm.stdin.flush()
                         sent = True
+                    if b"THEME_ERROR" in data:
+                        capture(monitor, "error")
+                        raise RuntimeError("The Plasma appearance switch failed")
+                    for theme in ("Azur", "Aurore", "Eclipse", "selector"):
+                        if theme not in captured and f"THEME:{theme}".encode() in data:
+                            capture(monitor, theme)
+                            captured.add(theme)
                     if not ready and b"A02:desktop-ready" in data:
+                        if attempt == 1 and len(captured) != 4:
+                            raise RuntimeError("Incomplete theme evidence")
                         time.sleep(6)
                         capture(monitor, attempt)
                         vm.stdin.write(b"systemctl poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")

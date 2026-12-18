@@ -1,0 +1,42 @@
+// Initial layout only. Changing palettes must not remove user widgets or panels.
+var bar = new Panel;
+bar.location = "top";
+bar.height = 32;
+bar.floating = false;
+var menu = bar.addWidget("org.kde.plasma.kickoff");
+menu.currentConfigGroup = ["General"];
+menu.writeConfig("icon", "myasec");
+menu.writeConfig("menuLabel", "Myasec OS");
+bar.addWidget("org.kde.plasma.appmenu");
+bar.addWidget("org.kde.plasma.panelspacer");
+bar.addWidget("org.kde.plasma.systemtray");
+var clock = bar.addWidget("org.kde.plasma.digitalclock");
+clock.currentConfigGroup = ["Appearance"];
+clock.writeConfig("showDate", false);
+
+var dock = new Panel;
+dock.location = "bottom";
+dock.height = 64;
+dock.floating = true;
+dock.alignment = "center";
+dock.lengthMode = "fit";
+var tasks = dock.addWidget("org.kde.plasma.icontasks");
+tasks.currentConfigGroup = ["General"];
+tasks.writeConfig("launchers", [
+    "applications:org.kde.dolphin.desktop",
+    "applications:org.kde.konsole.desktop",
+    "applications:org.kde.kate.desktop",
+    "applications:org.kde.plasma-systemmonitor.desktop",
+    "applications:org.myasec.appearance.desktop",
+    "applications:systemsettings.desktop"
+]);
+dock.addWidget("org.kde.plasma.trash");
+
+var screens = desktopsForActivity(currentActivity());
+for (var i = 0; i < screens.length; ++i) {
+    var desk = screens[i];
+    desk.wallpaperPlugin = "org.kde.image";
+    if (i === 0) {
+        desk.addWidget("org.myasec.pulse", 28, 54, 280, 164);
+    }
+}

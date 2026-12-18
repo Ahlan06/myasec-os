@@ -25,4 +25,4 @@ Terminal=false
 DESKTOP
 brand=$(find "$r/usr" "$r/etc" -path '*/branding/default/branding.desc' -print -quit)
 test -n "$brand"
-sed -i -E 's/^( +)(productName|shortProductName|bootloaderEntryName):.*/\1\2: Myasec OS/;s/^( +)(versionedName|shortVersionedName):.*/\1\2: Myasec OS 0.3 Alpha/;s/^( +)(version|shortVersion):.*/\1\2: 0.3 Alpha/' "$brand"
+sed -i -E 's/^( +)(productName|shortProductName|bootloaderEntryName):.*/\1\2: Myasec OS/;s/^( +)(versionedName|shortVersionedName):.*/\1\2: Myasec OS 0.3.5 Alpha/;s/^( +)(version|shortVersion):.*/\1\2: 0.3.5 Alpha/' "$brand"

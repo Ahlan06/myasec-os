@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p /build/cache
+cd /build/cache
+if [[ ! -s calamares.tar.zst ]]; then
+  pacman -S --needed --noconfirm base-devel cmake ninja extra-cmake-modules qt6-tools qt6-translations qt6-declarative qt6-svg kcoreaddons yaml-cpp libpwquality python polkit-qt6
+  curl -fL --retry 4 https://codeberg.org/Calamares/calamares/releases/download/v3.4.2/calamares-3.4.2.tar.gz -o /tmp/cal.tar.gz
+  echo '733bbbb00dc9f84874bd5c22960952f317ea2537565431179fa2152b2fbfdccc  /tmp/cal.tar.gz' | sha256sum -c -
+  tar xf /tmp/cal.tar.gz -C /tmp
+  cd /tmp/calamares-3.4.2
+  skip=$(find src/modules -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -Ev '^(welcome|users|summary|finished|shellprocess)$' | paste -sd ' ')
+  cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE='-O1 -DNDEBUG' \
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DKDE_INSTALL_SYSCONFDIR=/etc \
+    -DINSTALL_CONFIG=ON -DBUILD_TESTING=OFF -DSKIP_MODULES="$skip"
+  cmake --build build -j 3
+  DESTDIR=/tmp/dist cmake --install build
+  tar -C /tmp/dist -caf /build/cache/calamares.tar.zst .
+fi

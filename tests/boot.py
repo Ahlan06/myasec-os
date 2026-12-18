@@ -11,7 +11,7 @@ import tempfile
 import time
 
 out = Path("out")
-iso = out / "myasec-os-0.2-alpha-x86_64.iso"
+iso = out / "myasec-os-0.3-alpha-x86_64.iso"
 firmware = Path("/usr/share/OVMF")
 kvm = os.access("/dev/kvm", os.R_OK | os.W_OK)
 # Run from the serial session as the same unprivileged user as Plasma.
@@ -28,7 +28,7 @@ export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n 's/^WAYLAND_
 test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" || exit 1
 export QT_QPA_PLATFORM=wayland
 dolphin "$HOME" &
-konsole --separate -e bash -c 'echo "Myasec OS 0.2 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
+konsole --separate -e bash -c 'echo "Myasec OS 0.3 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
 for i in {1..60}; do
   if test -e "$XDG_RUNTIME_DIR/konsole-ready" && busctl --user list | grep -q '^org.kde.dolphin' && busctl --user status org.kde.plasmashell >/dev/null && busctl --user status org.kde.KWin >/dev/null; then
     printf 'A02:%s\n' desktop-ready
@@ -88,7 +88,7 @@ def boot(attempt):
                     log.write(chunk)
                     log.flush()
                     data += chunk
-                    if not sent and b"0.2 Alpha | Live console" in data:
+                    if not sent and b"0.3 Alpha | Live console" in data:
                         time.sleep(2)
                         payload = base64.b64encode(probe.encode())
                         vm.stdin.write(b"echo " + payload + b" | base64 -d | bash\n")

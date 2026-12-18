@@ -1,0 +1,15 @@
+defaultGroups: [ wheel ]
+sudoersGroup: wheel
+sudoersConfigureWithGroup: true
+setRootPassword: false
+displayAutologin: false
+doAutologin: false
+passwordRequirements:
+    minLength: 8
+user:
+    shell: /bin/bash
+    forbidden_names: [ root, live ]
+hostname:
+    location: EtcFile
+    writeHostsFile: true
+    template: myasec

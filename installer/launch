@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /
+export PATH=/usr/bin HOME=/root
+unset DBUS_SESSION_BUS_ADDRESS XAUTHORITY DISPLAY
+install -d -m700 /run/myasec
+exec 8>/run/myasec/lock
+flock -n 8 || exit 1
+export XDG_RUNTIME_DIR=/run/myasec QT_QPA_PLATFORM=wayland
+for sock in /run/user/1000/wayland-[0-9]*; do
+    if [[ -S $sock ]]; then export WAYLAND_DISPLAY="$sock"; break; fi
+done
+exec >>/var/log/myasec-launch.log 2>&1
+if ! bash /usr/local/lib/myasec/deploy check; then
+    kdialog --error "UEFI VM only. Attach exactly one blank virtual disk of at least 40 GiB. No changes were made."
+    exit 1
+fi
+disk=$(cat /run/myasec/disk)
+info=$(lsblk -dn -o PATH,MODEL,SIZE "$disk")
+kdialog --warningyesno "Target: $info
+After the final confirmation, Myasec OS will partition this entire virtual disk (GPT, 1 GiB EFI and Btrfs). Use a new disposable disk only. Continue to Calamares?"
+exec /usr/bin/calamares

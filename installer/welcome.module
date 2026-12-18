@@ -1,0 +1,10 @@
+showSupportUrl: false
+showKnownIssuesUrl: false
+showReleaseNotesUrl: false
+showDonateUrl: false
+requirements:
+    requiredRam: 2.0
+    check: [ ram, root ]
+    required: [ ram, root ]
+geoip:
+    style: none

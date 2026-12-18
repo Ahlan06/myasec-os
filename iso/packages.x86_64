@@ -21,3 +21,17 @@ konsole
 pipewire-pulse
 wireplumber
 plasma-pa
+sudo
+python
+yaml-cpp
+libpwquality
+polkit-qt6
+qt6-translations
+btrfs-progs
+dosfstools
+gptfdisk
+squashfs-tools
+grub
+arch-install-scripts
+kdialog
+parted

@@ -1,0 +1,4 @@
+dontChroot: true
+timeout: 1200
+script:
+  - /usr/bin/bash /usr/local/lib/myasec/deploy finish

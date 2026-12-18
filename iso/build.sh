@@ -11,15 +11,15 @@ cp "$(dirname "$0")/packages.x86_64" "$p/packages.x86_64"
 cat >> "$p/profiledef.sh" <<'PROFILE'
 
 iso_name=myasec-os
-iso_version=0.2-alpha
-iso_label=MYASEC_02
-iso_application="Myasec OS 0.2 Alpha"
+iso_version=0.3-alpha
+iso_label=MYASEC_03
+iso_application="Myasec OS 0.3 Alpha"
 iso_publisher="Myasec OS <https://github.com/Ahlan06/myasec-os>"
 bootmodes=('uefi.systemd-boot')
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=(-comp zstd -Xcompression-level 5)
 PROFILE
-sed -i 's/^title .*/title Myasec OS 0.2 Alpha (x86_64, UEFI)/; /^options /s/$/ console=tty0 console=ttyS0,115200n8/' "$p/efiboot/loader/entries/01-archiso-linux.conf"
+sed -i 's/^title .*/title Myasec OS 0.3 Alpha (x86_64, UEFI)/; /^options /s/$/ console=tty0 console=ttyS0,115200n8/' "$p/efiboot/loader/entries/01-archiso-linux.conf"
 echo myasec-live > "$root/etc/hostname"
 cat > "$root/etc/passwd" <<'USERS'
 root:x:0:0:root:/root:/bin/bash
@@ -40,7 +40,8 @@ cat > "$units/serial-getty@ttyS0.service.d/live.conf" <<'UNIT'
 ExecStart=
 ExecStart=-/usr/bin/agetty --autologin live --noclear %I 115200 linux
 UNIT
-echo "echo 'Myasec OS 0.2 Alpha | Live console'" > "$root/etc/profile.d/myasec.sh"
+echo "echo 'Myasec OS 0.3 Alpha | Live console'" > "$root/etc/profile.d/myasec.sh"
+bash /src/installer/overlay.sh "$root"
 pacman -Q archiso > out/builder.txt
 mkarchiso -v -w "$stage/build" -o "$PWD/out" "$p"
 fs=$stage/build/x86_64/airootfs
@@ -48,4 +49,4 @@ test -f "$fs/usr/share/wayland-sessions/plasma.desktop"
 pacman -Q --root "$fs" > out/packages.txt
 grep '^plasma-desktop 6\.' out/packages.txt
 cd out
-sha256sum myasec-os-0.2-alpha-x86_64.iso > SHA256SUMS
+sha256sum myasec-os-0.3-alpha-x86_64.iso > SHA256SUMS

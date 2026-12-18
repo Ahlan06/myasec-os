@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH=/usr/bin
+state=/run/myasec
+target=$state/target
+image=/run/archiso/bootmnt/arch/x86_64/airootfs.sfs
+exec >>/var/log/myasec-install.log 2>&1
+trap 'echo "Failed at line $LINENO"' ERR
+blank() {
+    test -d /sys/firmware/efi
+    systemd-detect-virt --vm
+    test -f "$image"
+    mapfile -t disks < <(lsblk -dnpo NAME,TYPE | awk '$2=="disk"{print $1}')
+    [[ ${#disks[@]} == 1 ]]
+    d=${disks[0]}
+    [[ $d =~ ^/dev/(vd[a-z]|sd[a-z]|nvme[0-9]+n[0-9]+)$ ]]
+    [[ $(blockdev --getsize64 "$d") -ge 42949672960 ]]
+    [[ $(lsblk -nrpo NAME "$d" | wc -l) == 1 ]]
+    sig=$(wipefs -n --noheadings -o TYPE "$d")
+    [[ -z $sig && $(blockdev --getro "$d") == 0 ]]
+    ! mountpoint -q "$target" || exit 1
+}
+case "${1:-}" in
+check)
+    blank
+    echo "$d" > "$state/disk"
+    cat "/sys/class/block/${d##*/}/diskseq" > "$state/seq"
+    ;;
+prepare)
+    blank
+    [[ $d == "$(cat "$state/disk")" ]]
+    cmp "$state/seq" "/sys/class/block/${d##*/}/diskseq"
+    sgdisk -n 1:0:+1G -t 1:ef00 -n 2:0:0 -t 2:8300 "$d"
+    partprobe "$d"
+    udevadm settle
+    prefix=$d
+    if [[ $d == /dev/nvme* ]]; then prefix=${d}p; fi
+    esp=${prefix}1
+    root=${prefix}2
+    mkfs.fat -F32 "$esp"
+    mkfs.btrfs "$root"
+    mkdir -p "$target"
+    mount -o compress=zstd "$root" "$target"
+    unsquashfs -no-progress -f -d "$target" "$image"
+    mkdir -p "$target/boot/efi"
+    mount "$esp" "$target/boot/efi"
+    genfstab -U "$target" > "$target/etc/fstab"
+    rm -f "$target"/etc/{sudoers.d/10-myasec-live,sddm.conf.d/live.conf,profile.d/myasec.sh,mkinitcpio.conf.d/archiso.conf,systemd/system/serial-getty@ttyS0.service.d/live.conf}
+    rm -rf "$target"/{usr/local/lib/myasec,usr/share/applications/myasec-install.desktop,etc/calamares,usr/lib/calamares,usr/share/calamares,usr/bin/calamares,home/live}
+    sed -i '/^live:/d' "$target"/etc/{passwd,shadow}
+    : > "$target/etc/machine-id"
+    echo '%wheel ALL=(ALL:ALL) ALL' > "$target/etc/sudoers.d/20-wheel"
+    chmod 440 "$target/etc/sudoers.d/20-wheel"
+    for dir in dev proc sys; do mount --rbind "/$dir" "$target/$dir"; mount --make-rslave "$target/$dir"; done
+    ;;
+finish)
+    mountpoint -q "$target"
+    mountpoint -q "$target/boot/efi"
+    cp "$target"/usr/lib/modules/*/vmlinuz "$target/boot/vmlinuz-linux"
+    chroot "$target" mkinitcpio -k "$(uname -r)" -g /boot/initramfs-linux.img
+    chroot "$target" grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram
+    echo 'GRUB_CMDLINE_LINUX_DEFAULT="console=tty0 console=ttyS0,115200n8"' >> "$target/etc/default/grub"
+    chroot "$target" grub-mkconfig -o /boot/grub/grub.cfg
+    grep -q vmlinuz-linux "$target/boot/grub/grub.cfg"
+    sync
+    umount -R "$target"
+    echo 'Installation complete'
+    ;;
+*) exit 2 ;;
+esac

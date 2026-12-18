@@ -38,12 +38,13 @@ def boot(attempt):
                     data += chunk
                     if not sent and b"Temporary root session" in data:
                         time.sleep(1)
-                        vm.stdin.write(b"test -d /sys/firmware/efi && printf 'A01:%s:%s:%s\\n' \"$(uname -m)\" \"$(hostname)\" \"$(id -u)\" && poweroff\n")
+                        vm.stdin.write(b"test -d /sys/firmware/efi && printf 'A01:%s:%s:%s\\n' \"$(uname -m)\" \"$(uname -n)\" \"$(id -u)\" && poweroff\n")
                         vm.stdin.flush()
                         sent = True
                 else:
                     raise TimeoutError("UEFI boot or shutdown timed out")
-                if vm.wait(timeout=10) != 0 or b"A01:x86_64:myasec-live:0" not in data:
+                if (vm.wait(timeout=10) != 0 or b"A01:x86_64:myasec-live:0" not in data
+                        or b"Power down" not in data):
                     raise RuntimeError("Missing live UEFI shell proof or QEMU error")
                 print(f"A01 boot {attempt} passed")
             except Exception:

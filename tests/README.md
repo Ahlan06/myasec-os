@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-All cases are pending. Record the Git revision, ISO SHA-256, firmware, hypervisor or hardware, RAM, CPU, graphics, network state, locale, observed result and evidence for each run. Mark pass, fail or blocked. Use disposable disks and synthetic data.
+A01 runs in GitHub Actions. A02 onward are pending. Record the Git revision, ISO SHA-256, firmware, hypervisor or hardware, RAM, CPU, graphics, network state, locale, observed result and evidence for each run. Mark pass, fail or blocked. Use disposable disks and synthetic data.
 
 | ID | Setup and action | Pass condition |
 | --- | --- | --- |

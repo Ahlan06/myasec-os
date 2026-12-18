@@ -9,11 +9,12 @@ import subprocess
 import tempfile
 import time
 
-from boot import capture, firmware, iso, kvm, out
+from boot import capture, firmware, iso, kvm_available, out
 
 
 @contextmanager
 def guest(tmp, installing):
+    kvm = kvm_available()
     stage = "install" if installing else "installed"
     serial = str(tmp / "serial")
     monitor = str(tmp / "qmp")
@@ -28,9 +29,12 @@ def guest(tmp, installing):
            "-drive", f"if=virtio,format=raw,file={tmp}/disk"]
     if installing:
         cmd += ["-cdrom", str(iso), "-boot", "order=d"]
+    print(f"Starting {stage}: ISO={installing}, KVM={kvm}", flush=True)
     with subprocess.Popen(cmd) as vm, socket.socket(socket.AF_UNIX) as tty:
         try:
             for _ in range(100):
+                if vm.poll() is not None:
+                    raise RuntimeError(f"QEMU exited during {stage} startup: {vm.returncode}")
                 if Path(serial).exists():
                     break
                 time.sleep(.1)
@@ -51,6 +55,8 @@ def guest(tmp, installing):
                         print(data[-5000:].decode(errors="replace"))
                         raise RuntimeError("Deployment failed")
                     if marker in data:
+                        if marker.startswith(b"A03:"):
+                            print(marker.decode(), flush=True)
                         return
                 print(data[-5000:].decode(errors="replace"))
                 raise TimeoutError(marker)

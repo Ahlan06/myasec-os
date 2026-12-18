@@ -2,6 +2,7 @@
 import base64
 import json
 import os
+import getpass
 from pathlib import Path
 import selectors
 import shutil
@@ -13,7 +14,18 @@ import time
 out = Path("out")
 iso = out / "myasec-os-0.3-alpha-x86_64.iso"
 firmware = Path("/usr/share/OVMF")
-kvm = os.access("/dev/kvm", os.R_OK | os.W_OK)
+def kvm_available():
+    """Recheck permission for each VM. Device ACLs can change between boots."""
+    device = "/dev/kvm"
+    mode = os.R_OK | os.W_OK
+    if (os.getenv("GITHUB_ACTIONS") == "true" and Path(device).is_char_device()
+            and not os.access(device, mode)):
+        subprocess.run(["sudo", "-n", "setfacl", "-m", f"u:{getpass.getuser()}:rw", device],
+                       check=True)
+    return os.access(device, mode)
+
+
+
 # Run from the serial session as the same unprivileged user as Plasma.
 probe = r"""
 test -d /sys/firmware/efi && printf 'A01:%s:%s:%s\n' "$(uname -m)" "$(uname -n)" "$(id -u)"
@@ -61,6 +73,7 @@ def capture(path, attempt):
 
 
 def boot(attempt):
+    kvm = kvm_available()
     with tempfile.TemporaryDirectory() as tmp, (out / f"boot-{attempt}.log").open("wb") as log:
         nvram = shutil.copy(firmware / "OVMF_VARS_4M.fd", tmp)
         monitor = tmp + "/monitor"

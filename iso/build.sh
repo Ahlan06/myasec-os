@@ -19,7 +19,7 @@ bootmodes=('uefi.systemd-boot')
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=(-comp zstd -Xcompression-level 5)
 PROFILE
-sed -i 's/^title .*/title Myasec OS 0.3 Alpha (x86_64, UEFI)/; /^options /s/$/ console=tty0 console=ttyS0,115200n8/' "$p/efiboot/loader/entries/01-archiso-linux.conf"
+sed -i 's/^title .*/title Myasec OS 0.3 Alpha (x86_64, UEFI)/; /^options /s/$/ copytoram=n console=tty0 console=ttyS0,115200n8/' "$p/efiboot/loader/entries/01-archiso-linux.conf"
 echo myasec-live > "$root/etc/hostname"
 cat > "$root/etc/passwd" <<'USERS'
 root:x:0:0:root:/root:/bin/bash

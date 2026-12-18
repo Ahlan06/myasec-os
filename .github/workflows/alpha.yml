@@ -40,13 +40,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf acl
-      - name: Verify checksum and boot Plasma twice offline
+      - name: Verify checksum and enable KVM
         run: |
           (cd out && sha256sum -c SHA256SUMS)
           if test -c /dev/kvm; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
-          python3 tests/boot.py
+
       - name: Install via Calamares and boot without the ISO
         run: python3 tests/install.py
+      - name: Verify two offline Plasma boots
+        run: python3 tests/boot.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

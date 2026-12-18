@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 export PATH=/usr/bin
 state=/run/myasec
 target=$state/target
@@ -9,6 +9,7 @@ trap 'echo "Failed at line $LINENO"' ERR
 blank() {
     test -d /sys/firmware/efi
     systemd-detect-virt --vm
+    lsblk -dnpo NAME,TYPE,SIZE
     test -f "$image"
     mapfile -t disks < <(lsblk -dnpo NAME,TYPE | awk '$2=="disk"{print $1}')
     [[ ${#disks[@]} == 1 ]]

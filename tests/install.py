@@ -124,7 +124,9 @@ with tempfile.TemporaryDirectory() as name:
         wait(b"A03:copied", 260)
         time.sleep(10)
         capture(qmp, "finished")
-        send(b"systemctl poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
+        # Calamares has Restart now selected. -no-reboot stops QEMU on reset.
+        keys("alt-d")
+        # QEMU exits cleanly on guest restart, even if firmware omits a serial message.
     with guest(tmp, False) as (send, wait, keys, qmp):
         wait(b"login:", 300)
         send(b"tester\n")

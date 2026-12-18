@@ -1,0 +1,25 @@
+# Myasec OS 0.3 Alpha — installation en VM
+
+Cette version expérimentale installe KDE Plasma 6 hors ligne sur un **disque virtuel neuf**. Les données persistent après le retrait de l’ISO. La session Live reste temporaire.
+
+## Préparer une VM isolée
+
+1. Crée une **nouvelle** VM. Sur un Mac Apple Silicon, choisis **Émuler → Linux** dans UTM, puis **x86_64** et Q35.
+2. Active UEFI et désactive Secure Boot pour cette VM. Alloue au moins 4 Gio de mémoire et 2 cœurs. Utilise un écran VirtIO sans accélération 3D.
+3. Ajoute **un seul disque VirtIO vierge de 48 Gio**, puis monte l’ISO 0.3 dans un lecteur CD/DVD. Place ce lecteur en premier dans l’ordre de démarrage.
+4. Laisse le réseau, les dossiers partagés et les périphériques USB déconnectés. N’attache jamais un disque physique, une ancienne VM ou un fichier contenant des données.
+
+## Installer
+
+1. Démarre sur l’ISO. Attends l’ouverture de Plasma. L’émulation x86-64 sur Mac ARM peut prendre plusieurs minutes.
+2. Ouvre le menu des applications et recherche **Install Myasec OS** ou **Installer Myasec OS**.
+3. Vérifie le disque affiché. Annule en cas de doute. Après la confirmation finale, tout le disque sera partitionné en GPT, avec une partition EFI de 1 Gio et le reste en Btrfs.
+4. Dans Calamares, choisis ton nom, ton identifiant, le nom de la machine et un mot de passe unique. Le clavier de cette alpha est américain (QWERTY). Teste la disposition dans le champ du nom avant de saisir un mot de passe.
+5. Relis le résumé, confirme l’installation et attends l’écran de fin. Décoche « Restart now », clique sur « Done », éteins la VM, éjecte l’ISO puis redémarre sur le disque.
+6. Connecte-toi avec le compte créé. Crée un fichier dans Documents et redémarre pour vérifier sa conservation.
+
+## Limites
+
+Cette alpha vise les VM UEFI x86-64. Elle ne propose ni dual boot, ni redimensionnement, ni chiffrement, ni installation sur SSD physique. La détection des partitions et signatures ne garantit pas qu’un disque est vide. En cas d’échec après le partitionnement, conserve la VM pour le diagnostic et utilise un nouveau disque virtuel pour réessayer.
+
+Les journaux de la session Live sont dans `/var/log/myasec-launch.log` et `/var/log/myasec-install.log`. Vérifie leur contenu avant de les partager.

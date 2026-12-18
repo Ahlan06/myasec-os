@@ -1,7 +1,15 @@
-# Calamares integration
+# Calamares 3.4.2 — VM installation
 
-Own the bilingual wizard, storage plan, target accounts, hardware selection and bootloader setup. Share the [software catalog](../profiles/catalog.md) with Store.
+[Guide en français](../docs/installation-vm.md)
 
-Before confirmation, show the target model, capacity, partitions, encryption scope and pending downloads. Keep destructive operations behind explicit confirmation. Block unsupported layouts and offer a safe exit. Never use a physical host disk for automated tests.
+Use only a new, disposable UEFI x86-64 VM with a single empty virtual disk of at least 40 GiB. Never pass through physical disks. Start **Install Myasec OS** from the Plasma application menu, verify the disk, configure the user and confirm. Shut down, eject the ISO and boot the disk. The installed account uses sudo. The live login and launcher are removed.
 
-Remove live-only accounts, autologin and installer shortcuts from the target. Verify boot without the ISO. See [A03–A06](../tests/README.md).
+## Implementation
+
+- `build.sh` checks the upstream source archive against a fixed SHA-256 and compiles the selected Calamares modules. The build cache is keyed by the recipe.
+- `overlay.sh` adds the wizard to the live filesystem. The live user can run the fixed launcher without a password.
+- `launch` checks the VM and records the target device and disk sequence before showing a warning. The wizard asks for confirmation before changes.
+- `main.py` invokes the prepare phase of `deploy`, then sets the Calamares target for the users module. The final shell job builds the initramfs and installs removable-path GRUB without relying on stored EFI boot entries.
+- `deploy` accepts only one writable disk with no partition children or known signatures. These checks do not detect arbitrary raw data. Only use a newly created disk.
+
+The target uses GPT, a 1 GiB FAT32 ESP and a compressed Btrfs root. Manual partitioning, encryption, physical hardware and dual boot are outside this milestone. The current target uses the US keyboard layout.

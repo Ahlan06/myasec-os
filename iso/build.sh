@@ -10,6 +10,8 @@ rm -rf "$root/etc/systemd" "$root/etc/ssh"
 cp "$(dirname "$0")/packages.x86_64" "$p/packages.x86_64"
 cat >> "$p/profiledef.sh" <<'PROFILE'
 
+file_permissions["/usr/bin/calamares"]="0:0:755"
+file_permissions["/etc/sudoers.d/10-myasec-live"]="0:0:440"
 iso_name=myasec-os
 iso_version=0.3-alpha
 iso_label=MYASEC_03
@@ -46,6 +48,9 @@ pacman -Q archiso > out/builder.txt
 mkarchiso -v -w "$stage/build" -o "$PWD/out" "$p"
 fs=$stage/build/x86_64/airootfs
 test -f "$fs/usr/share/wayland-sessions/plasma.desktop"
+test -x "$fs/usr/bin/calamares"
+chroot "$fs" /usr/bin/ldd /usr/bin/calamares > out/installer-libs.txt
+if grep -q "not found" out/installer-libs.txt; then cat out/installer-libs.txt; exit 1; fi
 pacman -Q --root "$fs" > out/packages.txt
 grep '^plasma-desktop 6\.' out/packages.txt
 cd out

@@ -19,4 +19,4 @@ disk=$(cat /run/myasec/disk)
 info=$(lsblk -dn -o PATH,MODEL,SIZE "$disk")
 kdialog --warningyesno "Target: $info
 After the final confirmation, Myasec OS will partition this entire virtual disk (GPT, 1 GiB EFI and Btrfs). Use a new disposable disk only. Continue to Calamares?"
-exec /usr/bin/calamares
+exec /usr/bin/dbus-run-session -- /usr/bin/calamares

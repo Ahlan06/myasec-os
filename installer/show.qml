@@ -1,21 +1,32 @@
 import QtQuick
 import calamares.slideshow 1.0
+import "file:///usr/share/myasec/ui" as UI
 
 Presentation {
     Slide {
-        Image {
-            anchors.fill: parent
-            source: "eclipse.png"
-            fillMode: Image.PreserveAspectCrop
-            clip: true
-        }
-        Rectangle { anchors.fill: parent; color: "#52071332" }
-        Column {
-            anchors.centerIn: parent
-            spacing: 12
-            Image { anchors.horizontalCenter: parent.horizontalCenter; source: "mark.svg"; width: 74; height: 74 }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Myasec OS"; color: "white"; font.pixelSize: 32; font.weight: Font.DemiBold }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "0.4 Alpha   ·   KDE Plasma 6"; color: "#e8e4ff"; font.pixelSize: 16 }
+        Rectangle {
+            anchors.fill: parent; color: "#09090c"
+            Column {
+                id: titleGroup
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: parent.height * 0.07; spacing: 4
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Myasec OS"; color: "#f5f5f7"
+                    font.family: "Inter"; font.pixelSize: Math.min(42, parent.parent.height * 0.105)
+                    font.weight: Font.DemiBold; font.letterSpacing: -1.5
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "0.4 Alpha   ·   KDE Plasma 6"; color: "#b1b1ba"
+                    font.family: "Inter"; font.pixelSize: Math.min(16, parent.parent.height * 0.05)
+                }
+            }
+            UI.Showcase {
+                anchors.top: titleGroup.bottom; anchors.bottom: parent.bottom
+                anchors.bottomMargin: parent.height * 0.05; anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width * 0.9; screens: "file:///usr/share/myasec/tour/screens/"
+            }
         }
     }
 }

@@ -218,6 +218,14 @@ greeter = share / "sddm/themes/myasec"
 shutil.copytree(source / "greeter", greeter)
 mark = share / "icons/MyasecEclipse/scalable/apps/myasec.svg"
 shutil.copyfile(mark, greeter / "mark.svg")
+# Keep the same relative QML imports in the repository and on the live / installed desktop.
+for directory in ("ui", "tour"):
+    tree = source.parent / "apps" / directory
+    for asset in tree.rglob("*"):
+        if asset.is_file() and asset.suffix in {".qml", ".svg", ".png", ".py"}:
+            copy(asset, share / "myasec" / directory / asset.relative_to(tree))
+shutil.copyfile(mark, share / "myasec/tour/mark.svg")
+copy(source.parent / "apps/tour/myasec-tour.desktop", share / "applications/myasec-tour.desktop")
 write(root / "etc/sddm.conf.d/20-myasec.conf", "[Theme]\nCurrent=myasec\n")
 for parent in (share / "calamares", root / "etc/calamares"):
     for desc in parent.glob("branding/default/branding.desc"):

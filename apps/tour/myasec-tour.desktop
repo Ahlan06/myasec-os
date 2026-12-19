@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Myasec Tour
+Name[fr]=Découvrir Myasec OS
+GenericName=Explore the desktop, shortcuts and tools
+GenericName[fr]=Présentation du bureau, des raccourcis et des outils
+Keywords=Myasec;Tour;Welcome;Getting Started;Themes;Toolbox;
+Keywords[fr]=Myasec;Tour;Accueil;Présentation;Découverte;Thèmes;Toolbox;
+Icon=myasec
+Exec=/usr/bin/python /usr/share/myasec/tour/main.py
+Categories=Utility;Documentation;
+Terminal=false
+StartupWMClass=myasec-tour

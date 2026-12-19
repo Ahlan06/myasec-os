@@ -62,7 +62,7 @@ jobs:
 
       - name: Install via Calamares and check offline tools without the ISO
         run: python3 tests/install.py
-      - name: Verify Toolbox, three themes and two offline Plasma boots
+      - name: Verify Myasec Tour, Toolbox, three themes and two offline Plasma boots
         run: python3 tests/boot.py
       - uses: actions/upload-artifact@v4
         if: always()

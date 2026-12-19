@@ -173,7 +173,7 @@ with tempfile.TemporaryDirectory() as name:
         wait(b"A03:plasma", 120)
         time.sleep(6)
         capture(qmp, "installed")
-        send(b"python /usr/share/myasec/toolbox/verify.py && grep -q '^Server' /etc/pacman.d/mirrorlist && printf 'A03:%s\\n' tools || printf 'TOOL_%s\\n' ERROR\n")
+        send(b"test -r /usr/share/applications/myasec-tour.desktop && test -r /usr/share/myasec/tour/Main.qml && python /usr/share/myasec/toolbox/verify.py && grep -q '^Server' /etc/pacman.d/mirrorlist && printf 'A03:%s\\n' tools || printf 'TOOL_%s\\n' ERROR\n")
         wait(b"A03:tools", 180)
         send(b"sudo -n systemctl poweroff\n")
     (out / "installation.txt").write_text("A03 passed: offline Calamares, UEFI disk-only boot, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n")

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import "../ui" as UI
 
 ApplicationWindow {
     id: win
@@ -11,10 +12,11 @@ ApplicationWindow {
     property var status: backend.refresh()
     property int page: 0
     required property bool dark
-    readonly property color ink: dark ? "#f5f4fc" : "#1b2034"
-    readonly property color dim: dark ? "#b6b8cf" : "#55627a"
-    readonly property color line: dark ? "#20ffffff" : "#170f2149"
-    readonly property color accent: dark ? "#baa7ff" : "#5c47bc"
+    UI.Style { id: design; dark: win.dark }
+    readonly property color ink: design.ink
+    readonly property color dim: design.secondary
+    readonly property color line: design.hairline
+    readonly property color accent: design.accent
     readonly property var labels: ({
         cyber: tr2("Cybersecurity", "Cybersécurité"), blue: "Blue Team",
         devops: "DevOps", cloud: "Cloud Engineer", devsecops: "DevSecOps",
@@ -25,8 +27,8 @@ ApplicationWindow {
     visible: true
     width: 850; height: 548; minimumWidth: 720; minimumHeight: 470
     title: "Myasec Toolbox"
-    color: dark ? "#191a26" : "#f4f5fb"
-    font.family: "Inter"
+    color: design.canvas
+    font.family: design.family
     onActiveChanged: if (active && backend) status = backend.refresh()
 
     component Caption: Text {
@@ -35,34 +37,20 @@ ApplicationWindow {
         wrapMode: Text.Wrap
     }
 
-    component Pill: Button {
-        id: pill
-        property bool highlight: false
+    component Pill: UI.Pill {
+        theme: design
         font.pixelSize: 13
-        font.weight: Font.DemiBold
-        leftPadding: 16; rightPadding: 16
         implicitHeight: 34
-        opacity: enabled ? 1 : 0.45
-        contentItem: Text {
-            text: pill.text; font: pill.font
-            color: pill.highlight ? "white" : win.ink
-            horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-        }
-        background: Rectangle {
-            radius: 11
-            color: pill.highlight ? (pill.hovered ? "#7a62e5" : "#6551cf") : pill.hovered ? win.line : "transparent"
-            border.width: pill.visualFocus ? 2 : 0; border.color: win.accent
-        }
+        leftPadding: 16; rightPadding: 16
     }
 
     ColumnLayout {
-        anchors.fill: parent; anchors.margins: 24; spacing: 16
+        anchors.fill: parent; anchors.margins: design.inset; spacing: 14
         RowLayout {
             spacing: 10
-            Rectangle {
-                implicitWidth: 40; implicitHeight: 40; radius: 13
-                gradient: Gradient { GradientStop { position: 0; color: "#a891ff" } GradientStop { position: 1; color: "#5643cb" } }
-                Text { anchors.centerIn: parent; text: ">_"; color: "white"; font.pixelSize: 19; font.bold: true }
+            Image {
+                source: "../tour/mark.svg"
+                Layout.preferredWidth: 39; Layout.preferredHeight: 39
             }
             ColumnLayout {
                 spacing: 1
@@ -77,7 +65,8 @@ ApplicationWindow {
                     Pill {
                         required property int index
                         required property string modelData
-                        text: modelData; highlight: index === win.page
+                        text: modelData; filled: index === win.page
+                        Accessible.selected: index === win.page
                         onClicked: win.page = index
                     }
                 }
@@ -88,10 +77,17 @@ ApplicationWindow {
             currentIndex: win.page; Layout.fillHeight: true; Layout.fillWidth: true
             ColumnLayout {
                 spacing: 14
-                Caption {
-                    text: win.tr2("Open a workspace or check a local client. No cloud sign-in required.",
-                                  "Ouvrez un outil ou vérifiez un client local. Aucun compte cloud requis.")
-                    Layout.fillWidth: true
+                RowLayout {
+                    Caption {
+                        text: win.tr2("Open a tool or check a client without signing in.",
+                                      "Ouvrez un outil ou vérifiez un client sans vous connecter.")
+                        Layout.fillWidth: true
+                    }
+                    Pill {
+                        text: win.tr2("Myasec Tour  ›", "Découvrir Myasec OS  ›"); link: true
+                        rightPadding: 4; leftPadding: 6
+                        onClicked: win.backend.launch("tour")
+                    }
                 }
                 GridLayout {
                     columns: 2; columnSpacing: 14; rowSpacing: 14
@@ -112,11 +108,11 @@ ApplicationWindow {
                             required property var modelData
                             Layout.fillWidth: true; Layout.fillHeight: true
                             Layout.preferredWidth: 350; Layout.preferredHeight: 165
-                            radius: 19; border.color: win.line
+                            radius: design.radius; border.color: win.line
                             gradient: Gradient {
                                 orientation: Gradient.Horizontal
                                 GradientStop { position: 0; color: Qt.tint(win.color, Qt.alpha(card.modelData[1], win.dark ? 0.15 : 0.10)) }
-                                GradientStop { position: 1; color: win.dark ? "#252634" : "#ffffff" }
+                                GradientStop { position: 1; color: design.surface }
                             }
                             ColumnLayout {
                                 anchors.fill: parent; anchors.margins: 18; spacing: 6
@@ -135,7 +131,7 @@ ApplicationWindow {
                                             required property string modelData
                                             text: modelData; font.pixelSize: 12; leftPadding: 11; rightPadding: 11
                                             background: Rectangle {
-                                                radius: 10; border.color: parent.visualFocus ? win.accent : win.line
+                                                radius: height / 2; border.color: parent.visualFocus ? win.accent : win.line
                                                 color: parent.hovered ? Qt.alpha(card.modelData[1], 0.36) : win.line
                                             }
                                             onClicked: win.backend.launch(modelData)
@@ -181,7 +177,7 @@ ApplicationWindow {
                                 Rectangle {
                                     visible: listing.profiles
                                     implicitHeight: 21; implicitWidth: 21; radius: 6
-                                    color: profile.done || profile.chosen ? "#6452cc" : "transparent"
+                                    color: profile.done || profile.chosen ? design.action : "transparent"
                                     border.color: win.dim
                                     Text { anchors.centerIn: parent; text: profile.done || profile.chosen ? "✓" : ""; color: "white" }
                                 }

@@ -120,6 +120,15 @@ GTK
       sleep 3
     fi
   done
+  test -r /usr/share/applications/myasec-tour.desktop || { echo TOOL_ERROR; exit 1; }
+  python /usr/share/myasec/tour/main.py &
+  tour=$!
+  sleep 6
+  kill -0 "$tour" || { echo TOOL_ERROR; exit 1; }
+  printf 'THEME:%s\n' tour
+  for i in {1..30}; do kill -0 "$tour" 2>/dev/null || break; sleep 1; done
+  if kill -0 "$tour" 2>/dev/null || ! wait "$tour"; then echo TOOL_ERROR; exit 1; fi
+  test "$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)" = org.myasec.eclipse.desktop || { echo THEME_ERROR; exit 1; }
   for view in toolbox profiles wireshark; do
     case "$view" in
       toolbox) python /usr/share/myasec/toolbox/main.py & ;;
@@ -235,6 +244,33 @@ def control_center(path, theme):
     return sum(abs(a-b) > 12 for a,b in zip(before, after)) > len(before) * .16
 
 
+def exercise_tour(path):
+    """Navigate the real Wayland window and preview Azur without changing the desktop."""
+    def sample(tag):
+        data = (out / f"desktop-{tag}.ppm").read_bytes()
+        _, geometry, _, rgb = data.split(b"\n", 3)
+        w, h = map(int, geometry.split())
+        return bytes(rgb[3 * (y*w+x)+1] for y in range(h//3, 2*h//3, 6)
+                     for x in range(w//4, 3*w//4, 6))
+
+    previous = sample("tour")
+    send_key(path, ["ctrl", "l"])
+    time.sleep(.8)
+    capture(path, "tour-fr")
+    for tag in ("tour-themes", "tour-shortcuts", "tour-tools"):
+        send_key(path, ["right"])
+        time.sleep(1.3)
+        if tag == "tour-themes":
+            send_key(path, ["2"])
+            time.sleep(1)
+        capture(path, tag)
+        current = sample(tag)
+        if sum(abs(a-b) > 18 for a, b in zip(previous, current)) < len(current) * .10:
+            raise RuntimeError(f"Tour did not change page: {tag}")
+        previous = current
+    send_key(path, ["esc"])
+
+
 def boot(attempt):
     kvm = kvm_available()
     with tempfile.TemporaryDirectory() as tmp, (out / f"boot-{attempt}.log").open("wb") as log:
@@ -282,14 +318,16 @@ def boot(attempt):
                         capture(monitor, "error")
                         raise RuntimeError("The Plasma appearance switch failed")
                     for theme in ("Azur", "Aurore", "Eclipse", "selector", "light-picker",
-                                  "toolbox", "profiles", "wireshark"):
+                                  "tour", "toolbox", "profiles", "wireshark"):
                         if theme not in captured and f"THEME:{theme}".encode() in data:
                             capture(monitor, theme)
                             captured.add(theme)
+                            if theme == "tour":
+                                exercise_tour(monitor)
                             if theme in ("Azur", "Eclipse") and control_center(monitor, theme):
                                 opened.add(theme)
                     if not ready and b"A02:desktop-ready" in data:
-                        if b"TOOLS:ready" not in data or (attempt == 1 and len(captured) != 8):
+                        if b"TOOLS:ready" not in data or (attempt == 1 and len(captured) != 9):
                             raise RuntimeError("Incomplete theme evidence")
                         time.sleep(6)
                         capture(monitor, attempt)

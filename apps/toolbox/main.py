@@ -13,6 +13,7 @@ home = Path(__file__).resolve().parent
 live = Path("/run/archiso").exists()
 terminal = ["konsole", "--separate", "--hold", "-e"]
 actions = {
+    "tour": [sys.executable, str(home.parent / "tour/main.py")],
     "Wireshark": ["wireshark", "-r", str(home / "example.pcap")],
     "KeePassXC": ["keepassxc"],
     "Remmina": ["remmina"],

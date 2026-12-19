@@ -19,8 +19,7 @@ Support.DataSource {
         audio: "systemsettings kcm_pulseaudio",
         overview: "dbus-send --session --type=method_call --dest=org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut string:Overview",
         capture: "spectacle -r -d 500",
-        monitor: "plasma-systemmonitor",
-        lock: "loginctl lock-session"
+        lock: "dbus-send --session --type=method_call --dest=org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.Lock"
     })
     property var radios: ({wifi: null, bluetooth: null, wired: false, connected: false})
     property bool reading: false

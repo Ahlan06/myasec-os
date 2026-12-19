@@ -4,6 +4,7 @@ bar.location = "top";
 bar.height = 32;
 bar.opacity = "translucent";
 bar.floating = false;
+bar.floatingApplets = true;
 var menu = bar.addWidget("org.kde.plasma.kickoff");
 menu.currentConfigGroup = ["General"];
 menu.writeConfig("icon", "myasec");

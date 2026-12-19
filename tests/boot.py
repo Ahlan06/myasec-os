@@ -88,9 +88,20 @@ GTK
     test "$icons/$palette" = "Myasec$theme/Myasec$theme" || { echo THEME_ERROR; exit 1; }
     test "$active" = "org.myasec.${theme,,}.desktop" || { echo THEME_ERROR; exit 1; }
     grep -E '^(MemAvailable|MemTotal)' /proc/meminfo
+    if test "$theme" = Eclipse; then
+      wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.40
+      wpctl get-volume @DEFAULT_AUDIO_SINK@
+    fi
     printf 'THEME:%s\n' "$theme"
     if test "$theme" != Aurore; then
       sleep 10
+      if test "$theme" = Eclipse; then
+        volume=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+        focus=$(kreadconfig6 --file plasmanotifyrc --group DoNotDisturb --key Until)
+        echo "Control Center after click: $volume Focus=$focus"
+        test -n "$focus" && [[ "$volume" =~ ^Volume:\ 0\.[56789] ]] || { echo THEME_ERROR; exit 1; }
+        sleep 6
+      fi
       journalctl --user -b --no-pager -u plasma-plasmashell | grep -Ei 'myasec|GlassSlider|Commands.qml' | tail -25
       python /usr/share/myasec/appearance.py &
       picker=$!
@@ -150,11 +161,54 @@ def send_key(path, keys):
                        "arguments": {"keys": [{"type": "qcode", "data": key} for key in keys]}})
 
 
+def click(path, w, h, x, y):
+    move = [{"type": "abs", "data": {"axis": axis, "value": round(32767 * pixel / size)}}
+            for axis, pixel, size in (("x", x, w), ("y", y, h))]
+    qmp_command(path, {"execute": "input-send-event", "arguments": {"events": move}})
+    time.sleep(.25)
+    for down in (True, False):
+        button = {"type": "btn", "data": {"button": "left", "down": down}}
+        qmp_command(path, {"execute": "input-send-event", "arguments": {"events": [button]}})
+        time.sleep(.15)
+
+
+def exercise_controls(path):
+    # Find the active volume track by its theme color, independent of panel margins.
+    data = (out / "desktop-control-Eclipse.ppm").read_bytes()
+    _, geometry, _, rgb = data.split(b"\n", 3)
+    w, h = map(int, geometry.split())
+    accent = bytes.fromhex("b29aff")
+    rows = []
+    for y in range(260, min(440, h)):
+        line = rgb[(y*w+w-370)*3:(y*w+w)*3]
+        if 62 < line.count(accent) < 140:
+            rows.append((w - 370 + line.find(accent * 20)//3, y))
+    if not rows:
+        raise RuntimeError("Cannot locate the active volume slider")
+    x, y = rows[len(rows)//2]
+    click(path, w, h, x + 172, y)
+    click(path, w, h, w - 105, 125)
+    time.sleep(1)
+    capture(path, "controls-active")
+
+
 def control_center(path, theme):
     send_key(path, ["meta_l", "shift", "c"])
     time.sleep(4)
     capture(path, "control-" + theme)
+    if theme == "Eclipse":
+        exercise_controls(path)
     send_key(path, ["esc"])
+    if theme == "Eclipse":
+        time.sleep(.6)
+        send_key(path, ["alt", "spc"])
+        time.sleep(1.5)
+        for key in "kate":
+            send_key(path, [key])
+            time.sleep(.2)
+        time.sleep(1)
+        capture(path, "search")
+        send_key(path, ["esc"])
     # Compare the upper-right desktop quadrant before and after the shortcut.
     def sample(tag):
         data = (out / f"desktop-{tag}.ppm").read_bytes()

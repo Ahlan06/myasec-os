@@ -226,7 +226,9 @@ for parent in (share / "calamares", root / "etc/calamares"):
 control = share / "plasma/plasmoids/org.myasec.control"
 metadata(control, "Plasma/Applet", "org.myasec.control", "Myasec Control Center",
          {"X-Plasma-API-Minimum-Version": "6.0"})
-for filename in ("main.qml", "Commands.qml", "GlassSlider.qml", "switches.svg"):
-    copy("control/" + filename, control / "contents/ui" / filename)
+for asset in (source / "control").iterdir():
+    if asset.suffix in (".qml", ".svg"):
+        copy(asset, control / "contents/ui" / asset.name)
+write(root / "etc/xdg/krunnerrc", "[General]\nFreeFloating=true\nRetainPriorSearch=false\n")
 copy("control/radios.py", share / "myasec/radios.py")
 shutil.copytree(source / "credits", share / "licenses/myasec-desktop")

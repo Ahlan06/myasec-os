@@ -125,6 +125,13 @@ enabled=false
         body += frame("mask-", "000000", 16)
         save(folder / variant / "widgets/panel-background.svg", svg(body))
 
+    # Round floating popups as well as the dock. Keep their labels readable
+    # when KWin cannot blur on a software-rendered display.
+    for variant, alpha in (("", .94), ("solid", 1), ("opaque", 1)):
+        popup = frame("", "1d1d30" if dark else "ebeff9", 23, alpha, .24 if dark else .8, margin=12)
+        popup += frame("mask-", "000000", 23)
+        save(folder / variant / "dialogs/background.svg", svg(popup))
+
     # Keep launchers clear. The small underline marks a running task.
     ink = "ffffff" if dark else "192542"
     tasks = ['<rect id="hint-stretch-borders" width="1" height="1"/>']

@@ -19,3 +19,7 @@ A01, the software-rendered desktop checks and A03 run in GitHub Actions. Acceler
 ## Desktop acceptance for 0.3.6
 
 The first live boot switches through Azur, Aurore and Éclipse. Check the theme IDs in the serial log and inspect the three desktop captures plus both GTK selector variants in alpha-evidence. The test queries the effective GTK 3 and GTK 4 settings and verifies the configured Kvantum style. Inspect Dolphin over Konsole for sidebar readability. Verify that a single top panel and a centered dock remain available, the wallpaper follows the selection and no missing widget is visible. The second boot checks the standard VGA fallback. The disk-only test exercises a newly installed user. Memory observations in the serial log are diagnostics, not comparative benchmarks.
+
+## Control Center and login
+
+The live test attaches a virtual HDA sound device with no host audio and sends Meta+Shift+C via QMP on Azur and Éclipse. It checks the screen change, uses the emulated tablet to raise the output volume and enable Focus, checks WirePlumber and Plasma notification settings, and captures a KRunner search. Inspect the two control panels, the active controls, the search and the login images in the evidence archive. The installation test logs in to SDDM using the disposable account. These tests run without network adapters. Physical radios and real display backlights require hardware validation.

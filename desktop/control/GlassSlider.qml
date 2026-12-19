@@ -7,7 +7,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Adapted for Myasec OS, 2026-12-19. Follow the active Plasma palette and keyboard focus.
 import QtQuick
-import QtQuick.Controls as Controls
+import QtQuick.Controls.Basic as Controls
+import org.kde.kirigami as Kirigami
 
 Controls.Slider {
     id: control
@@ -17,7 +18,7 @@ Controls.Slider {
     readonly property int trackHeight: compact ? 5 : 10
     readonly property color trackColor: compact ? Qt.rgba(ink.r, ink.g, ink.b, 0.24)
                                                 : dark ? "#454547" : "#dedede"
-    readonly property color fillColor: compact ? ink : palette.highlight
+    readonly property color fillColor: compact ? ink : Kirigami.Theme.highlightColor
     implicitWidth: 160
     implicitHeight: 28
     padding: 0

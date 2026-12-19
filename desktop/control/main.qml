@@ -43,8 +43,8 @@ PlasmoidItem {
         notifications.notificationsInhibitedUntil = new Date(now.getTime() + (focused ? -1000 : 3600000))
         notifications.save()
     }
-    onExpandedChanged: {
-        if (expanded) {
+    onExpandedChanged: isOpen => {
+        if (isOpen) {
             now = new Date()
             commands.refresh("status")
             console.info("Myasec Control Center open", dark ? "dark" : "light")
@@ -198,7 +198,7 @@ PlasmoidItem {
                 font.pixelSize: 17
                 font.weight: Font.DemiBold
             }
-            Mini { symbol: "configure"; text: root.tr("Settings", "Réglages"); onClicked: root.open("settings") }
+            Mini { symbol: Qt.resolvedUrl("settings.svg"); text: root.tr("Settings", "Réglages"); onClicked: root.open("settings") }
             Mini { symbol: "system-lock-screen"; text: root.tr("Lock", "Verrouiller"); onClicked: root.open("lock") }
         }
         RowLayout {
@@ -221,7 +221,7 @@ PlasmoidItem {
                             text: commands.radios.wifi === null ? root.tr("Network","Réseau") : "Wi-Fi"
                             detail: commands.radios.connected || commands.radios.wired ? root.tr("Connected","Connecté")
                                     : commands.radios.wifi === null ? root.tr("Offline","Hors ligne") : commands.radios.wifi ? root.onText : root.off
-                            symbol: commands.radios.wifi === null ? "network-wired" : "network-wireless"
+                            symbol: commands.radios.wifi === null ? Qt.resolvedUrl("network.svg") : "network-wireless"
                             circle: commands.radios.wifi || commands.radios.wired ? "#1688f6" : root.glass
                             tint: commands.radios.wifi || commands.radios.wired ? "white" : root.ink
                             onClicked: commands.radios.wifi === null ? root.open("network")
@@ -237,7 +237,7 @@ PlasmoidItem {
                             Layout.fillHeight: true
                             text: "Bluetooth"
                             detail: commands.radios.bluetooth === null ? root.tr("No adapter","Sans adaptateur") : commands.radios.bluetooth ? root.onText : root.off
-                            symbol: "preferences-system-bluetooth"
+                            symbol: Qt.resolvedUrl("bluetooth.svg")
                             circle: commands.radios.bluetooth ? "#1688f6" : root.glass
                             tint: commands.radios.bluetooth ? "white" : root.ink
                             onClicked: commands.radios.bluetooth === null ? root.open("bluetooth")
@@ -251,7 +251,7 @@ PlasmoidItem {
                         text: root.tr("Appearance","Apparence")
                         detail: root.dark ? root.tr("Dark","Sombre") : root.tr("Light","Clair")
                         circle: "#7161df"
-                        symbol: "preferences-desktop-color"
+                        symbol: Qt.resolvedUrl("appearance.svg")
                         tint: "white"
                         onClicked: root.open("appearance")
                     }
@@ -272,17 +272,17 @@ PlasmoidItem {
                     text: root.tr("Focus","Concentration")
                     detail: root.focused ? root.tr("Until ","Jusqu’à ") + Qt.formatTime(notifications.notificationsInhibitedUntil, "HH:mm")
                                          : root.tr("Quiet for 1 hour","Silence pendant 1 h")
-                    circle: root.focused ? "#8556e7" : root.glass
+                    circle: root.focused ? "#8158e5" : root.glass
                     tint: root.focused ? "white" : root.ink
-                    symbol: "weather-clear-night"
+                    symbol: Qt.resolvedUrl("focus.svg")
                     onClicked: root.toggleFocus()
                 }
                 RowLayout {
                     spacing: 8
                     Layout.fillWidth: true
                     Layout.preferredHeight: 73
-                    Quick { symbol: "view-grid"; text: root.tr("Overview","Aperçu"); onClicked: root.open("overview") }
-                    Quick { symbol: "camera-photo"; text: root.tr("Capture","Capture"); onClicked: root.open("capture") }
+                    Quick { symbol: Qt.resolvedUrl("overview.svg"); text: root.tr("Overview","Aperçu"); onClicked: root.open("overview") }
+                    Quick { symbol: Qt.resolvedUrl("capture.svg"); text: root.tr("Capture","Capture"); onClicked: root.open("capture") }
                 }
             }
         }
@@ -303,7 +303,7 @@ PlasmoidItem {
                     spacing: 0
                     Text { text: root.tr("Brightness","Luminosité"); color: root.ink; font.pixelSize: 13; font.weight: Font.DemiBold }
                     RowLayout {
-                        Mini { symbol: "video-display-brightness"; text: root.tr("Displays","Écrans"); onClicked: root.open("display") }
+                        Mini { symbol: Qt.resolvedUrl("brightness.svg"); text: root.tr("Displays","Écrans"); onClicked: root.open("display") }
                         GlassSlider {
                             Layout.fillWidth: true
                             Accessible.name: screenItem.label

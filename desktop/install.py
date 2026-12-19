@@ -24,7 +24,7 @@ def copy(src, dest):
 
 
 def metadata(folder, kind, ident, name, extra=None):
-    info = {"KPlugin": {"Id": ident, "Name": name, "Version": "0.3.5",
+    info = {"KPlugin": {"Id": ident, "Name": name, "Version": "0.3.6",
                          "Authors": [{"Name": "Myasec OS"}], "License": "GPL-3.0-only",
                          "Icon": "myasec"}, "KPackageStructure": kind}
     info.update(extra or {})
@@ -212,3 +212,21 @@ LookAndFeelPackage=org.myasec.eclipse.desktop
 DefaultDarkLookAndFeel=org.myasec.eclipse.desktop
 DefaultLightLookAndFeel=org.myasec.azur.desktop
 """)
+
+# Global login screen, independent of the temporary live account.
+greeter = share / "sddm/themes/myasec"
+shutil.copytree(source / "greeter", greeter)
+mark = share / "icons/MyasecEclipse/scalable/apps/myasec.svg"
+shutil.copyfile(mark, greeter / "mark.svg")
+write(root / "etc/sddm.conf.d/20-myasec.conf", "[Theme]\nCurrent=myasec\n")
+for parent in (share / "calamares", root / "etc/calamares"):
+    for desc in parent.glob("branding/default/branding.desc"):
+        shutil.copyfile(mark, desc.parent / "mark.svg")
+
+control = share / "plasma/plasmoids/org.myasec.control"
+metadata(control, "Plasma/Applet", "org.myasec.control", "Myasec Control Center",
+         {"X-Plasma-API-Minimum-Version": "6.0"})
+for filename in ("main.qml", "Commands.qml", "GlassSlider.qml", "switches.svg"):
+    copy("control/" + filename, control / "contents/ui" / filename)
+copy("control/radios.py", share / "myasec/radios.py")
+shutil.copytree(source / "credits", share / "licenses/myasec-desktop")

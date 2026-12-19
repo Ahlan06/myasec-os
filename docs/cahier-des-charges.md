@@ -73,6 +73,7 @@ Tester d’abord QEMU/KVM, puis VirtualBox, VMware, Proxmox et Hyper-V. Tester e
 | 0.2 Alpha | Session Plasma fonctionnelle, y compris sans accélération 3D |
 | 0.3 Alpha | Installation graphique hors ligne sur disque virtuel vierge |
 | 0.3.5 Alpha | Trois thèmes globaux KDE et sélection hors ligne en VM |
+| 0.3.6 Alpha | Centre de contrôle, connexion SDDM et installation Myasec |
 | 0.4 Alpha | Base métier disponible et profils installables |
 | 0.5 Alpha | Welcome et Store gèrent le premier démarrage et la reprise |
 | 0.6 Alpha | Sécurité, mises à jour et restauration vérifiées |

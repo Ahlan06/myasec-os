@@ -1,4 +1,4 @@
-name: Myasec OS 0.3.5 Alpha
+name: Myasec OS 0.3.6 Alpha
 on:
   workflow_dispatch:
   push:
@@ -36,7 +36,7 @@ jobs:
         if: github.event_name == 'push'
         with:
           path: out
-          key: iso035-${{ hashFiles('iso/**', 'desktop/**', 'installer/**', '.github/workflows/alpha.yml') }}
+          key: iso036-${{ hashFiles('iso/**', 'desktop/**', 'installer/**', '.github/workflows/alpha.yml') }}
       - name: Assemble live image
         if: steps.imagecache.outputs.cache-hit != 'true'
         run: |
@@ -72,7 +72,7 @@ jobs:
             out/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: myasec-os-0.3.5-alpha-x86_64
+          name: myasec-os-0.3.6-alpha-x86_64
           compression-level: 0
           path: |
             out/*.iso

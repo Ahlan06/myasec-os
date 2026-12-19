@@ -13,15 +13,15 @@ cat >> "$p/profiledef.sh" <<'PROFILE'
 file_permissions["/usr/bin/calamares"]="0:0:755"
 file_permissions["/etc/sudoers.d/10-myasec-live"]="0:0:440"
 iso_name=myasec-os
-iso_version=0.3.5-alpha
-iso_label=MYASEC_035
-iso_application="Myasec OS 0.3.5 Alpha"
+iso_version=0.3.6-alpha
+iso_label=MYASEC_036
+iso_application="Myasec OS 0.3.6 Alpha"
 iso_publisher="Myasec OS <https://github.com/Ahlan06/myasec-os>"
 bootmodes=('uefi.systemd-boot')
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=(-comp zstd -Xcompression-level 5)
 PROFILE
-sed -i 's/^title .*/title Myasec OS 0.3.5 Alpha (x86_64, UEFI)/; /^options /s/$/ copytoram=n console=tty0 console=ttyS0,115200n8/' "$p/efiboot/loader/entries/01-archiso-linux.conf"
+sed -i 's/^title .*/title Myasec OS 0.3.6 Alpha (x86_64, UEFI)/; /^options /s/$/ copytoram=n console=tty0 console=ttyS0,115200n8/' "$p/efiboot/loader/entries/01-archiso-linux.conf"
 echo myasec-live > "$root/etc/hostname"
 cat > "$root/etc/passwd" <<'USERS'
 root:x:0:0:root:/root:/bin/bash
@@ -32,6 +32,9 @@ units=$root/etc/systemd/system
 mkdir -p "$units/serial-getty@ttyS0.service.d" "$root/etc/sddm.conf.d" "$root/etc/profile.d"
 ln -s /usr/lib/systemd/system/sddm.service "$units/display-manager.service"
 ln -s /usr/lib/systemd/system/graphical.target "$units/default.target"
+mkdir -p "$units/multi-user.target.wants" "$units/bluetooth.target.wants"
+ln -s /usr/lib/systemd/system/NetworkManager.service "$units/multi-user.target.wants/"
+ln -s /usr/lib/systemd/system/bluetooth.service "$units/bluetooth.target.wants/"
 cat > "$root/etc/sddm.conf.d/live.conf" <<'SDDM'
 [Autologin]
 User=live
@@ -42,7 +45,7 @@ cat > "$units/serial-getty@ttyS0.service.d/live.conf" <<'UNIT'
 ExecStart=
 ExecStart=-/usr/bin/agetty --autologin live --noclear %I 115200 linux
 UNIT
-echo "echo 'Myasec OS 0.3.5 Alpha | Live console'" > "$root/etc/profile.d/myasec.sh"
+echo "echo 'Myasec OS 0.3.6 Alpha | Live console'" > "$root/etc/profile.d/myasec.sh"
 bash /src/installer/overlay.sh "$root"
 python /src/desktop/install.py "$root"
 pacman -Q archiso > out/builder.txt
@@ -55,4 +58,4 @@ if grep -q "not found" out/installer-libs.txt; then cat out/installer-libs.txt; 
 pacman -Q --root "$fs" > out/packages.txt
 grep '^plasma-desktop 6\.' out/packages.txt
 cd out
-sha256sum myasec-os-0.3.5-alpha-x86_64.iso > SHA256SUMS
+sha256sum myasec-os-0.3.6-alpha-x86_64.iso > SHA256SUMS

@@ -2,9 +2,11 @@
 
 An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built for students and professionals who want a ready-to-use KDE desktop in a VM or on an SSD.
 
-**0.3.5 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
+**0.3.6 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
 
 ## Desktop
+
+Open **Myasec Control Center** with **Meta + Shift + C** or the switches next to the clock. The magnifier opens KRunner. Myasec independently adapts designs and code from [PearUI](https://github.com/guruswarupa/PearUI), [GNOME Tahoe](https://github.com/kayozxo/GNOME-macOS-Tahoe) and [Golden Gate for Plasma](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde). [Sources, changes and licenses](desktop/credits/SOURCES.md).
 
 Open **Myasec Appearance** in the application menu or dock. Choose Éclipse, Azur or Aurore and apply the theme with or without its wallpaper. All three are also available in KDE Global Themes. [Guide en français](docs/apparence.md).
 

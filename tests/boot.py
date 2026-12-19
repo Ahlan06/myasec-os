@@ -13,7 +13,7 @@ import tempfile
 import time
 
 out = Path("out")
-iso = out / "myasec-os-0.3.5-alpha-x86_64.iso"
+iso = out / "myasec-os-0.3.6-alpha-x86_64.iso"
 firmware = Path("/usr/share/OVMF")
 def kvm_available():
     """Recheck permission for each VM. Device ACLs can change between boots."""
@@ -64,6 +64,7 @@ GTK
     done
   }
   check_gtk MacTahoe-Dark || { echo THEME_ERROR; exit 1; }
+  grep -q '^plugin=org.myasec.control$' ~/.config/plasma-org.kde.plasma.desktop-appletsrc || { echo THEME_ERROR; exit 1; }
   for theme in Azur Aurore Eclipse; do
     python /usr/share/myasec/appearance.py --apply "$theme" || { echo THEME_ERROR; exit 1; }
     sleep 4
@@ -88,8 +89,9 @@ GTK
     test "$active" = "org.myasec.${theme,,}.desktop" || { echo THEME_ERROR; exit 1; }
     grep -E '^(MemAvailable|MemTotal)' /proc/meminfo
     printf 'THEME:%s\n' "$theme"
-    sleep 3
     if test "$theme" != Aurore; then
+      sleep 10
+      journalctl --user -b --no-pager -u plasma-plasmashell | grep -Ei 'myasec|GlassSlider|Commands.qml' | tail -25
       python /usr/share/myasec/appearance.py &
       picker=$!
       sleep 5
@@ -101,10 +103,12 @@ GTK
       fi
       sleep 3
       kill "$picker"
+    else
+      sleep 3
     fi
   done
 fi
-konsole --separate -e bash -c 'echo "Myasec OS 0.3.5 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
+konsole --separate -e bash -c 'echo "Myasec OS 0.3.6 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
 sleep 3
 dolphin "$HOME" &
 for i in {1..60}; do
@@ -117,25 +121,49 @@ done
 """
 
 
-def capture(path, attempt):
+def qmp_command(path, command):
     with socket.socket(socket.AF_UNIX) as sock:
         sock.settimeout(15)
         sock.connect(path)
-        target = (out / f"desktop-{attempt}.ppm").resolve()
         with sock.makefile("rb") as stream:
             if "QMP" not in json.loads(stream.readline()):
                 raise RuntimeError("Missing QMP greeting")
-            for command in [{"execute": "qmp_capabilities"},
-                            {"execute": "screendump", "arguments": {"filename": str(target)}}]:
-                sock.sendall(json.dumps(command).encode() + b"\n")
+            for msg in ({"execute": "qmp_capabilities"}, command):
+                sock.sendall(json.dumps(msg).encode() + b"\n")
                 while True:
                     reply = json.loads(stream.readline())
                     if "error" in reply:
                         raise RuntimeError(reply)
                     if "return" in reply:
                         break
-        if not target.exists() or target.stat().st_size < 100000:
-            raise RuntimeError("Display capture failed")
+
+
+def capture(path, attempt):
+    target = (out / f"desktop-{attempt}.ppm").resolve()
+    qmp_command(path, {"execute": "screendump", "arguments": {"filename": str(target)}})
+    if not target.exists() or target.stat().st_size < 100000:
+        raise RuntimeError("Display capture failed")
+
+
+def send_key(path, keys):
+    qmp_command(path, {"execute": "send-key",
+                       "arguments": {"keys": [{"type": "qcode", "data": key} for key in keys]}})
+
+
+def control_center(path, theme):
+    send_key(path, ["meta_l", "shift", "c"])
+    time.sleep(4)
+    capture(path, "control-" + theme)
+    send_key(path, ["esc"])
+    # Compare the upper-right desktop quadrant before and after the shortcut.
+    def sample(tag):
+        data = (out / f"desktop-{tag}.ppm").read_bytes()
+        _, geometry, _, rgb = data.split(b"\n", 3)
+        w, h = map(int, geometry.split())
+        return bytes(rgb[3 * (y*w+x)] for y in range(50, h*2//3, 5) for x in range(w*2//3, w, 5))
+    before = sample(theme)
+    after = sample("control-" + theme)
+    return sum(abs(a-b) > 12 for a,b in zip(before, after)) > len(before) * .16
 
 
 def boot(attempt):
@@ -146,6 +174,7 @@ def boot(attempt):
         cmd = ["qemu-system-x86_64", "-machine", "q35", "-accel", "kvm" if kvm else "tcg",
                "-cpu", "host" if kvm else "max", "-smp", "2", "-m", "4096",
                "-nic", "none", "-display", "none", "-vga", "virtio" if attempt == 1 else "std",
+               "-audiodev", "none,id=audio", "-device", "ich9-intel-hda", "-device", "hda-duplex,audiodev=audio",
                "-device", "qemu-xhci", "-device", "usb-tablet",
                "-serial", "stdio", "-qmp", f"unix:{monitor},server,nowait", "-no-reboot",
                "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}/OVMF_CODE_4M.fd",
@@ -158,6 +187,7 @@ def boot(attempt):
             data = b""
             sent = ready = False
             captured = set()
+            opened = set()
             try:
                 while time.monotonic() < deadline:
                     if not sel.select(1):
@@ -168,7 +198,7 @@ def boot(attempt):
                     log.write(chunk)
                     log.flush()
                     data += chunk
-                    if not sent and b"0.3.5 Alpha | Live console" in data:
+                    if not sent and b"0.3.6 Alpha | Live console" in data:
                         time.sleep(2)
                         payload = base64.b64encode(gzip.compress((f"CHECK_THEMES={int(attempt == 1)}\n" + probe).encode()))
                         vm.stdin.write(b"echo " + payload + b" | base64 -d | gzip -d | bash\n")
@@ -181,11 +211,15 @@ def boot(attempt):
                         if theme not in captured and f"THEME:{theme}".encode() in data:
                             capture(monitor, theme)
                             captured.add(theme)
+                            if theme in ("Azur", "Eclipse") and control_center(monitor, theme):
+                                opened.add(theme)
                     if not ready and b"A02:desktop-ready" in data:
                         if attempt == 1 and len(captured) != 5:
                             raise RuntimeError("Incomplete theme evidence")
                         time.sleep(6)
                         capture(monitor, attempt)
+                        if attempt == 1 and len(opened) != 2:
+                            raise RuntimeError("Control Center did not open on both palettes")
                         vm.stdin.write(b"systemctl poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
                         vm.stdin.flush()
                         ready = True

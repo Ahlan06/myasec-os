@@ -1,4 +1,5 @@
 """One-shot GTK 3 appearance selector for the Myasec Plasma session."""
+import colorsys
 import locale
 from pathlib import Path
 import subprocess
@@ -7,6 +8,18 @@ import sys
 from gi.repository import Gio
 
 THEMES = {"Eclipse": "Éclipse", "Azur": "Azur", "Aurore": "Aurore"}
+
+
+ACCENTS = {"Eclipse": "#7651dd", "Azur": "#006fcf", "Aurore": "#b23951"}
+
+
+def shade(color, factor):
+    # Adapted from kayozxo/GNOME-macOS-Tahoe, generate_accent_variants.py.
+    # Copyright (c) 2025 Kayozxo, MIT. See desktop/credits/GNOME-Tahoe-MIT.
+    rgb = bytes.fromhex(color[1:])
+    h, s, v = colorsys.rgb_to_hsv(*(channel / 255 for channel in rgb))
+    adjusted = colorsys.hsv_to_rgb(h, s, min(1.0, v * factor))
+    return "#" + bytes(round(channel * 255) for channel in adjusted).hex()
 
 
 def apply(name, wallpaper=True):
@@ -113,7 +126,23 @@ def show():
         window.destroy()
 
     provider = Gtk.CssProvider()
-    provider.load_from_data(css.encode())
+
+    def update_accent(*_):
+        key = next((name for name, card in options.items() if card.get_active()), None)
+        if not key:
+            return
+        color = ACCENTS[key]
+        accent = f"""
+        .card:checked {{ border-color: {shade(color, 1.33)}; }}
+        .apply, switch:checked {{ background-image: none; background-color: {color}; color: white; }}
+        .apply:hover {{ background-color: {shade(color, 1.10)}; }}
+        .apply:active {{ background-color: {shade(color, .90)}; }}
+        """
+        provider.load_from_data((css + accent).encode())
+
+    for card in options.values():
+        card.connect("toggled", update_accent)
+    update_accent()
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider,
                                              Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
     confirm.connect("clicked", commit)

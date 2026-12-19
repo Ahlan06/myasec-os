@@ -1,0 +1,12 @@
+/* Myasec OS — let Calamares retain its own validation and warning colors. */
+#mainApp { background: #f6f7fc; color: #24253b; font-family: Inter; }
+#mainText { color: #23243c; }
+QPushButton { padding: 6px 15px; border-radius: 9px; background: #e6e8f4; color: #292a40; border: 1px solid #d5d9ec; }
+QPushButton:hover { background: #d7ddfe; }
+QPushButton:focus, QPushButton:default { background: #5444cb; color: #ffffff; border-color: #5140bc; }
+QPushButton:disabled { background: #edeef5; color: #9295ac; border-color: #e1e2ed; }
+QLineEdit { padding: 5px 8px; border-radius: 7px; background: white; color: #202335; border: 1px solid #c9cde0; }
+QLineEdit:focus { border: 1px solid #6552de; }
+QComboBox { padding: 5px; }
+QProgressBar { border: none; background: #dedff0; min-height: 9px; border-radius: 4px; }
+QProgressBar::chunk { background: #6954da; border-radius: 4px; }

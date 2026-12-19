@@ -18,11 +18,21 @@ cat > "$r/usr/share/applications/myasec-install.desktop" <<'DESKTOP'
 Type=Application
 Name=Install Myasec OS
 Name[fr]=Installer Myasec OS
-Icon=system-software-install
+Icon=myasec
 Exec=sudo -n /usr/bin/bash /usr/local/lib/myasec/launch
 Categories=System;
 Terminal=false
 DESKTOP
 brand=$(find "$r/usr" "$r/etc" -path '*/branding/default/branding.desc' -print -quit)
 test -n "$brand"
-sed -i -E 's/^( +)(productName|shortProductName|bootloaderEntryName):.*/\1\2: Myasec OS/;s/^( +)(versionedName|shortVersionedName):.*/\1\2: Myasec OS 0.3.5 Alpha/;s/^( +)(version|shortVersion):.*/\1\2: 0.3.5 Alpha/' "$brand"
+sed -i -E 's/^( +)(productName|shortProductName|bootloaderEntryName):.*/\1\2: Myasec OS/;s/^( +)(versionedName|shortVersionedName):.*/\1\2: Myasec OS 0.3.6 Alpha/;s/^( +)(version|shortVersion):.*/\1\2: 0.3.6 Alpha/' "$brand"
+dir=$(dirname "$brand")
+cp show.qml stylesheet.qss "$dir/"
+cp /src/desktop/art/Eclipse-preview.png "$dir/eclipse.png"
+sed -i -E '
+  s/"squid.png"/"mark.svg"/g
+  s/"languages.png"/"eclipse.png"/
+  s/#292F34/#20203A/g
+  s/#D35400/#AFA6FF/g
+  s|https://calamares.io/|https://github.com/Ahlan06/myasec-os/|
+' "$brand"

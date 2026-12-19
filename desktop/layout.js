@@ -11,6 +11,8 @@ menu.writeConfig("menuLabel", "<b>Myasec OS</b>");
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
+var control = bar.addWidget("org.myasec.control");
+control.globalShortcut = "Meta+Shift+C";
 var clock = bar.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", false);

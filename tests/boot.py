@@ -1,5 +1,6 @@
 """Boot twice offline, exercise the Wayland session and capture the display."""
 import base64
+import gzip
 import json
 import os
 import getpass
@@ -57,7 +58,10 @@ if test "$CHECK_THEMES" = 1; then
     echo "Global theme: $active"
     icons=$(kreadconfig6 --file kdeglobals --group Icons --key Theme)
     palette=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)
-    echo "Icons=$icons Colors=$palette"
+    style=$(kreadconfig6 --file plasmarc --group Theme --key name)
+    deco=$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme)
+    echo "Icons=$icons Colors=$palette Style=$style Decoration=$deco"
+    test "$style/$deco" = "Myasec$theme/__aurorae__svg__Myasec$theme" || { echo THEME_ERROR; exit 1; }
     test "$icons/$palette" = "Myasec$theme/Myasec$theme" || { echo THEME_ERROR; exit 1; }
     test "$active" = "org.myasec.${theme,,}.desktop" || { echo THEME_ERROR; exit 1; }
     grep -E '^(MemAvailable|MemTotal)' /proc/meminfo
@@ -73,6 +77,7 @@ if test "$CHECK_THEMES" = 1; then
   kill "$picker"
 fi
 dolphin "$HOME" &
+sleep 2
 konsole --separate -e bash -c 'echo "Myasec OS 0.3.5 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
 for i in {1..60}; do
   if test -e "$XDG_RUNTIME_DIR/konsole-ready" && busctl --user list | grep -q '^org.kde.dolphin' && busctl --user status org.kde.plasmashell >/dev/null && busctl --user status org.kde.KWin >/dev/null; then
@@ -137,8 +142,8 @@ def boot(attempt):
                     data += chunk
                     if not sent and b"0.3.5 Alpha | Live console" in data:
                         time.sleep(2)
-                        payload = base64.b64encode((f"CHECK_THEMES={int(attempt == 1)}\n" + probe).encode())
-                        vm.stdin.write(b"echo " + payload + b" | base64 -d | bash\n")
+                        payload = base64.b64encode(gzip.compress((f"CHECK_THEMES={int(attempt == 1)}\n" + probe).encode()))
+                        vm.stdin.write(b"echo " + payload + b" | base64 -d | gzip -d | bash\n")
                         vm.stdin.flush()
                         sent = True
                     if b"THEME_ERROR" in data:

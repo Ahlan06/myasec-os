@@ -1,7 +1,8 @@
 // Initial layout only. Changing palettes must not remove user widgets or panels.
 var bar = new Panel;
 bar.location = "top";
-bar.height = 32;
+bar.height = 34;
+bar.opacity = "translucent";
 bar.floating = false;
 var menu = bar.addWidget("org.kde.plasma.kickoff");
 menu.currentConfigGroup = ["General"];
@@ -16,7 +17,8 @@ clock.writeConfig("showDate", false);
 
 var dock = new Panel;
 dock.location = "bottom";
-dock.height = 64;
+dock.height = 72;
+dock.opacity = "translucent";
 dock.floating = true;
 dock.alignment = "center";
 dock.lengthMode = "fit";
@@ -26,6 +28,8 @@ tasks.writeConfig("launchers", [
     "applications:org.kde.dolphin.desktop",
     "applications:org.kde.konsole.desktop",
     "applications:org.kde.kate.desktop",
+    "applications:org.kde.gwenview.desktop",
+    "applications:org.kde.kcalc.desktop",
     "applications:org.kde.plasma-systemmonitor.desktop",
     "applications:org.myasec.appearance.desktop",
     "applications:systemsettings.desktop"
@@ -37,6 +41,6 @@ for (var i = 0; i < screens.length; ++i) {
     var desk = screens[i];
     desk.wallpaperPlugin = "org.kde.image";
     if (i === 0) {
-        desk.addWidget("org.myasec.pulse", 28, 54, 280, 164);
+        desk.addWidget("org.myasec.pulse", 28, 56, 324, 152);
     }
 }

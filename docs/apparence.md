@@ -19,8 +19,10 @@ Dans le menu des applications, cherche **Apparence Myasec** ou **Myasec Appearan
 
 ## Choix techniques
 
-Le bureau emploie les panneaux de Plasma, les décorations Breeze et des icônes SVG Myasec avec repli sur Breeze et hicolor. Les trois fonds sont des images fixes dérivées des maquettes. Les aperçus sont réduits à 480 pixels de largeur pour le sélecteur. Celui-ci se ferme après application.
+Le dock flottant, les indicateurs des applications ouvertes et la barre supérieure utilisent un style Plasma Myasec. Le dock donne aussi accès à Gwenview et KCalc. La police du bureau est Inter. Les icônes SVG Myasec utilisent Breeze et hicolor en complément.
 
-Le widget lit les capteurs locaux de KDE. Le rafraîchissement du processeur et de la mémoire est limité à une mise à jour toutes les trois secondes. Aucun téléchargement météo, service de géolocalisation ou calcul continu de réfraction du fond d’écran n’est nécessaire. Les fenêtres restent lisibles avec le rendu logiciel.
+Les décorations Aurorae de Myasec affichent trois boutons à gauche de la fenêtre active. Le rouge ferme la fenêtre, le jaune la réduit et le vert l’agrandit ou la restaure. Au survol, leurs symboles apparaissent. Les applications qui dessinent elles-mêmes leur barre de titre peuvent conserver leurs propres boutons. Les trois fonds sont des images fixes dérivées des maquettes. Les aperçus sont réduits à 480 pixels de largeur pour le sélecteur. Celui-ci se ferme après application.
+
+Les deux tuiles de Pulse affichent la date et l’heure, puis les mesures des capteurs locaux de KDE. Le cercle extérieur indique l’activité du processeur et le cercle intérieur la mémoire utilisée. Le rafraîchissement du processeur et de la mémoire est limité à une mise à jour toutes les trois secondes. Aucun téléchargement météo, service de géolocalisation ou calcul continu de réfraction du fond d’écran n’est nécessaire. Les fenêtres restent lisibles avec le rendu logiciel.
 
 Les références sont [Liquid Glass KDE Widgets](https://github.com/jaxparrow07/liquidglass-kde-widgets/tree/3d8e15c) pour les surfaces translucides et [MacTahoe Icon Theme](https://github.com/vinceliuice/MacTahoe-icon-theme/tree/839848b9) pour les familles de couleurs et l’héritage des icônes. Les scripts de ces projets ne sont pas exécutés. Leurs polices et icônes Apple ne sont pas distribuées avec ces thèmes.

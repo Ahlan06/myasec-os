@@ -18,7 +18,7 @@ def apply(name, wallpaper=True):
 
 def show():
     from PyQt6.QtCore import QLocale, QSize, Qt
-    from PyQt6.QtGui import QIcon
+    from PyQt6.QtGui import QIcon, QPainter, QPainterPath, QPixmap
     from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QHBoxLayout,
                                  QLabel, QMessageBox, QPushButton, QToolButton, QVBoxLayout)
     app = QApplication(sys.argv)
@@ -28,12 +28,19 @@ def show():
     dialog.setWindowTitle("Apparence Myasec" if fr else "Myasec Appearance")
     dialog.setWindowIcon(QIcon.fromTheme("myasec"))
     layout = QVBoxLayout(dialog)
-    layout.setContentsMargins(24, 22, 24, 20)
+    layout.setContentsMargins(28, 22, 28, 22)
+    dialog.setStyleSheet("""
+        QPushButton { border-radius: 9px; background: palette(alternate-base); padding: 8px 18px; }
+        QPushButton:hover { background: palette(midlight); }
+        QPushButton:default { background: palette(highlight); color: palette(highlighted-text); font-weight: 600; }
+        QPushButton:pressed { border: 1px solid palette(mid); }
+    """)
     layout.setSpacing(16)
     heading = QLabel("Choisis un thème" if fr else "Choose a theme")
     heading.setStyleSheet("font-size: 21px; font-weight: 600;")
     layout.addWidget(heading)
     cards = QHBoxLayout()
+    cards.setSpacing(10)
     layout.addLayout(cards)
     current = subprocess.check_output(["kreadconfig6", "--file", "kdeglobals",
                                        "--group", "KDE", "--key", "LookAndFeelPackage"], text=True).strip()
@@ -44,10 +51,21 @@ def show():
         card.setCheckable(True)
         card.setAutoExclusive(True)
         card.setChecked(current == f"org.myasec.{key.lower()}.desktop")
-        card.setIcon(QIcon(str(Path(__file__).with_name(key + "-preview.png"))))
+        preview = QPixmap(str(Path(__file__).with_name(key + "-preview.png")))
+        rounded = QPixmap(416, 234)
+        rounded.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(rounded)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        path = QPainterPath()
+        path.addRoundedRect(0, 0, 416, 234, 21, 21)
+        painter.setClipPath(path)
+        painter.drawPixmap(rounded.rect(), preview)
+        painter.end()
+        card.setIcon(QIcon(rounded))
         card.setIconSize(QSize(208, 117))
         card.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        card.setStyleSheet("QToolButton {padding: 7px; border: 2px solid transparent; border-radius: 12px;} "
+        card.setStyleSheet("QToolButton {padding: 7px; border: 2px solid transparent; border-radius: 17px; font-weight: 600;} "
                            "QToolButton:hover {background: palette(alternate-base);} "
                            "QToolButton:checked {border-color: palette(highlight);}")
         cards.addWidget(card)

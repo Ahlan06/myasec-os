@@ -39,8 +39,9 @@ def frame(prefix, color, radius, opacity=1, rim=0, shadow=0, margin=None):
     arc += corner(shadow, face)
     if rim:
         edge += rect(0, shadow, 16, 1, fill("ffffff", rim))
-        arc += (f'<path d="M{shadow + .5} {r} A{radius - .5} {radius - .5} 0 0 1 {r} {shadow + .5}" '
-                f'fill="none" stroke="#fff" stroke-opacity="{rim}"/>')
+        # Filled quarter ring keeps slice bounds exact at fractional scales.
+        arc += (f'<path d="M{shadow} {r} A{radius} {radius} 0 0 1 {r} {shadow} '
+                f'v1 A{radius - 1} {radius - 1} 0 0 0 {shadow + 1} {r}Z" {fill("ffffff", rim)}/>')
     part("center", rect(0, 0, 16, 16, face))
     for label, angle in zip(("top", "right", "bottom", "left"), (0, 90, 180, 270)):
         part(label, edge, f"translate(64 64) rotate({angle})")
@@ -117,15 +118,16 @@ enabled=true
 [ContrastEffect]
 enabled=false
 """)
-    surface = "2b2b44" if dark else "fbfbff"
-    for variant, alpha in (("", .74), ("translucent", .64), ("opaque", 1), ("solid", 1)):
-        body = frame("", surface, 23, alpha, .36 if dark else .78, margin=4)
-        body += frame("mask-", "000000", 23)
+    surface = "41415e" if dark else "ffffff"
+    for variant, alpha in (("", .58), ("translucent", .54), ("opaque", 1), ("solid", 1)):
+        # KSvg's minimum panel height is twice the slice radius.
+        body = frame("", surface, 16, alpha, .38 if dark else .8, margin=4)
+        body += frame("mask-", "000000", 16)
         save(folder / variant / "widgets/panel-background.svg", svg(body))
 
     # Keep launchers clear. The small underline marks a running task.
     ink = "ffffff" if dark else "192542"
-    tasks = []
+    tasks = ['<rect id="hint-stretch-borders" width="1" height="1"/>']
     for state, alpha in (("normal", .01), ("focus", .1), ("minimized", .01),
                          ("attention", .32), ("hover", .16), ("launcher-hover", .16), ("progress", .27)):
         tint = "ff9946" if state == "attention" else ink

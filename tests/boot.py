@@ -51,11 +51,33 @@ if test "$CHECK_THEMES" = 1; then
   test "$(plasma-apply-lookandfeel --list | grep -c '^org.myasec')" -eq 3 || { echo THEME_ERROR; exit 1; }
   grep -q '^plugin=org.myasec.pulse$' ~/.config/plasma-org.kde.plasma.desktop-appletsrc || { echo THEME_ERROR; exit 1; }
   grep -E '^plugin=org.myasec|^launchers=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc
+  check_gtk() {
+    for version in 3.0 4.0; do
+      python - "$version" "$1" <<'GTK' || return 1
+import gi, sys
+gi.require_version("Gtk", sys.argv[1])
+from gi.repository import Gtk
+name = Gtk.Settings.get_default().get_property("gtk-theme-name")
+print(f"GTK {sys.argv[1]}: {name}")
+assert name == sys.argv[2], (name, sys.argv[2])
+GTK
+    done
+  }
+  check_gtk MacTahoe-Dark || { echo THEME_ERROR; exit 1; }
   for theme in Azur Aurore Eclipse; do
     python /usr/share/myasec/appearance.py --apply "$theme" || { echo THEME_ERROR; exit 1; }
     sleep 4
     active=$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)
-    echo "Global theme: $active"
+    qt=$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle)
+    echo "Global theme: $active Qt=$qt"
+    if test "$theme" = Eclipse; then
+      expected=kvantum-dark
+      gtk=MacTahoe-Dark
+    else
+      expected=kvantum
+      gtk=MacTahoe-Light
+    fi
+    test "${qt,,}" = "$expected" && check_gtk "$gtk" || { echo THEME_ERROR; exit 1; }
     icons=$(kreadconfig6 --file kdeglobals --group Icons --key Theme)
     palette=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)
     style=$(kreadconfig6 --file plasmarc --group Theme --key name)
@@ -67,18 +89,24 @@ if test "$CHECK_THEMES" = 1; then
     grep -E '^(MemAvailable|MemTotal)' /proc/meminfo
     printf 'THEME:%s\n' "$theme"
     sleep 3
+    if test "$theme" != Aurore; then
+      python /usr/share/myasec/appearance.py &
+      picker=$!
+      sleep 5
+      kill -0 "$picker" || { echo THEME_ERROR; exit 1; }
+      if test "$theme" = Azur; then
+        printf 'THEME:%s\n' light-picker
+      else
+        printf 'THEME:%s\n' selector
+      fi
+      sleep 3
+      kill "$picker"
+    fi
   done
-  python /usr/share/myasec/appearance.py &
-  picker=$!
-  sleep 4
-  kill -0 "$picker" || { echo THEME_ERROR; exit 1; }
-  printf 'THEME:%s\n' selector
-  sleep 3
-  kill "$picker"
 fi
-dolphin "$HOME" &
-sleep 2
 konsole --separate -e bash -c 'echo "Myasec OS 0.3.5 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
+sleep 3
+dolphin "$HOME" &
 for i in {1..60}; do
   if test -e "$XDG_RUNTIME_DIR/konsole-ready" && busctl --user list | grep -q '^org.kde.dolphin' && busctl --user status org.kde.plasmashell >/dev/null && busctl --user status org.kde.KWin >/dev/null; then
     printf 'A02:%s\n' desktop-ready
@@ -149,12 +177,12 @@ def boot(attempt):
                     if b"THEME_ERROR" in data:
                         capture(monitor, "error")
                         raise RuntimeError("The Plasma appearance switch failed")
-                    for theme in ("Azur", "Aurore", "Eclipse", "selector"):
+                    for theme in ("Azur", "Aurore", "Eclipse", "selector", "light-picker"):
                         if theme not in captured and f"THEME:{theme}".encode() in data:
                             capture(monitor, theme)
                             captured.add(theme)
                     if not ready and b"A02:desktop-ready" in data:
-                        if attempt == 1 and len(captured) != 4:
+                        if attempt == 1 and len(captured) != 5:
                             raise RuntimeError("Incomplete theme evidence")
                         time.sleep(6)
                         capture(monitor, attempt)

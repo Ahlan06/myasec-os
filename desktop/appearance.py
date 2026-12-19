@@ -1,7 +1,10 @@
-"""One-shot Plasma appearance selector. No resident process or root access."""
+"""One-shot GTK 3 appearance selector for the Myasec Plasma session."""
+import locale
 from pathlib import Path
 import subprocess
 import sys
+
+from gi.repository import Gio
 
 THEMES = {"Eclipse": "Éclipse", "Azur": "Azur", "Aurore": "Aurore"}
 
@@ -11,91 +14,112 @@ def apply(name, wallpaper=True):
         raise ValueError(name)
     package = "org.myasec." + name.lower() + ".desktop"
     subprocess.run(["plasma-apply-lookandfeel", "--apply", package], check=True, timeout=30)
+    gtk = Gio.Settings.new("org.gnome.desktop.interface")
+    dark = name == "Eclipse"
+    if not gtk.set_string("gtk-theme", "MacTahoe-Dark" if dark else "MacTahoe-Light"):
+        raise RuntimeError("Cannot set GTK theme")
+    if not gtk.set_string("color-scheme", "prefer-dark" if dark else "prefer-light"):
+        raise RuntimeError("Cannot set GTK color scheme")
+    Gio.Settings.sync()
     if wallpaper:
         image = f"/usr/share/wallpapers/Myasec{name}/contents/images/1672x941.png"
         subprocess.run(["plasma-apply-wallpaperimage", image], check=True, timeout=30)
 
 
 def show():
-    from PyQt6.QtCore import QLocale, QSize, Qt
-    from PyQt6.QtGui import QIcon, QPainter, QPainterPath, QPixmap
-    from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QHBoxLayout,
-                                 QLabel, QMessageBox, QPushButton, QToolButton, QVBoxLayout)
-    app = QApplication(sys.argv)
-    app.setDesktopFileName("org.myasec.appearance")
-    fr = QLocale.system().name().startswith("fr")
-    dialog = QDialog()
-    dialog.setWindowTitle("Apparence Myasec" if fr else "Myasec Appearance")
-    dialog.setWindowIcon(QIcon.fromTheme("myasec"))
-    layout = QVBoxLayout(dialog)
-    layout.setContentsMargins(28, 22, 28, 22)
-    dialog.setStyleSheet("""
-        QPushButton { border-radius: 9px; background: palette(alternate-base); padding: 8px 18px; }
-        QPushButton:hover { background: palette(midlight); }
-        QPushButton:default { background: palette(highlight); color: palette(highlighted-text); font-weight: 600; }
-        QPushButton:pressed { border: 1px solid palette(mid); }
-    """)
-    layout.setSpacing(16)
-    heading = QLabel("Choisis un thème" if fr else "Choose a theme")
-    heading.setStyleSheet("font-size: 21px; font-weight: 600;")
-    layout.addWidget(heading)
-    cards = QHBoxLayout()
-    cards.setSpacing(10)
-    layout.addLayout(cards)
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk, Gdk, GLib
+
+    GLib.set_prgname("org.myasec.appearance")
+    fr = (locale.getlocale()[0] or "").startswith("fr")
+    title = "Apparence Myasec" if fr else "Myasec Appearance"
+    window = Gtk.Window(title=title, icon_name="preferences-desktop-theme")
+    window.connect("destroy", Gtk.main_quit)
+    bar = Gtk.HeaderBar(title=title, show_close_button=True)
+    bar.set_decoration_layout("close,minimize,maximize:")
+    window.set_titlebar(bar)
+    css = """
+    .heading { font-size: 21px; font-weight: 600; }
+    .card { padding: 5px; background: transparent; border: 2px solid transparent;
+            border-radius: 17px; box-shadow: none; }
+    .card:hover { background-color: alpha(@theme_fg_color, 0.075); }
+    .card:checked { border-color: @theme_selected_bg_color; }
+    .card label { font-weight: 600; margin: 3px 0; color: @theme_fg_color; }
+    .option { background-color: alpha(@theme_fg_color, 0.06); padding: 11px 15px; border-radius: 13px; }
+    .preview { border-radius: 11px; background-size: cover; background-position: center; }
+    .apply { padding: 6px 24px; }
+    """
+    body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, border_width=26)
+    window.add(body)
+    heading = Gtk.Label(label="Thème du bureau" if fr else "Desktop theme", xalign=0)
+    heading.get_style_context().add_class("heading")
+    body.pack_start(heading, False, False, 0)
+    cards = Gtk.Box(spacing=10, homogeneous=True)
+    body.pack_start(cards, True, True, 0)
     current = subprocess.check_output(["kreadconfig6", "--file", "kdeglobals",
                                        "--group", "KDE", "--key", "LookAndFeelPackage"], text=True).strip()
     options = {}
+    group = None
     for key, label in THEMES.items():
-        card = QToolButton()
-        card.setText(label)
-        card.setCheckable(True)
-        card.setAutoExclusive(True)
-        card.setChecked(current == f"org.myasec.{key.lower()}.desktop")
-        preview = QPixmap(str(Path(__file__).with_name(key + "-preview.png")))
-        rounded = QPixmap(416, 234)
-        rounded.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(rounded)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
-        path = QPainterPath()
-        path.addRoundedRect(0, 0, 416, 234, 21, 21)
-        painter.setClipPath(path)
-        painter.drawPixmap(rounded.rect(), preview)
-        painter.end()
-        card.setIcon(QIcon(rounded))
-        card.setIconSize(QSize(208, 117))
-        card.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        card.setStyleSheet("QToolButton {padding: 7px; border: 2px solid transparent; border-radius: 17px; font-weight: 600;} "
-                           "QToolButton:hover {background: palette(alternate-base);} "
-                           "QToolButton:checked {border-color: palette(highlight);}")
-        cards.addWidget(card)
+        card = Gtk.RadioButton.new_from_widget(group)
+        group = card
+        card.set_mode(False)
+        card.get_style_context().add_class("card")
+        card.get_accessible().set_name(label)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        thumb = Gtk.Box()
+        thumb.set_size_request(192, 108)
+        thumb.set_name(key)
+        thumb.get_style_context().add_class("preview")
+        uri = Path(__file__).resolve().with_name(key + "-preview.png").as_uri()
+        css += f'#{key} {{ background-image: url("{uri}"); }}\n'
+        content.pack_start(thumb, True, True, 0)
+        content.pack_start(Gtk.Label(label=label), False, False, 0)
+        card.add(content)
+        if current == f"org.myasec.{key.lower()}.desktop":
+            card.set_active(True)
+        cards.pack_start(card, True, True, 0)
         options[key] = card
-    paper = QCheckBox("Changer aussi le fond d’écran" if fr else "Also change the wallpaper")
-    paper.setChecked(True)
-    layout.addWidget(paper)
-    footer = QHBoxLayout()
-    layout.addLayout(footer)
-    settings = QPushButton("Thèmes globaux KDE" if fr else "KDE Global Themes")
-    settings.clicked.connect(lambda: subprocess.Popen(["systemsettings", "kcm_lookandfeel"]))
-    footer.addWidget(settings)
-    footer.addStretch()
-    confirm = QPushButton("Appliquer" if fr else "Apply")
-    confirm.setDefault(True)
-    footer.addWidget(confirm)
+    line = Gtk.Box(spacing=15)
+    line.get_style_context().add_class("option")
+    label = "Changer aussi le fond d’écran" if fr else "Also change the wallpaper"
+    line.pack_start(Gtk.Label(label=label, xalign=0), True, True, 0)
+    paper = Gtk.Switch(active=True, valign=Gtk.Align.CENTER)
+    paper.get_accessible().set_name(label)
+    line.pack_end(paper, False, False, 0)
+    body.pack_start(line, False, False, 0)
+    footer = Gtk.Box(spacing=12)
+    settings = Gtk.Button(label="Thèmes globaux KDE" if fr else "KDE Global Themes")
+    settings.connect("clicked", lambda _: subprocess.Popen(["systemsettings", "kcm_lookandfeel"]))
+    footer.pack_start(settings, False, False, 0)
+    confirm = Gtk.Button(label="Appliquer" if fr else "Apply", can_default=True)
+    confirm.get_style_context().add_class("suggested-action")
+    confirm.get_style_context().add_class("apply")
+    footer.pack_end(confirm, False, False, 0)
+    body.pack_start(footer, False, False, 0)
 
-    def commit():
-        selected = next((name for name, button in options.items() if button.isChecked()), None)
-        if selected is None:
-            return
+    def commit(_button):
+        selected = next(name for name, button in options.items() if button.get_active())
         try:
-            apply(selected, paper.isChecked())
-        except (OSError, subprocess.SubprocessError) as error:
-            QMessageBox.warning(dialog, "Myasec OS", str(error))
+            apply(selected, paper.get_active())
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            message = Gtk.MessageDialog(transient_for=window, modal=True,
+                                        message_type=Gtk.MessageType.ERROR,
+                                        buttons=Gtk.ButtonsType.CLOSE, text=str(error))
+            message.run()
+            message.destroy()
             return
-        dialog.accept()
+        window.destroy()
 
-    confirm.clicked.connect(commit)
-    dialog.exec()
+    provider = Gtk.CssProvider()
+    provider.load_from_data(css.encode())
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    confirm.connect("clicked", commit)
+    window.set_default(confirm)
+    window.show_all()
+    Gtk.main()
 
 
 if __name__ == "__main__":

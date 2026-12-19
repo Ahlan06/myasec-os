@@ -1,19 +1,23 @@
 // Initial layout only. Changing palettes must not remove user widgets or panels.
 var bar = new Panel;
 bar.location = "top";
-bar.height = 34;
+bar.height = 32;
 bar.opacity = "translucent";
 bar.floating = false;
 var menu = bar.addWidget("org.kde.plasma.kickoff");
 menu.currentConfigGroup = ["General"];
 menu.writeConfig("icon", "myasec");
-menu.writeConfig("menuLabel", "Myasec OS");
+menu.writeConfig("menuLabel", "<b>Myasec OS</b>");
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
 var clock = bar.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", false);
+clock.writeConfig("autoFontAndSize", false);
+clock.writeConfig("fontFamily", "Inter");
+clock.writeConfig("fontWeight", 500);
+clock.writeConfig("fontSize", 10);
 
 var dock = new Panel;
 dock.location = "bottom";
@@ -41,6 +45,6 @@ for (var i = 0; i < screens.length; ++i) {
     var desk = screens[i];
     desk.wallpaperPlugin = "org.kde.image";
     if (i === 0) {
-        desk.addWidget("org.myasec.pulse", 28, 56, 324, 152);
+        desk.addWidget("org.myasec.pulse", 28, 48, 324, 152);
     }
 }

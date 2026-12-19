@@ -35,7 +35,12 @@ grub
 arch-install-scripts
 kdialog
 parted
-python-pyqt6
+gtk3
+gtk4
+python-gobject
+gsettings-desktop-schemas
+dconf
+kvantum
 kate
 plasma-systemmonitor
 aurorae

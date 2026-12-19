@@ -1,4 +1,4 @@
-# Apparence de Myasec OS 0.3.6 Alpha
+# Apparence de Myasec OS 0.4 Alpha
 
 Dans le menu des applications, cherche **Apparence Myasec** ou **Myasec Appearance**. Le raccourci est également épinglé dans le dock. Choisis une carte puis clique sur **Appliquer**. Décoche **Changer aussi le fond d’écran** pour conserver ton image personnelle.
 

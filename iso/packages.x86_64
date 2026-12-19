@@ -38,6 +38,7 @@ parted
 gtk3
 gtk4
 python-gobject
+pyside6
 gsettings-desktop-schemas
 dconf
 kvantum

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Myasec Toolbox
+GenericName=Security, DevOps and cloud tools
+GenericName[fr]=Outils de cybersécurité, DevOps et cloud
+Keywords=Wireshark;AWS;Azure;Google Cloud;Docker;Kubernetes;DevSecOps;
+Icon=myasec
+Exec=/usr/bin/python /usr/share/myasec/toolbox/main.py
+Categories=Development;System;
+Terminal=false
+StartupWMClass=myasec-toolbox

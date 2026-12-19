@@ -15,7 +15,7 @@ Presentation {
             spacing: 12
             Image { anchors.horizontalCenter: parent.horizontalCenter; source: "mark.svg"; width: 74; height: 74 }
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Myasec OS"; color: "white"; font.pixelSize: 32; font.weight: Font.DemiBold }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "0.3.6 Alpha   ·   KDE Plasma 6"; color: "#e8e4ff"; font.pixelSize: 16 }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "0.4 Alpha   ·   KDE Plasma 6"; color: "#e8e4ff"; font.pixelSize: 16 }
         }
     }
 }

@@ -2,7 +2,7 @@
 
 An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built for students and professionals who want a ready-to-use KDE desktop in a VM or on an SSD.
 
-**0.3.6 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
+**0.4 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
 
 ## Desktop
 

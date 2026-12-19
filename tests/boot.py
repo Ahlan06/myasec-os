@@ -13,7 +13,7 @@ import tempfile
 import time
 
 out = Path("out")
-iso = out / "myasec-os-0.3.6-alpha-x86_64.iso"
+iso = out / "myasec-os-0.4-alpha-x86_64.iso"
 firmware = Path("/usr/share/OVMF")
 def kvm_available():
     """Recheck permission for each VM. Device ACLs can change between boots."""
@@ -46,6 +46,8 @@ while IFS= read -r entry; do
   esac
 done < <(systemctl --user show-environment)
 export QT_QPA_PLATFORM=wayland
+python /usr/share/myasec/toolbox/verify.py || { echo TOOL_ERROR; exit 1; }
+printf 'TOOLS:%s\n' ready
 if test "$CHECK_THEMES" = 1; then
   sleep 6
   test "$(plasma-apply-lookandfeel --list | grep -c '^org.myasec')" -eq 3 || { echo THEME_ERROR; exit 1; }
@@ -118,8 +120,21 @@ GTK
       sleep 3
     fi
   done
+  for view in toolbox profiles wireshark; do
+    case "$view" in
+      toolbox) python /usr/share/myasec/toolbox/main.py & ;;
+      profiles) python /usr/share/myasec/toolbox/main.py --profiles & ;;
+      wireshark) wireshark -r /usr/share/myasec/toolbox/example.pcap & ;;
+    esac
+    tool=$!
+    sleep 7
+    kill -0 "$tool" || { echo TOOL_ERROR; exit 1; }
+    printf 'THEME:%s\n' "$view"
+    sleep 3
+    kill "$tool"
+  done
 fi
-konsole --separate -e bash -c 'echo "Myasec OS 0.3.6 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
+konsole --separate -e bash -c 'echo "Myasec OS 0.4 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
 sleep 3
 dolphin "$HOME" &
 for i in {1..60}; do
@@ -237,7 +252,7 @@ def boot(attempt):
         with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT) as vm, selectors.DefaultSelector() as sel:
             sel.register(vm.stdout, selectors.EVENT_READ)
-            deadline = time.monotonic() + (330 if kvm else 1100)
+            deadline = time.monotonic() + (520 if kvm else 1500)
             data = b""
             sent = ready = False
             captured = set()
@@ -252,29 +267,35 @@ def boot(attempt):
                     log.write(chunk)
                     log.flush()
                     data += chunk
-                    if not sent and b"0.3.6 Alpha | Live console" in data:
+                    if not sent and b"0.4 Alpha | Live console" in data:
                         time.sleep(2)
                         payload = base64.b64encode(gzip.compress((f"CHECK_THEMES={int(attempt == 1)}\n" + probe).encode()))
+                        if len(payload) > 4000:
+                            raise ValueError("Serial probe exceeds terminal line limit")
                         vm.stdin.write(b"echo " + payload + b" | base64 -d | gzip -d | bash\n")
                         vm.stdin.flush()
                         sent = True
+                    if b"TOOL_ERROR" in data:
+                        capture(monitor, "error")
+                        raise RuntimeError("Offline tools failed")
                     if b"THEME_ERROR" in data:
                         capture(monitor, "error")
                         raise RuntimeError("The Plasma appearance switch failed")
-                    for theme in ("Azur", "Aurore", "Eclipse", "selector", "light-picker"):
+                    for theme in ("Azur", "Aurore", "Eclipse", "selector", "light-picker",
+                                  "toolbox", "profiles", "wireshark"):
                         if theme not in captured and f"THEME:{theme}".encode() in data:
                             capture(monitor, theme)
                             captured.add(theme)
                             if theme in ("Azur", "Eclipse") and control_center(monitor, theme):
                                 opened.add(theme)
                     if not ready and b"A02:desktop-ready" in data:
-                        if attempt == 1 and len(captured) != 5:
+                        if b"TOOLS:ready" not in data or (attempt == 1 and len(captured) != 8):
                             raise RuntimeError("Incomplete theme evidence")
                         time.sleep(6)
                         capture(monitor, attempt)
                         if attempt == 1 and len(opened) != 2:
                             raise RuntimeError("Control Center did not open on both palettes")
-                        vm.stdin.write(b"systemctl poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
+                        vm.stdin.write(b"systemctl --no-ask-password poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
                         vm.stdin.flush()
                         ready = True
                 else:

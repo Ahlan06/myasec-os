@@ -51,6 +51,8 @@ def guest(tmp, installing):
                     if not chunk:
                         break
                     data += chunk
+                    if b"TOOL_ERROR" in data:
+                        raise RuntimeError("Installed offline diagnostics failed: " + data[-1800:].decode(errors="replace").replace(password, "[redacted]"))
                     if b"Failed at line " in data:
                         print(data[-5000:].decode(errors="replace").replace(password, "[redacted]") if installing else "Installed session: serial output withheld")
                         raise RuntimeError("Deployment failed")
@@ -111,7 +113,7 @@ with tempfile.TemporaryDirectory() as name:
         disk.truncate(40 * 1024**3)
     password = secrets.token_hex(10)
     with guest(tmp, True) as (send, wait, keys, qmp):
-        wait(b"0.3.6 Alpha | Live console", 450)
+        wait(b"0.4 Alpha | Live console", 450)
         send(b"until busctl --user status org.kde.plasmashell >/dev/null 2>&1; do sleep 2; done; printf 'GUI:%s\\n' ready\n")
         wait(b"GUI:ready", 300)
         time.sleep(6)
@@ -139,8 +141,8 @@ with tempfile.TemporaryDirectory() as name:
         capture(qmp, "progress")
         send(b"tail -n 20 /var/log/myasec-launch.log; tail -n 15 /var/log/myasec-install.log; test -b /dev/vda2 && printf 'A03:%s\\n' partitioned\n")
         wait(b"A03:partitioned", 18)
-        send(b"for i in {1..120}; do grep -q '^Installation complete' /var/log/myasec-install.log && { printf 'A03:%s\\n' copied; break; }; sleep 2; done; tail -n 20 /var/log/myasec-install.log\n")
-        wait(b"A03:copied", 260)
+        send(b"for i in {1..250}; do grep -q '^Installation complete' /var/log/myasec-install.log && { printf 'A03:%s\\n' copied; break; }; sleep 2; done; tail -n 20 /var/log/myasec-install.log\n")
+        wait(b"A03:copied", 520)
         time.sleep(10)
         capture(qmp, "finished")
         # Calamares has Restart now selected. -no-reboot stops QEMU on reset.
@@ -171,5 +173,7 @@ with tempfile.TemporaryDirectory() as name:
         wait(b"A03:plasma", 120)
         time.sleep(6)
         capture(qmp, "installed")
+        send(b"python /usr/share/myasec/toolbox/verify.py && grep -q '^Server' /etc/pacman.d/mirrorlist && printf 'A03:%s\\n' tools || printf 'TOOL_%s\\n' ERROR\n")
+        wait(b"A03:tools", 180)
         send(b"sudo -n systemctl poweroff\n")
-    (out / "installation.txt").write_text("A03 passed: offline Calamares, UEFI disk-only boot, Btrfs, no live user, sudo, Plasma.\n")
+    (out / "installation.txt").write_text("A03 passed: offline Calamares, UEFI disk-only boot, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n")

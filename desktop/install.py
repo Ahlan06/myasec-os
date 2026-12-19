@@ -24,7 +24,7 @@ def copy(src, dest):
 
 
 def metadata(folder, kind, ident, name, extra=None):
-    info = {"KPlugin": {"Id": ident, "Name": name, "Version": "0.3.6",
+    info = {"KPlugin": {"Id": ident, "Name": name, "Version": "0.4",
                          "Authors": [{"Name": "Myasec OS"}], "License": "GPL-3.0-only",
                          "Icon": "myasec"}, "KPackageStructure": kind}
     info.update(extra or {})

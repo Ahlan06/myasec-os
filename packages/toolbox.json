@@ -1,0 +1,19 @@
+{
+  "base": {
+    "cyber": ["wireshark-qt", "wireshark-cli", "tcpdump", "traceroute", "mtr", "net-tools", "bind", "httpie", "bandit", "perl-image-exiftool", "binwalk", "yara"],
+    "blue": ["keepassxc", "gnupg", "openssl", "lynis", "ufw", "wireguard-tools", "openvpn", "openssh", "remmina"],
+    "devops": ["docker", "docker-compose", "docker-buildx", "lazydocker", "dive", "kubectl", "helm", "kustomize", "kubectx", "opentofu", "ansible-core", "git", "git-lfs", "github-cli", "glab", "lazygit", "pre-commit", "make", "btop", "htop", "iotop", "ncdu"],
+    "cloud": ["aws-cli-v2", "azure-cli", "google-cloud-cli", "rclone", "s3cmd", "minio-client"],
+    "devsecops": ["gitleaks", "sops", "age", "shellcheck"],
+    "developer": ["kate", "neovim", "python", "python-pipx", "uv", "bash", "zsh", "sqlite", "konsole", "fastfetch", "tmux", "eza", "bat", "fzf", "ripgrep", "zoxide", "jq", "yq"]
+  },
+  "profiles": {
+    "cyber": ["sleuthkit", "clamav"],
+    "blue": ["gufw", "clamav", "audit", "tailscale"],
+    "devops": ["ansible", "ansible-lint", "tflint", "k9s", "podman", "buildah", "minikube", "kind", "glances"],
+    "cloud": ["eksctl", "gke-gcloud-auth-plugin", "doctl", "scaleway-cli", "python-openstackclient", "k9s"],
+    "devsecops": ["trivy", "syft", "cosign", "openbao", "tflint"],
+    "developer": ["go", "nodejs", "npm", "gcc", "dbeaver", "postgresql-libs", "mariadb-clients", "kitty", "starship", "yazi", "tldr"],
+    "lab": ["qemu-desktop", "virt-manager", "libvirt"]
+  }
+}

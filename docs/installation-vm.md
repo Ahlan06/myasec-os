@@ -18,6 +18,10 @@ Cette version expérimentale installe KDE Plasma 6 hors ligne sur un **disque vi
 5. Relis le résumé, confirme l’installation et attends l’écran de fin. Décoche « Restart now », clique sur « Done », éteins la VM, éjecte l’ISO puis redémarre sur le disque.
 6. Connecte-toi avec le compte créé. Crée un fichier dans Documents et redémarre pour vérifier sa conservation.
 
+## Essayer les logiciels
+
+Ouvre **Myasec Toolbox** avec Alt + Espace. Le [guide des logiciels](logiciels-0.4.md) explique comment analyser un fichier d’exemple et vérifier les clients cloud hors ligne, puis ajouter des profils sur le système installé.
+
 ## Limites
 
 Cette alpha vise les VM UEFI x86-64. Elle ne propose ni dual boot, ni redimensionnement, ni chiffrement, ni installation sur SSD physique. La détection des partitions et signatures ne garantit pas qu’un disque est vide. En cas d’échec après le partitionnement, conserve la VM pour le diagnostic et utilise un nouveau disque virtuel pour réessayer.

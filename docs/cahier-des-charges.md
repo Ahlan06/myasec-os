@@ -47,6 +47,8 @@ Une console suffit à ce jalon. Conserver la commande de construction, la liste 
 
 Le [catalogue](../profiles/catalog.md) fixe la sélection fonctionnelle. Les outils essentiels doivent fonctionner depuis l’image, dans la limite des services distants dont ils dépendent. Les clients cloud ne contiennent aucun identifiant. Un téléchargement interrompu doit pouvoir reprendre sans réinstaller le système. Les services lourds restent arrêtés tant que l’utilisateur ne les demande pas.
 
+**Périmètre 0.4 Alpha.** La [base hors ligne et les sept profils](logiciels-0.4.md) sont accessibles depuis Myasec Toolbox. Les compléments se choisissent après le démarrage sur disque. Le système déduplique les paquets, mémorise la sélection sur le compte installé et demande une confirmation pour la transaction complète. Le choix dans l’assistant d’installation et la reprise automatique restent à développer.
+
 ## 5. Sécurité et restauration
 
 - Aucune télémétrie ni collecte par défaut. Les journaux de diagnostic restent locaux et les secrets sont masqués avant export.

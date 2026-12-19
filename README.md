@@ -4,6 +4,12 @@ An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built 
 
 **0.4 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
 
+## Myasec Toolbox
+
+Press **Alt + Space**, type **Myasec Toolbox** and open Wireshark to inspect three synthetic ARP packets offline. The base includes 71 selected packages covering network analysis, local development, DevOps, AWS CLI v2, Azure CLI and Google Cloud CLI. Docker and the SSH server stay stopped. No cloud account is required to boot or check the clients.
+
+After installing in a disposable VM, take a VM snapshot before updates. Enable NAT for downloads, then open **Profiles**. Combine the seven profiles, review the size estimates and choose **Review in Konsole** to see Pacman's full system update and package transaction before confirmation. [Guide en français](docs/logiciels-0.4.md) · [Exact package selection](packages/toolbox.json) · [Optional profile CI](https://github.com/Ahlan06/myasec-os/actions/workflows/profiles.yml).
+
 ## Desktop
 
 Open **Myasec Control Center** with **Meta + Shift + C** or the switches next to the clock. The magnifier opens KRunner. Myasec independently adapts designs and code from [PearUI](https://github.com/guruswarupa/PearUI), [GNOME Tahoe](https://github.com/kayozxo/GNOME-macOS-Tahoe) and [Golden Gate for Plasma](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde). [Sources, changes and licenses](desktop/credits/SOURCES.md).

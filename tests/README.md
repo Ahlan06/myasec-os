@@ -23,3 +23,9 @@ The first live boot switches through Azur, Aurore and Éclipse. Check the theme 
 ## Control Center and login
 
 The live test attaches a virtual HDA sound device with no host audio and sends Meta+Shift+C via QMP on Azur and Éclipse. It checks the screen change, uses the emulated tablet to raise the output volume and enable Focus, checks WirePlumber and Plasma notification settings, and captures a KRunner search. Inspect the two control panels, the active controls, the search and the login images in the evidence archive. The installation test logs in to SDDM using the disposable account. These tests run without network adapters. Physical radios and real display backlights require hardware validation.
+
+## Toolbox and hybrid profiles
+
+Run `python3 tests/test_toolbox.py` for the package allowlist and overlapping profile tests. The ISO build resolves the desktop, base and all optional packages together. Each offline boot checks every base package, verifies three synthetic ARP requests through TShark and exercises local version commands for DevOps and all three cloud clients without credentials. A03 repeats the diagnostics as the installed account after removing the ISO. Docker, SSH and other server units must be inactive and disabled. Inspect the Toolbox, profiles and Wireshark captures in alpha-evidence.
+
+The separate [profile workflow](../.github/workflows/profiles.yml) installs all seven profiles through the shipped helper in an ephemeral Arch container, then submits overlapping profiles again. This checks package transactions independently from the offline VM. A07 still requires interruption, reconnection and retry testing in an installed VM. No provider API calls or physical radio, SSD or VirtualBox tests are implied.

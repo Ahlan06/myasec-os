@@ -41,7 +41,13 @@ with tarfile.open(source / "tahoe/assets.tar.xz", "r:xz") as bundle:
             raise ValueError(asset.name)
         path = share / dest
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(bundle.extractfile(asset).read())
+        data = bundle.extractfile(asset).read()
+        if path.suffix == ".kvconfig":
+            # Software rendering has no reliable blur behind the Places sidebar.
+            if b"\nopaque=" not in data:
+                raise ValueError(f"Missing Kvantum opacity settings in {path}")
+            data = data.replace(b"\nopaque=", b"\nopaque=dolphin,", 1)
+        path.write_bytes(data)
 for project in ("MacTahoe-gtk-theme", "MacTahoe-icon-theme", "MacTahoe-kde"):
     shutil.copytree(source / "tahoe" / project, share / "licenses" / project)
 copy("tahoe/README.md", share / "doc/myasec/third-party.md")
@@ -134,6 +140,8 @@ Context={group.title() if group == 'places' else 'Applications'}
         stem = {"folder-pictures": "folder-images", "folder-projects": "folder-code",
                 "folder-development": "folder-code"}.get(icon, icon)
         (places / (icon + ".svg")).symlink_to(f"../../../MacTahoe/places/{color}-{stem}.svg")
+    for alias in ("inode-directory", "folder-open", "folder-root"):
+        (places / (alias + ".svg")).symlink_to("folder.svg")
     for icon in ("user-trash", "user-trash-full"):
         for suffix in ("", "-symbolic"):
             (places / (icon + suffix + ".svg")).symlink_to(f"../../../MacTahoe/places/{icon}.svg")

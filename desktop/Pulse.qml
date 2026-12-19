@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
+import org.kde.plasma.clock as PlasmaClock
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.ksysguard.sensors as Sensors
@@ -35,19 +36,13 @@ PlasmoidItem {
         Layout.preferredHeight: 152
         Tile {
             id: clock
-            property date now: new Date()
-            Timer {
-                interval: 10000
-                running: pair.visible
-                repeat: true
-                onTriggered: clock.now = new Date()
-            }
+            PlasmaClock.Clock { id: systemTime; trackSeconds: false }
             Column {
                 anchors.centerIn: parent
                 spacing: 3
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDate(clock.now, "dddd").toUpperCase()
+                    text: Qt.formatDate(systemTime.dateTime, "dddd").toUpperCase()
                     color: root.accent
                     font.pixelSize: 12
                     font.letterSpacing: 1.4
@@ -55,7 +50,7 @@ PlasmoidItem {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatTime(clock.now, "HH:mm")
+                    text: Qt.formatTime(systemTime.dateTime, "HH:mm")
                     color: root.ink
                     font.pixelSize: Math.min(42, clock.width * 0.265)
                     font.letterSpacing: -1.6
@@ -63,7 +58,7 @@ PlasmoidItem {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDate(clock.now, "d MMMM")
+                    text: Qt.formatDate(systemTime.dateTime, "d MMMM")
                     color: root.ink
                     opacity: 0.84
                     font.pixelSize: 14

@@ -162,7 +162,7 @@ with tempfile.TemporaryDirectory() as name:
         time.sleep(6)
         capture(qmp, "sddm")
         keys(*password, "ret")
-        send(b"test -d /sys/firmware/efi && test $(findmnt -no FSTYPE /) = btrfs && ! id live && ! test -e /usr/local/lib/myasec/launch && printf 'A03:%s\\n' disk\n")
+        send(b"test -d /sys/firmware/efi && test $(findmnt -no FSTYPE /) = btrfs && ! id live && ! getent group live && ! test -e /usr/local/lib/myasec/launch && printf 'A03:%s\\n' disk\n")
         wait(b"A03:disk", 20)
         # Match the expanded prompt, never the command echoed by the terminal.
         send(b"sudo -k; sudo -p 'Admin %u: ' -v && test $(sudo -n id -u) = 0 && echo A03:$(id -un):sudo\n")

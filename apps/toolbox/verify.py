@@ -11,7 +11,11 @@ home = Path(__file__).resolve().parent
 
 def run(*args):
     print("Checking", *args, flush=True)
-    output = subprocess.check_output(args, timeout=45, text=True, stderr=subprocess.STDOUT)
+    check = subprocess.run(args, timeout=45, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    output = check.stdout
+    if check.returncode:
+        print(output[-800:], flush=True)
+        check.check_returncode()
     print(output.strip().split("\n")[0][:160], flush=True)
     return output.strip()
 

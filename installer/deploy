@@ -48,7 +48,7 @@ prepare)
     genfstab -U "$target" > "$target/etc/fstab"
     rm -f "$target"/etc/{sudoers.d/10-myasec-live,sddm.conf.d/live.conf,profile.d/myasec.sh,mkinitcpio.conf.d/archiso.conf,systemd/system/serial-getty@ttyS0.service.d/live.conf}
     rm -rf "$target"/{usr/local/lib/myasec,usr/share/applications/myasec-install.desktop,etc/calamares,usr/lib/calamares,usr/share/calamares,usr/bin/calamares,home/live}
-    sed -i '/^live:/d' "$target"/etc/{passwd,shadow}
+    sed -i '/^live:/d' "$target"/etc/{passwd,shadow,group,gshadow}
     : > "$target/etc/machine-id"
     mirrors="$target/etc/pacman.d/mirrorlist"
     if ! grep -Eq '^[[:space:]]*Server[[:space:]]*=' "$mirrors"; then

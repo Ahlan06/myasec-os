@@ -10,7 +10,7 @@ from gi.repository import Gio
 THEMES = {"Eclipse": "Éclipse", "Azur": "Azur", "Aurore": "Aurore"}
 
 
-ACCENTS = {"Eclipse": "#0068d6", "Azur": "#006fcf", "Aurore": "#b23951"}
+ACCENTS = {"Eclipse": "#7651dd", "Azur": "#006fcf", "Aurore": "#b23951"}
 
 
 def shade(color, factor):
@@ -47,7 +47,7 @@ def show():
     GLib.set_prgname("org.myasec.appearance")
     fr = (locale.getlocale()[0] or "").startswith("fr")
     title = "Apparence Myasec" if fr else "Myasec Appearance"
-    window = Gtk.Window(title=title, icon_name="org.myasec.appearance")
+    window = Gtk.Window(title=title, icon_name="preferences-desktop-theme")
     window.connect("destroy", Gtk.main_quit)
     bar = Gtk.HeaderBar(title=title, show_close_button=True)
     bar.set_decoration_layout("close,minimize,maximize:")
@@ -59,7 +59,6 @@ def show():
     .card:hover { background-color: alpha(@theme_fg_color, 0.075); }
     .card:checked { border-color: @theme_selected_bg_color; }
     .card label { font-weight: 600; margin: 3px 0; color: @theme_fg_color; }
-    .card label.variant { font-size: 12px; font-weight: 400; color: alpha(@theme_fg_color, 0.8); margin: 0 0 4px; }
     .option { background-color: alpha(@theme_fg_color, 0.06); padding: 11px 15px; border-radius: 13px; }
     .preview { border-radius: 11px; background-size: cover; background-position: center; }
     .apply { padding: 6px 24px; }
@@ -90,10 +89,6 @@ def show():
         css += f'#{key} {{ background-image: url("{uri}"); }}\n'
         content.pack_start(thumb, True, True, 0)
         content.pack_start(Gtk.Label(label=label), False, False, 0)
-        variant = ("Sombre" if fr else "Dark") if key == "Eclipse" else ("Clair" if fr else "Light")
-        variant_label = Gtk.Label(label=variant)
-        variant_label.get_style_context().add_class("variant")
-        content.pack_start(variant_label, False, False, 0)
         card.add(content)
         if current == f"org.myasec.{key.lower()}.desktop":
             card.set_active(True)

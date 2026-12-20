@@ -202,7 +202,7 @@ class Window(QWebEngineView):
 def main():
     app = QApplication(sys.argv)
     app.setDesktopFileName("myasec-toolbox")
-    app.setWindowIcon(QIcon.fromTheme("myasec-toolbox"))
+    app.setWindowIcon(QIcon.fromTheme("myasec"))
     window = Window()
     window.show()
     window.populate("--profiles" in sys.argv)

@@ -80,13 +80,13 @@ def scheme(name, window, view, text, muted, accent, alt):
         fg = text
         secondary = muted
         if part == "Selection":
-            bg, fg, secondary = accent, ("0b1a2a" if name == "Eclipse" else "ffffff"), text
+            bg, fg, secondary = accent, ("15112a" if name == "Eclipse" else "ffffff"), text
         if part == "Complementary":
-            bg, fg, secondary = "202328", "fafafa", "b9c1cb"
+            bg, fg, secondary = "1b1b2b", "faf9ff", "b6b5c8"
         colors = {"BackgroundNormal": bg, "BackgroundAlternate": alt, "ForegroundNormal": fg,
                   "ForegroundInactive": secondary, "DecorationFocus": accent, "DecorationHover": accent,
                   "ForegroundActive": accent, "ForegroundLink": accent,
-                  "ForegroundVisited": "94c9fc" if name == "Eclipse" else "23549b"}
+                  "ForegroundVisited": "aa74ca" if name == "Eclipse" else "8645aa"}
         lines.append(f"[Colors:{part}]\n" + "".join(f"{k}={rgb(v)}\n" for k,v in colors.items()))
     lines.append(f"[WM]\nactiveBackground={rgb(window)}\nactiveForeground={rgb(text)}\n"
                  f"inactiveBackground={rgb(alt)}\ninactiveForeground={rgb(muted)}\n")
@@ -119,8 +119,6 @@ Context={group.title() if group == 'places' else 'Applications'}
     apps = base / "scalable/apps"
     write(apps / "myasec.svg",svg(a,b, """<path fill="url(#t)" d="M2 51 12 9 32 28 52 9 62 51 43 38 32 51 21 38Z"/>
 <path fill="#fff" opacity=".36" d="M12 9 32 28V51L21 38ZM52 9 62 51 43 38Z"/>"""))
-    copy("art/toolbox.svg", apps / "myasec-toolbox.svg")
-    copy("art/appearance.svg", apps / "org.myasec.appearance.svg")
     launchers = {
         "file-manager": ("system-file-manager", "org.kde.dolphin", "dolphin"),
         "terminal": ("utilities-terminal", "konsole", "org.kde.konsole"),
@@ -128,13 +126,14 @@ Context={group.title() if group == 'places' else 'Applications'}
         "calc": ("accessories-calculator", "kcalc", "org.kde.kcalc"),
         "shotwell": ("gwenview", "org.kde.gwenview"),
         "preferences-system": ("systemsettings", "preferences-system"),
+        "theme-config": ("preferences-desktop-theme", "org.myasec.appearance"),
         "utilities-system-monitor": ("utilities-system-monitor", "plasma-systemmonitor"),
     }
     for icon, aliases in launchers.items():
         for alias in aliases:
             (apps / (alias + ".svg")).symlink_to(f"../../../MacTahoe/apps/{icon}.svg")
     places.mkdir(parents=True, exist_ok=True)
-    color = {"MyasecAzur": "blue", "MyasecEclipse": "blue", "MyasecAurore": "orange"}[theme]
+    color = {"MyasecAzur": "blue", "MyasecEclipse": "purple", "MyasecAurore": "orange"}[theme]
     for icon in ("folder", "folder-documents", "folder-download", "folder-pictures",
                  "folder-music", "folder-videos", "folder-development", "folder-public",
                  "folder-templates", "user-desktop", "user-home", "folder-projects"):
@@ -149,7 +148,7 @@ Context={group.title() if group == 'places' else 'Applications'}
 
 
 for name, label, colors, tint in [
-    ("Eclipse", "Éclipse", ("222428","1d1f22","ffffff","bbc2cb","72baff","2b2e33"),("70d5ff","0874e1")),
+    ("Eclipse", "Éclipse", ("242424","202022","f6f5ff","bbbad2","b29aff","323235"),("b8a6ff","5942e4")),
     ("Azur", "Azur", ("f5f5f7","f9fcff","102940","4c647c","006dc6","d9ebff"),("61d5ff","0070e2")),
     ("Aurore", "Aurore", ("faf6f4","fff9f5","421f2d","795461","ae3c4c","ffded5"),("ffb365","ec5259"))]:
     theme = "Myasec"+name
@@ -197,7 +196,7 @@ write(share / "applications/org.myasec.appearance.desktop", """[Desktop Entry]
 Type=Application
 Name=Myasec Appearance
 Name[fr]=Apparence Myasec
-Icon=org.myasec.appearance
+Icon=preferences-desktop-theme
 Exec=/usr/bin/python /usr/share/myasec/appearance.py
 Categories=Settings;DesktopSettings;
 Keywords=Myasec;Theme;Wallpaper;Eclipse;Azur;Aurore;

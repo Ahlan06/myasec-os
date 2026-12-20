@@ -4,7 +4,7 @@ import QtQuick.Controls.Basic as C
 
 Rectangle {
     id: screen
-    color: "#0a1524"
+    color: "#0e1028"
     width: 1280
     height: 800
     readonly property bool fr: Qt.locale().name.startsWith("fr")
@@ -39,7 +39,7 @@ Rectangle {
         anchors.fill: parent
         gradient: Gradient {
             GradientStop { position: 0; color: "#3008112a" }
-            GradientStop { position: .5; color: "#44081520" }
+            GradientStop { position: .5; color: "#55050b24" }
             GradientStop { position: 1; color: "#aa060820" }
         }
     }
@@ -100,8 +100,8 @@ Rectangle {
             radius: width/2
             border.color: "#baffffff"
             gradient: Gradient {
-                GradientStop { position: 0; color: "#66c8ff" }
-                GradientStop { position: 1; color: "#125cb9" }
+                GradientStop { position: 0; color: "#b9a2ff" }
+                GradientStop { position: 1; color: "#4b39b9" }
             }
             Label { anchors.centerIn: parent; text: screen.loginName.slice(0,1).toUpperCase() || "M"; font.pixelSize: parent.width * .46 }
         }

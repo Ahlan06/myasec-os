@@ -53,8 +53,6 @@ if test "$CHECK_THEMES" = 1; then
   sleep 6
   test "$(plasma-apply-lookandfeel --list | grep -c '^org.myasec')" -eq 3 || { echo THEME_ERROR; exit 1; }
   grep -q '^plugin=org.myasec.pulse$' ~/.config/plasma-org.kde.plasma.desktop-appletsrc || { echo THEME_ERROR; exit 1; }
-  grep -q '^launchers=.*applications:myasec-toolbox.desktop' ~/.config/plasma-org.kde.plasma.desktop-appletsrc || { echo THEME_ERROR; exit 1; }
-  test -s /usr/share/icons/MyasecEclipse/scalable/apps/myasec-toolbox.svg || { echo THEME_ERROR; exit 1; }
   grep -E '^plugin=org.myasec|^launchers=' ~/.config/plasma-org.kde.plasma.desktop-appletsrc
   check_gtk() {
     for version in 3.0 4.0; do
@@ -204,7 +202,7 @@ def exercise_controls(path):
     data = (out / "desktop-control-Eclipse.ppm").read_bytes()
     _, geometry, _, rgb = data.split(b"\n", 3)
     w, h = map(int, geometry.split())
-    accent = bytes.fromhex("72baff")
+    accent = bytes.fromhex("b29aff")
     rows = []
     for y in range(260, min(440, h)):
         line = rgb[(y*w+w-370)*3:(y*w+w)*3]

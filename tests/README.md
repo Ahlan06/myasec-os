@@ -16,7 +16,13 @@ A01, the software-rendered desktop checks and A03 run in GitHub Actions. Acceler
 | A10 | Repeat standard install in French and English | No terminal needed, correct keyboard and locale persist |
 | A11 | Verify release signature and digest, then change a copy of the image | Authentic artifact passes, altered copy fails |
 
-## Desktop acceptance for 0.4
+## Myasec Welcome in 0.5 Alpha
+
+Run `python3 tests/test_welcome.py` for journal validation and locale settings. With PySide6, run `python3 tests/ui/welcome.py` to navigate six pages in two languages, capture both sizes in `out/welcome` and check that live preview never confirms settings. Run `python3 tests/ui/welcome_backend.py` for isolated live, defer, error, retry and Toolbox settings checks. The simulated theme failure is expected.
+
+A03 signs in three times on the same virtual disk without an ISO or network adapter. On the first login, select French, AZERTY, Azur, DevOps and Cloud. Exit without confirming and check the draft. The second login must restore the profiles screen and persist the confirmed choices in Toolbox. On the third login, check Plasma's language, layout and theme settings, the running shell's locale and absence of a running assistant. Inspect `desktop-setup-*.ppm` and `installation.txt` in the evidence. The two live boots check that the Welcome launcher exists and its autostart entry is absent.
+
+## Desktop acceptance for 0.5
 
 The first live boot switches through Azur, Aurore and Éclipse. Check the theme IDs in the serial log and inspect the three desktop captures plus both GTK selector variants in alpha-evidence. The test queries the effective GTK 3 and GTK 4 settings and verifies the configured Kvantum style. Inspect Dolphin over Konsole for sidebar readability. Verify that a single top panel and a centered dock remain available, the wallpaper follows the selection and no missing widget is visible. The second boot checks the standard VGA fallback. The disk-only test exercises a newly installed user. Memory observations in the serial log are diagnostics, not comparative benchmarks.
 

@@ -4,6 +4,10 @@
 
 [Capture de la session Live 0.4 Alpha sous QEMU](https://github.com/Ahlan06/myasec-os/actions/runs/50549761717).
 
+## Première connexion
+
+[Myasec Welcome](welcome.md) accompagne le choix de la langue, du clavier, du réseau, du thème et des profils. La visite du bureau reste accessible à tout moment. Les deux applications utilisent les composants Qt Quick de Myasec.
+
 ## Faire le tour du bureau
 
 Sous Plasma, ouvre la recherche avec **Alt + Espace** et saisis **Myasec Tour** ou **Découvrir Myasec OS**. Le lien se trouve aussi en bas de la barre latérale de Myasec Toolbox. La visite est disponible sur l’ISO et après installation. Elle ne s’ouvre pas toute seule et fonctionne hors ligne.

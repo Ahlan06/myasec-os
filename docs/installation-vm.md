@@ -1,4 +1,4 @@
-# Myasec OS 0.4 Alpha — installation en VM
+# Myasec OS 0.5 Alpha — installation en VM
 
 Cette version expérimentale installe KDE Plasma 6 hors ligne sur un **disque virtuel neuf**. Les données persistent après le retrait de l’ISO. La session Live reste temporaire.
 
@@ -6,7 +6,7 @@ Cette version expérimentale installe KDE Plasma 6 hors ligne sur un **disque vi
 
 1. Crée une **nouvelle** VM. Sur un Mac Apple Silicon, choisis **Émuler → Linux** dans UTM, puis **x86_64** et Q35.
 2. Active UEFI et désactive Secure Boot pour cette VM. Alloue au moins 4 Gio de mémoire et 2 cœurs. Utilise un écran VirtIO sans accélération 3D.
-3. Ajoute **un seul disque VirtIO vierge de 48 Gio**, puis monte l’ISO 0.4 dans un lecteur CD/DVD. Place ce lecteur en premier dans l’ordre de démarrage.
+3. Ajoute **un seul disque VirtIO vierge de 48 Gio**, puis monte l’ISO 0.5 dans un lecteur CD/DVD. Place ce lecteur en premier dans l’ordre de démarrage.
 4. Laisse le réseau, les dossiers partagés et les périphériques USB déconnectés. N’attache jamais un disque physique, une ancienne VM ou un fichier contenant des données.
 
 ## Installer
@@ -14,9 +14,9 @@ Cette version expérimentale installe KDE Plasma 6 hors ligne sur un **disque vi
 1. Démarre sur l’ISO. Attends l’ouverture de Plasma. L’émulation x86-64 sur Mac ARM peut prendre plusieurs minutes.
 2. Ouvre le menu des applications et recherche **Install Myasec OS** ou **Installer Myasec OS**.
 3. Vérifie le disque affiché. Annule en cas de doute. Après la confirmation finale, tout le disque sera partitionné en GPT, avec une partition EFI de 1 Gio et le reste en Btrfs.
-4. Dans Calamares, choisis ton nom, ton identifiant, le nom de la machine et un mot de passe unique. Le clavier de cette alpha est américain (QWERTY). Teste la disposition dans le champ du nom avant de saisir un mot de passe.
+4. Dans Calamares, choisis ton nom, ton identifiant, le nom de la machine et un mot de passe unique. Le clavier de l’installateur est américain (QWERTY). Teste la disposition dans le champ du nom avant de saisir un mot de passe.
 5. Relis le résumé, confirme l’installation et attends l’écran de fin. Décoche « Restart now », clique sur « Done », éteins la VM, éjecte l’ISO puis redémarre sur le disque.
-6. Connecte-toi avec le compte créé. Crée un fichier dans Documents et redémarre pour vérifier sa conservation.
+6. Connecte-toi avec le compte créé. Suis [Myasec Welcome](welcome.md) pour personnaliser ton bureau ou choisis **Set Up Later**. Le clavier de l’écran de connexion reste américain. La disposition choisie dans Welcome concerne uniquement la session Plasma.
 
 ## Essayer les logiciels
 

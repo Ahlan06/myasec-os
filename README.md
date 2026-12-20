@@ -2,7 +2,17 @@
 
 An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built for students and professionals who want a ready-to-use KDE desktop in a VM or on an SSD.
 
-**0.4 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
+**0.5 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
+
+## First sign-in
+
+![Myasec Welcome on the first disk-only login](docs/screens/welcome-en.png)
+
+[0.5 Alpha build and QEMU screenshots](https://github.com/Ahlan06/myasec-os/actions/runs/50612102541) · [Optional profiles](https://github.com/Ahlan06/myasec-os/actions/runs/50609716299)
+
+[Myasec Welcome](apps/welcome/Main.qml) opens on the installed desktop. Select English or French, choose a keyboard layout, connect to a network or continue offline, preview three themes and save optional profiles for Toolbox. Review the settings before applying them. Plasma uses the new language and keyboard on the next login. The login screen keeps its US keyboard.
+
+Close with **Escape** to resume on the next login. **Set Up Later** keeps the draft for manual reopening. On the live ISO, press **Alt + Space** and search for **Myasec Welcome** to preview setup without installing. [Guide en français](docs/welcome.md).
 
 ## Discover Myasec OS
 
@@ -52,6 +62,6 @@ Open **Myasec Appearance** in the application menu or dock. Choose Éclipse, Azu
 | [packages](packages/README.md) | Packaging, licensing and release integrity |
 | [apps](apps/README.md) | Desktop applications and first-run experience |
 
-The requirements describe the target release. Development uses English. Users will be able to choose English or French.
+The requirements describe the target release. Development uses English. Welcome, Toolbox and Tour support English and French.
 
 Original Myasec code is licensed under [GPL-3.0-only](LICENSE). Third-party software and assets retain their own licenses.

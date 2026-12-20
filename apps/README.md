@@ -1,5 +1,7 @@
 # Desktop applications
 
+The [Welcome assistant](welcome/Main.qml) runs at first login on disk. A manually launched live preview leaves the setup preferences untouched. [User guide](../docs/welcome.md).
+
 Use Qt 6 and QML for the user interface. Keep privileged operations separate and request authorization only for the operation selected. All first-run screens must be skippable and usable in English and French.
 
 | V1 component | User outcome |

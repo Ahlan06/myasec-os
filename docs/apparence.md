@@ -1,5 +1,7 @@
 # Apparence de Myasec OS 0.4 Alpha
 
+Pour comparer les trois bureaux sans changer de thème, ouvre [Découvrir Myasec OS](interface.md) et sélectionne **Thèmes**.
+
 Dans le menu des applications, cherche **Apparence Myasec** ou **Myasec Appearance**. Le raccourci est également épinglé dans le dock. Choisis une carte puis clique sur **Appliquer**. Décoche **Changer aussi le fond d’écran** pour conserver ton image personnelle.
 
 | Thème | Palette | Fond d’écran |

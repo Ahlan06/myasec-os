@@ -29,3 +29,9 @@ The live test attaches a virtual HDA sound device with no host audio and sends M
 Run `python3 tests/test_toolbox.py` for the package allowlist and overlapping profile tests. The ISO build resolves the desktop, base and all optional packages together. Each offline boot checks every base package, verifies three synthetic ARP requests through TShark and exercises local version commands for DevOps and all three cloud clients without credentials. A03 repeats the diagnostics as the installed account after removing the ISO. Docker, SSH and other server units must be inactive and disabled. Inspect the Toolbox, profiles and Wireshark captures in alpha-evidence.
 
 The separate [profile workflow](../.github/workflows/profiles.yml) installs all seven profiles through the shipped helper in an ephemeral Arch container, then submits overlapping profiles again. This checks package transactions independently from the offline VM. A07 still requires interruption, reconnection and retry testing in an installed VM. No provider API calls or physical radio, SSD or VirtualBox tests are implied.
+
+## Myasec Tour
+
+Run `python3 tests/ui/tour.py --playback` with PySide6 for an offscreen check in two languages, light and dark palettes and two window sizes. This test substitutes a preview backend. Inspect the eight images in out/tour.
+
+The live QEMU test opens Myasec Tour on Éclipse, sends Ctrl+L, navigates through the chapters, previews Azur with the 2 key and closes with Escape. It compares successive display captures and checks that the actual Plasma theme remains Éclipse. Inspect the tour, tour-fr, tour-themes, tour-shortcuts and tour-tools captures, plus the installer progress screen, in alpha-evidence. A03 checks that the launcher and QML are present after a disk-only boot.

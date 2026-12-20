@@ -4,6 +4,14 @@ An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built 
 
 **0.4 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
 
+## Discover Myasec OS
+
+![Myasec Tour in the live Plasma session](docs/screens/tour-en.png)
+
+Press **Alt + Space** and search for **Myasec Tour**, or open it from Toolbox. Preview the three desktop themes, learn the shortcuts and inspect a sample capture offline. Use the **FR** button to switch the tour to French. [Guide en français](docs/interface.md) · [QEMU test and original captures](https://github.com/Ahlan06/myasec-os/actions/runs/50549761717).
+
+The [native tour](apps/tour/Main.qml) and Toolbox share [Qt Quick components](apps/ui). Calamares presents the same three desktops during installation. New contributors can follow the [interface guide](CONTRIBUTING.md#desktop-interface) and run the [offscreen UI test](tests/ui/tour.py).
+
 ## Myasec Toolbox
 
 Press **Alt + Space**, type **Myasec Toolbox** and open Wireshark to inspect three synthetic ARP packets offline. The base includes 71 selected packages covering network analysis, local development, DevOps, AWS CLI v2, Azure CLI and Google Cloud CLI. Docker and the SSH server stay stopped. No cloud account is required to boot or check the clients.

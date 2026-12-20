@@ -15,7 +15,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate offline packages and combined profiles
-        run: python3 tests/test_toolbox.py
+        run: |
+          python3 tests/test_toolbox.py
+          python3 apps/toolbox/frontend.py out/Myasec-Toolbox.html
       - uses: actions/cache/restore@v4
         id: calcache
         with:
@@ -43,7 +45,7 @@ jobs:
         if: steps.imagecache.outputs.cache-hit != 'true'
         run: |
           docker run --rm --privileged -v "$PWD:/src:ro" -v "$PWD/out:/build/out" -v "$PWD/cache:/build/cache:ro" -w /build archlinux:base bash -ec '
-            pacman -Syu --noconfirm archlinux-keyring archiso python
+            pacman -Syu --noconfirm archlinux-keyring archiso python gcc pkgconf qt6-base kwindowsystem
             bash /src/iso/build.sh'
       - uses: actions/cache/save@v4
         if: github.event_name == 'push' && steps.imagecache.outputs.cache-hit != 'true'
@@ -69,6 +71,7 @@ jobs:
         with:
           name: alpha-evidence
           path: |
+            out/Myasec-Toolbox.html
             out/*.log
             out/*.ppm
             out/*.txt

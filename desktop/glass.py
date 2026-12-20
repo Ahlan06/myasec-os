@@ -118,11 +118,11 @@ enabled=true
 [ContrastEffect]
 enabled=false
 """)
-    surface = "41415e" if dark else "ffffff"
+    surface = "242424" if dark else "fbfbfc"
     for variant, alpha in (("", .58), ("translucent", .54), ("opaque", 1), ("solid", 1)):
         # KSvg's minimum panel height is twice the slice radius.
-        body = frame("", surface, 16, alpha, .38 if dark else .8, margin=4)
-        body += frame("mask-", "000000", 16)
+        body = frame("", surface, 14, alpha, .15 if dark else .55, margin=3)
+        body += frame("mask-", "000000", 14)
         save(folder / variant / "widgets/panel-background.svg", svg(body))
 
     # Round floating popups as well as the dock. Keep their labels readable

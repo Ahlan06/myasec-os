@@ -53,6 +53,8 @@ echo "echo 'Myasec OS 0.4 Alpha | Live console'" > "$root/etc/profile.d/myasec.s
 bash /src/installer/overlay.sh "$root"
 python /src/desktop/install.py "$root"
 python /src/packages/stage.py "$p"
+g++ -std=c++20 -O2 -fPIC -shared /src/apps/toolbox/blur.cpp -I/usr/include/KF6/KWindowSystem \
+  $(pkg-config --cflags --libs Qt6Gui) -lKF6WindowSystem -o "$root/usr/share/myasec/toolbox/blur.so"
 # Resolve the union with all image packages to catch incompatible combinations.
 mapfile -t requested < <(cat "$p/packages.x86_64" out/toolbox-profiles.txt)
 pacman -Sp --noconfirm --print-format '%n %v' "${requested[@]}" > out/profile-resolution.txt

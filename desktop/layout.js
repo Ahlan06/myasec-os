@@ -1,7 +1,7 @@
 // Initial layout only. Changing palettes must not remove user widgets or panels.
 var bar = new Panel;
 bar.location = "top";
-bar.height = 32;
+bar.height = 28;
 bar.opacity = "translucent";
 bar.floating = false;
 bar.floatingApplets = true;
@@ -20,7 +20,7 @@ clock.writeConfig("showDate", false);
 clock.writeConfig("autoFontAndSize", false);
 clock.writeConfig("fontFamily", "Inter");
 clock.writeConfig("fontWeight", 500);
-clock.writeConfig("fontSize", 10);
+clock.writeConfig("fontSize", 9);
 
 var dock = new Panel;
 dock.location = "bottom";

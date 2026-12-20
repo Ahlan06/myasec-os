@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' qrc:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Myasec Toolbox</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header id="menubar" aria-label="Myasec Toolbox"></header>
+<div id="desktop"></div>
+<div id="frame">
+  <div id="glass"></div>
+  <div id="header">
+    <div id="lights">
+      <button data-window="close"></button><button data-window="minimize"></button><button data-window="maximize"></button>
+    </div>
+    <button id="sidebar-toggle" class="icon"></button>
+  </div>
+  <aside id="side">
+    <nav id="nav"></nav>
+    <div class="grow"></div>
+    <button id="tour"></button>
+  </aside>
+  <main>
+    <div id="toolbar">
+      <button class="icon" id="back"></button><button class="icon" id="forward"></button>
+      <h1 id="title"></h1>
+      <div class="grow"></div>
+      <div id="mode" role="group"><button id="list"></button><button id="grid"></button></div>
+      <label id="searchbar"><span id="lens"></span><input id="query" type="search" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div id="view" tabindex="-1"></div>
+    <div id="plan" hidden></div>
+    <footer><span id="count" aria-live="polite"></span><span class="grow"></span><span id="session"></span></footer>
+  </main>
+  <div id="resize"></div>
+</div>
+<button id="restore" hidden>Myasec Toolbox</button>
+<dialog id="dialog"><h2></h2><p></p><button class="primary">OK</button></dialog>
+<div id="notice" role="status" hidden></div>
+<script id="data" type="application/json">/*CONFIG*/</script>
+<!--CHANNEL-->
+<script>/*APP*/</script>
+</body>
+</html>

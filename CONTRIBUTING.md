@@ -8,7 +8,7 @@ Never commit credentials, private keys, disk images or personal logs. Report sec
 
 ## Desktop interface
 
-Use the [shared QML components](apps/ui) in new Myasec apps. [Myasec Tour](apps/tour/Main.qml) illustrates a presentation and [Toolbox](apps/toolbox/Main.qml) illustrates a utility. Keep daily tasks direct. Reserve large headings and product imagery for introductions and previews.
+Use the [shared components](apps/ui) in native QML applications. Toolbox uses [local web styles](apps/toolbox/web/style.css) in Qt WebEngine and in the browser preview. [Myasec Tour](apps/tour/Main.qml) illustrates a presentation and [Toolbox](apps/toolbox/web/index.html) illustrates a utility. Keep daily tasks direct. Reserve large headings and product imagery for introductions and previews.
 
 - Import the sibling directory with `import "../ui" as UI`. Create one `UI.Style` per window, supply the effective light or dark palette and use its font, text, surface, accent and spacing roles. Keep body text readable on flat software-rendered backgrounds.
 - Use `UI.Pill` for actions. Use one prominent action per view, a link for optional navigation, and a visible focus outline. Pair a preview with an explicit confirmation before applying changes.

@@ -54,8 +54,9 @@ def stage(profile, database, out):
     root = profile / "airootfs"
     dest = root / "usr/share/myasec/toolbox"
     dest.mkdir(parents=True, exist_ok=True)
-    for path in [catalog, *app.glob("*.py"), app / "Main.qml"]:
+    for path in [catalog, *app.glob("*.py"), app / "tools.json"]:
         shutil.copyfile(path, dest / path.name)
+    shutil.copytree(app / "web", dest / "web", dirs_exist_ok=True)
     (dest / "example.pcap").write_bytes(sample())
     launchers = root / "usr/share/applications"
     launchers.mkdir(parents=True, exist_ok=True)

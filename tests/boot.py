@@ -136,10 +136,10 @@ GTK
       wireshark) wireshark -r /usr/share/myasec/toolbox/example.pcap & ;;
     esac
     tool=$!
-    sleep 7
+    sleep 10
     kill -0 "$tool" || { echo TOOL_ERROR; exit 1; }
     printf 'THEME:%s\n' "$view"
-    sleep 3
+    if test "$view" = toolbox; then sleep 12; else sleep 3; fi
     kill "$tool"
   done
 fi
@@ -271,6 +271,34 @@ def exercise_tour(path):
     send_key(path, ["esc"])
 
 
+def exercise_toolbox(path):
+    # The static document is already in the guest. Send real keyboard events via QMP.
+    def sample(tag):
+        data = (out / f"desktop-{tag}.ppm").read_bytes()
+        _, geometry, _, rgb = data.split(b"\n", 3)
+        w, h = map(int, geometry.split())
+        return bytes(rgb[3 * (y*w+x)+1] for y in range(h//4, 3*h//4, 3)
+                     for x in range(w//5, 4*w//5, 3))
+
+    before = sample("toolbox")
+    send_key(path, ["ctrl", "l"])
+    time.sleep(1.3)
+    capture(path, "toolbox-fr")
+    send_key(path, ["ctrl", "3"])
+    time.sleep(1.4)
+    capture(path, "toolbox-cloud")
+    send_key(path, ["ctrl", "f"])
+    time.sleep(.5)
+    for key in "wire":
+        send_key(path, [key])
+        time.sleep(.2)
+    time.sleep(1.1)
+    capture(path, "toolbox-search")
+    after = sample("toolbox-search")
+    if sum(abs(a-b) > 12 for a,b in zip(before, after)) < len(after) * .05:
+        raise RuntimeError("Toolbox search did not change the displayed tool list")
+
+
 def boot(attempt):
     kvm = kvm_available()
     with tempfile.TemporaryDirectory() as tmp, (out / f"boot-{attempt}.log").open("wb") as log:
@@ -322,6 +350,8 @@ def boot(attempt):
                         if theme not in captured and f"THEME:{theme}".encode() in data:
                             capture(monitor, theme)
                             captured.add(theme)
+                            if theme == "toolbox":
+                                exercise_toolbox(monitor)
                             if theme == "tour":
                                 exercise_tour(monitor)
                             if theme in ("Azur", "Eclipse") and control_center(monitor, theme):
@@ -331,6 +361,8 @@ def boot(attempt):
                             raise RuntimeError("Incomplete theme evidence")
                         time.sleep(6)
                         capture(monitor, attempt)
+                        if attempt == 1 and data.count(b"Myasec Toolbox ready") < 2:
+                            raise RuntimeError("Toolbox web view did not initialize on both pages")
                         if attempt == 1 and len(opened) != 2:
                             raise RuntimeError("Control Center did not open on both palettes")
                         vm.stdin.write(b"systemctl --no-ask-password poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")

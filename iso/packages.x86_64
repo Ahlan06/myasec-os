@@ -39,6 +39,9 @@ gtk3
 gtk4
 python-gobject
 pyside6
+qt6-webengine
+qt6-webchannel
+kwindowsystem
 gsettings-desktop-schemas
 dconf
 kvantum

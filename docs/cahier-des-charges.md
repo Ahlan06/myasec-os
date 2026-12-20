@@ -63,7 +63,7 @@ La V1 comprend Welcome, Center, Store, Update, Recovery et Toolbox. Leurs [respo
 
 La 0.3.5 ajoute les thèmes Éclipse, Azur et Aurore. La direction visuelle est un bureau Liquid Glass original avec barre supérieure, dock flottant, modes clair et sombre et effets réduits en VM. Les maquettes, le logo, Plymouth et le thème SDDM ne conditionnent pas le démarrage. Toute ressource graphique doit être autorisée à la redistribution.
 
-La 0.4 propose une [visite interactive du bureau](interface.md) à la demande. Elle permet de comparer les thèmes avant confirmation, d’apprendre les raccourcis et d’ouvrir un exercice hors ligne. Les composants visuels sont partagés avec Toolbox et la présentation de l’installateur. Le parcours de premier démarrage reste prévu en 0.5.
+La 0.4 propose une [visite interactive du bureau](interface.md) à la demande. Elle permet de comparer les thèmes avant confirmation, d’apprendre les raccourcis et d’ouvrir un exercice hors ligne. La présentation de l’installateur reprend les composants de la visite. Toolbox emploie une interface web locale commune à la fenêtre Qt et à l’aperçu autonome. Le parcours de premier démarrage reste prévu en 0.5.
 
 ## 7. Validation et publication
 

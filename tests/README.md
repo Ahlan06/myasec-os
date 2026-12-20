@@ -35,3 +35,7 @@ The separate [profile workflow](../.github/workflows/profiles.yml) installs all 
 Run `python3 tests/ui/tour.py --playback` with PySide6 for an offscreen check in two languages, light and dark palettes and two window sizes. This test substitutes a preview backend. Inspect the eight images in out/tour.
 
 The live QEMU test opens Myasec Tour on Éclipse, sends Ctrl+L, navigates through the chapters, previews Azur with the 2 key and closes with Escape. It compares successive display captures and checks that the actual Plasma theme remains Éclipse. Inspect the tour, tour-fr, tour-themes, tour-shortcuts and tour-tools captures, plus the installer progress screen, in alpha-evidence. A03 checks that the launcher and QML are present after a disk-only boot.
+
+## Toolbox window
+
+The first live boot requires the web channel to initialize for both the main view and the profiles view. The VM switches the language, selects the cloud category and searches for Wireshark across categories. Compare the toolbox, toolbox-fr, toolbox-cloud, toolbox-search and profiles screenshots. Check the real Plasma bar height, the sidebar and the integrated traffic lights. The web preview in alpha-evidence has no native channel. The standalone preview and installed app share the same icons, stylesheet and catalog.

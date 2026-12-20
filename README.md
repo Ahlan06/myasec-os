@@ -10,11 +10,19 @@ An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built 
 
 Press **Alt + Space** and search for **Myasec Tour**, or open it from Toolbox. Preview the three desktop themes, learn the shortcuts and inspect a sample capture offline. Use the **FR** button to switch the tour to French. [Guide en français](docs/interface.md) · [QEMU test and original captures](https://github.com/Ahlan06/myasec-os/actions/runs/50549761717).
 
-The [native tour](apps/tour/Main.qml) and Toolbox share [Qt Quick components](apps/ui). Calamares presents the same three desktops during installation. New contributors can follow the [interface guide](CONTRIBUTING.md#desktop-interface) and run the [offscreen UI test](tests/ui/tour.py).
+The [native tour](apps/tour/Main.qml) and Calamares share [Qt Quick components](apps/ui). New contributors can follow the [interface guide](CONTRIBUTING.md#desktop-interface) and run the [offscreen tour test](tests/ui/tour.py).
 
 ## Myasec Toolbox
 
-Press **Alt + Space**, type **Myasec Toolbox** and open Wireshark to inspect three synthetic ARP packets offline. The base includes 71 selected packages covering network analysis, local development, DevOps, AWS CLI v2, Azure CLI and Google Cloud CLI. Docker and the SSH server stay stopped. No cloud account is required to boot or check the clients.
+![Myasec Toolbox in the Plasma live session](docs/screens/toolbox-en.png)
+
+[VM test, browser preview and screenshots](https://github.com/Ahlan06/myasec-os/actions/runs/50605300784) · [Profile installation test](https://github.com/Ahlan06/myasec-os/actions/runs/50605300877)
+
+Press **Alt + Space**, type **Myasec Toolbox** and open Wireshark from **Cybersecurity** to inspect three synthetic ARP packets offline. The sidebar organizes 22 launchers into four categories. Use **Ctrl + F** to find a tool, star it for quick access or use **Ctrl + L** to switch between English and French.
+
+[Toolbox](apps/toolbox/web) runs locally inside Qt WebEngine. Generate a standalone, offline browser preview with `python3 apps/toolbox/frontend.py out/Myasec-Toolbox.html`. The same page is available in the alpha-evidence artifact. The preview does not run system commands or install profiles.
+
+The base includes 71 selected packages covering network analysis, local development, DevOps, AWS CLI v2, Azure CLI and Google Cloud CLI. Docker and the SSH server stay stopped. No cloud account is required to boot or check the clients.
 
 After installing in a disposable VM, take a VM snapshot before updates. Enable NAT for downloads, then open **Profiles**. Combine the seven profiles, review the size estimates and choose **Review in Konsole** to see Pacman's full system update and package transaction before confirmation. [Guide en français](docs/logiciels-0.4.md) · [Exact package selection](packages/toolbox.json) · [Optional profile CI](https://github.com/Ahlan06/myasec-os/actions/workflows/profiles.yml).
 

@@ -2,11 +2,25 @@
 
 Dans KDE, appuie sur **Alt + Espace**, saisis **Myasec Toolbox** et valide. L’application fonctionne en français ou en anglais selon la langue de la session. Cette alpha démarre par défaut en anglais. Le bureau, le dock, le centre de contrôle et les trois thèmes restent disponibles.
 
+## Trouver un outil
+
+Les 22 raccourcis se répartissent entre **Cybersécurité**, **DevOps**, **Cloud** et **Espace de travail**. Les deux commandes à côté de la recherche alternent entre listes et icônes. Clique sur l’étoile d’un outil pour le retrouver dans **Favoris**.
+
+| Raccourci dans Toolbox | Action |
+| --- | --- |
+| Ctrl + F | Chercher dans tous les outils ou filtrer la liste des paquets et profils |
+| Ctrl + 1 à 4 | Changer de catégorie |
+| Ctrl + B | Afficher ou masquer la barre latérale |
+| Ctrl + L | Changer la langue de Toolbox |
+| Échap | Effacer la recherche |
+
+La version HTML de démonstration se trouve dans l’artefact **alpha-evidence** de GitHub Actions. Elle fonctionne sans réseau. Les lanceurs y affichent une description et les profils restent en aperçu. Pour lancer un logiciel ou installer un profil, ouvre Toolbox dans Myasec OS.
+
 ## Essayer la base sans réseau
 
-Dans **Quick access** (Accès rapide), clique sur **Wireshark**. Tu verras trois requêtes ARP synthétiques vers 192.0.2.2, 192.0.2.3 et 192.0.2.4. Aucune capture réelle ni permission supplémentaire n’est nécessaire. **KeePassXC** ouvre le gestionnaire de mots de passe. **Docker**, **Kubernetes** et **OpenTofu** affichent leurs versions locales dans Konsole. Les boutons **AWS CLI**, **Azure CLI** et **Google Cloud** font de même sans connexion à un compte.
+Dans **Cybersecurity** (Cybersécurité), clique sur **Ouvrir** en face de **Wireshark**. Tu verras trois requêtes ARP synthétiques vers 192.0.2.2, 192.0.2.3 et 192.0.2.4. Aucune capture réelle ni permission supplémentaire n’est nécessaire. **KeePassXC** ouvre le gestionnaire de mots de passe. Dans **DevOps**, **Docker**, **Kubernetes** et **OpenTofu** affichent leurs versions locales dans Konsole. Dans **Cloud**, les boutons **AWS CLI**, **Azure CLI** et **Google Cloud** font de même sans connexion à un compte.
 
-L’onglet **Included** (Inclus) affiche les 71 paquets sélectionnés dans la base. Ils restent installés après le retrait de l’ISO. Le nombre compte aussi les outils déjà présents dans le bureau, comme Kate et Konsole. Les bibliothèques et autres dépendances sont comptées séparément dans le manifeste complet.
+L’entrée **Included packages** (Paquets inclus) affiche les 71 paquets sélectionnés dans la base. Ils restent installés après le retrait de l’ISO. Le nombre compte aussi les outils déjà présents dans le bureau, comme Kate et Konsole. Les bibliothèques et autres dépendances sont comptées séparément dans le manifeste complet.
 
 | Domaine | Logiciels de la base |
 | --- | --- |

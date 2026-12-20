@@ -24,7 +24,7 @@ clock.writeConfig("fontSize", 9);
 
 var dock = new Panel;
 dock.location = "bottom";
-dock.height = 72;
+dock.height = 64;
 dock.opacity = "translucent";
 dock.floating = true;
 dock.alignment = "center";
@@ -33,10 +33,9 @@ var tasks = dock.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
     "applications:org.kde.dolphin.desktop",
+    "applications:myasec-toolbox.desktop",
     "applications:org.kde.konsole.desktop",
     "applications:org.kde.kate.desktop",
-    "applications:org.kde.gwenview.desktop",
-    "applications:org.kde.kcalc.desktop",
     "applications:org.kde.plasma-systemmonitor.desktop",
     "applications:org.myasec.appearance.desktop",
     "applications:systemsettings.desktop"
@@ -48,6 +47,6 @@ for (var i = 0; i < screens.length; ++i) {
     var desk = screens[i];
     desk.wallpaperPlugin = "org.kde.image";
     if (i === 0) {
-        desk.addWidget("org.myasec.pulse", 28, 48, 324, 152);
+        desk.addWidget("org.myasec.pulse", 24, 42, 298, 104);
     }
 }

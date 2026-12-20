@@ -118,8 +118,8 @@ enabled=true
 [ContrastEffect]
 enabled=false
 """)
-    surface = "242424" if dark else "fbfbfc"
-    for variant, alpha in (("", .58), ("translucent", .54), ("opaque", 1), ("solid", 1)):
+    surface = "202327" if dark else "fbfbfc"
+    for variant, alpha in (("", .58), ("translucent", .67), ("opaque", 1), ("solid", 1)):
         # KSvg's minimum panel height is twice the slice radius.
         body = frame("", surface, 14, alpha, .15 if dark else .55, margin=3)
         body += frame("mask-", "000000", 14)
@@ -128,7 +128,7 @@ enabled=false
     # Round floating popups as well as the dock. Keep their labels readable
     # when KWin cannot blur on a software-rendered display.
     for variant, alpha in (("", .94), ("solid", 1), ("opaque", 1)):
-        popup = frame("", "1d1d30" if dark else "ebeff9", 23, alpha, .24 if dark else .8, margin=12)
+        popup = frame("", "20242a" if dark else "ebeff9", 23, alpha, .24 if dark else .8, margin=12)
         popup += frame("mask-", "000000", 23)
         save(folder / variant / "dialogs/background.svg", svg(popup))
 

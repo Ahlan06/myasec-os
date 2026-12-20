@@ -18,8 +18,8 @@ PlasmoidItem {
     readonly property bool fr: Qt.locale().name.startsWith("fr")
     function tr(en, french) { return fr ? french : en }
     readonly property bool dark: Kirigami.Theme.backgroundColor.hslLightness < .5
-    readonly property color ink: dark ? "#f8f8ff" : "#182238"
-    readonly property color quiet: dark ? "#bfc2d3" : "#4e586a"
+    readonly property color ink: dark ? "#ffffff" : "#182238"
+    readonly property color quiet: dark ? "#c1c7ce" : "#4e586a"
     readonly property color glass: dark ? "#19ffffff" : "#bfffffff"
     readonly property color rim: dark ? "#1cffffff" : "#50ffffff"
     readonly property var sink: Audio.PreferredDevice.sink
@@ -250,7 +250,7 @@ PlasmoidItem {
                         Layout.fillWidth: true
                         text: root.tr("Appearance","Apparence")
                         detail: root.dark ? root.tr("Dark","Sombre") : root.tr("Light","Clair")
-                        circle: "#7161df"
+                        circle: "#1477ce"
                         symbol: Qt.resolvedUrl("appearance.svg")
                         tint: "white"
                         onClicked: root.open("appearance")
@@ -272,7 +272,7 @@ PlasmoidItem {
                     text: root.tr("Focus","Concentration")
                     detail: root.focused ? root.tr("Until ","Jusqu’à ") + Qt.formatTime(notifications.notificationsInhibitedUntil, "HH:mm")
                                          : root.tr("Quiet for 1 hour","Silence pendant 1 h")
-                    circle: root.focused ? "#8158e5" : root.glass
+                    circle: root.focused ? "#1477ce" : root.glass
                     tint: root.focused ? "white" : root.ink
                     symbol: Qt.resolvedUrl("focus.svg")
                     onClicked: root.toggleFocus()

@@ -77,7 +77,7 @@ Rectangle {
         y: Math.max(50, screen.height * .11)
         Label {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDate(screen.time, "dddd d MMMM")
+            text: screen.time.toLocaleDateString(Qt.locale(), "dddd d MMMM")
             font.pixelSize: screen.small ? 17 : 23
         }
         Label {

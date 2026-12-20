@@ -42,7 +42,7 @@ PlasmoidItem {
                 spacing: 3
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDate(systemTime.dateTime, "dddd").toUpperCase()
+                    text: systemTime.dateTime.toLocaleDateString(Qt.locale(), "dddd").toUpperCase()
                     color: root.accent
                     font.pixelSize: 12
                     font.letterSpacing: 1.4
@@ -58,7 +58,7 @@ PlasmoidItem {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDate(systemTime.dateTime, "d MMMM")
+                    text: systemTime.dateTime.toLocaleDateString(Qt.locale(), "d MMMM")
                     color: root.ink
                     opacity: 0.84
                     font.pixelSize: 14

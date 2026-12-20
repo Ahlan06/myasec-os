@@ -140,7 +140,7 @@ def main():
     app.setDesktopFileName("myasec-welcome")
     app.setWindowIcon(QIcon.fromTheme("myasec"))
     lock = QLockFile(QStandardPaths.writableLocation(QStandardPaths.RuntimeLocation) + "/myasec-welcome.lock")
-    if not lock.tryLock():
+    if not lock.tryLock(0):
         return 0
     record = {} if live else read(path, catalog)
     if automatic and record.get("status") in ("done", "later"):

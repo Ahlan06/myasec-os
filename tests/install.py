@@ -61,6 +61,28 @@ def guest(tmp, installing):
                             print(marker.decode(), flush=True)
                         return
                 print(data[-5000:].decode(errors="replace").replace(password, "[redacted]") if installing else "Installed session: serial output withheld")
+                if not installing and marker.startswith(b"A03:"):
+                    # Ask only for setup diagnostics. Never print the login stream or its password.
+                    tty.sendall(b"""printf 'WELCOME_%s\\n' BEGIN
+test -r /etc/xdg/autostart/myasec-welcome.desktop && echo 'Autostart file present'
+systemctl --user is-active xdg-desktop-autostart.target
+systemctl --user list-units --all --no-pager --plain | grep -i myasec
+sudo -n journalctl -b --no-pager -o cat --user-unit='app-*myasec*' | tail -30
+test -f ~/.local/state/myasec/welcome.json && cat ~/.local/state/myasec/welcome.json
+printf '\\nWELCOME_%s\\n' END
+""")
+                    report = b""
+                    until = time.monotonic() + 10
+                    while b"WELCOME_END" not in report and time.monotonic() < until:
+                        try:
+                            chunk = tty.recv(32768)
+                        except socket.timeout:
+                            continue
+                        if not chunk:
+                            break
+                        report += chunk
+                    if b"WELCOME_BEGIN" in report:
+                        print(report.split(b"WELCOME_BEGIN", 1)[1][-3500:].decode(errors="replace").replace(password, "[redacted]"))
                 raise TimeoutError(marker)
             def keys(*seq):
                 with socket.socket(socket.AF_UNIX) as q:

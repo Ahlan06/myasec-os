@@ -49,6 +49,9 @@ prepare)
     rm -f "$target"/etc/{sudoers.d/10-myasec-live,sddm.conf.d/live.conf,profile.d/myasec.sh,mkinitcpio.conf.d/archiso.conf,systemd/system/serial-getty@ttyS0.service.d/live.conf}
     rm -rf "$target"/{usr/local/lib/myasec,usr/share/applications/myasec-install.desktop,etc/calamares,usr/lib/calamares,usr/share/calamares,usr/bin/calamares,home/live}
     sed -i '/^live:/d' "$target"/etc/{passwd,shadow,group,gshadow}
+    # Install first-login setup only on the target. Never interrupt the live installer.
+    install -Dm644 "$target/usr/share/myasec/welcome/first-login.desktop" \
+        "$target/etc/xdg/autostart/myasec-welcome.desktop"
     : > "$target/etc/machine-id"
     mirrors="$target/etc/pacman.d/mirrorlist"
     if ! grep -Eq '^[[:space:]]*Server[[:space:]]*=' "$mirrors"; then
@@ -57,6 +60,14 @@ prepare)
     echo '%wheel ALL=(ALL:ALL) ALL' > "$target/etc/sudoers.d/20-wheel"
     chmod 440 "$target/etc/sudoers.d/20-wheel"
     for dir in dev proc sys; do mount --rbind "/$dir" "$target/$dir"; mount --make-rslave "$target/$dir"; done
+    for lang in en_US fr_FR; do
+        if ! grep -Fxq "$lang.UTF-8 UTF-8" "$target/etc/locale.gen"; then
+            echo "$lang.UTF-8 UTF-8" >> "$target/etc/locale.gen"
+        fi
+    done
+    chroot "$target" locale-gen
+    chroot "$target" locale -a | grep -Fx fr_FR.utf8
+    chroot "$target" locale -a | grep -Fx en_US.utf8
     ;;
 finish)
     mountpoint -q "$target"

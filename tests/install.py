@@ -113,7 +113,7 @@ with tempfile.TemporaryDirectory() as name:
         disk.truncate(40 * 1024**3)
     password = secrets.token_hex(10)
     with guest(tmp, True) as (send, wait, keys, qmp):
-        wait(b"0.4 Alpha | Live console", 450)
+        wait(b"0.5 Alpha | Live console", 450)
         send(b"until busctl --user status org.kde.plasmashell >/dev/null 2>&1; do sleep 2; done; printf 'GUI:%s\\n' ready\n")
         wait(b"GUI:ready", 300)
         time.sleep(6)
@@ -153,27 +153,68 @@ with tempfile.TemporaryDirectory() as name:
             send(b"systemctl --no-ask-password poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
         except BrokenPipeError:
             pass
-    with guest(tmp, False) as (send, wait, keys, qmp):
-        wait(b"login:", 300)
-        send(b"tester\n")
-        wait(b"Password:", 20)
-        send(password.encode() + b"\n")
-        wait(b"tester@myasec", 30)
-        time.sleep(6)
-        capture(qmp, "sddm")
-        keys(*password, "ret")
-        send(b"test -d /sys/firmware/efi && test $(findmnt -no FSTYPE /) = btrfs && ! id live && ! getent group live && ! test -e /usr/local/lib/myasec/launch && printf 'A03:%s\\n' disk\n")
-        wait(b"A03:disk", 20)
-        # Match the expanded prompt, never the command echoed by the terminal.
-        send(b"sudo -k; sudo -p 'Admin %u: ' -v && test $(sudo -n id -u) = 0 && echo A03:$(id -un):sudo\n")
-        wait(b"Admin tester: ", 90)
-        send(password.encode() + b"\n")
-        wait(b"A03:tester:sudo", 90)
-        send(b"until busctl --user status org.kde.plasmashell >/dev/null 2>&1; do sleep 2; done; printf 'A03:%s\\n' plasma\n")
-        wait(b"A03:plasma", 120)
-        time.sleep(6)
-        capture(qmp, "installed")
-        send(b"test -r /usr/share/applications/myasec-tour.desktop && test -r /usr/share/myasec/tour/Main.qml && python /usr/share/myasec/toolbox/verify.py && grep -q '^Server' /etc/pacman.d/mirrorlist && printf 'A03:%s\\n' tools || printf 'TOOL_%s\\n' ERROR\n")
-        wait(b"A03:tools", 180)
-        send(b"sudo -n systemctl poweroff\n")
-    (out / "installation.txt").write_text("A03 passed: offline Calamares, UEFI disk-only boot, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n")
+    # Three genuine logins. First interrupt Welcome, then finish it, then check persistence.
+    for visit in range(3):
+        with guest(tmp, False) as (send, wait, keys, qmp):
+            wait(b"login:", 300)
+            send(b"tester\n")
+            wait(b"Password:", 20)
+            send(password.encode() + b"\n")
+            wait(b"tester@myasec", 30)
+            time.sleep(7)
+            if visit == 0:
+                capture(qmp, "sddm")
+            keys(*password, "ret")
+            send(b"test -d /sys/firmware/efi && test $(findmnt -no FSTYPE /) = btrfs && ! id live && ! getent group live && ! test -e /usr/local/lib/myasec/launch && printf 'A03:%s\\n' disk\n")
+            wait(b"A03:disk", 20)
+            send(b"sudo -k; sudo -p 'Admin %u: ' -v && test $(sudo -n id -u) = 0 && echo A03:$(id -un):sudo\n")
+            wait(b"Admin tester: ", 90)
+            send(password.encode() + b"\n")
+            wait(b"A03:tester:sudo", 90)
+            send(b"until busctl --user status org.kde.plasmashell >/dev/null 2>&1; do sleep 2; done; printf 'A03:%s\\n' plasma\n")
+            wait(b"A03:plasma", 120)
+            send(b"state=$HOME/.local/state/myasec/welcome.json; running() { pgrep -u \"$UID\" -f '/usr/share/myasec/welcome/[m]ain.py --autostart' >/dev/null; }\n")
+
+            def verify(condition, marker, seconds=25):
+                # The matched marker never occurs in the command echoed on the serial console.
+                command = ("for i in {1.." + str(seconds) + "}; do if " + condition
+                           + "; then printf 'A03:%s\\n' " + marker + "; break; fi; sleep 1; done\n")
+                send(command.encode())
+                wait(("A03:" + marker).encode(), seconds + 10)
+
+            def screen(name, *sequence):
+                keys(*sequence)
+                time.sleep(1.7)
+                capture(qmp, "setup-" + name)
+
+            if visit < 2:
+                verify("running && test -s \"$state\"", "started-welcome", 50)
+                time.sleep(5)
+            if visit == 0:
+                screen("en")
+                screen("fr", "2")
+                screen("keyboard", "ret", "2")
+                screen("network", "ret")
+                screen("themes", "ret", "2")
+                screen("profiles", "ret", "3", "4")
+                verify("""grep -q '"page": 4' "$state" && grep -q '"french": true' "$state" && grep -q '"theme": "Azur"' "$state" && grep -Fq '["cloud", "devops"]' "$state" """, "draft")
+                keys("esc")
+                verify("""! running && grep -q '"status": "draft"' "$state" && ! test -e ~/.config/Myasec/Toolbox.conf""", "interrupted")
+                capture(qmp, "installed")
+                send(b"test -r /usr/share/applications/myasec-tour.desktop && test -r /usr/share/myasec/tour/Main.qml && python /usr/share/myasec/toolbox/verify.py && grep -q '^Server' /etc/pacman.d/mirrorlist && printf 'A03:%s\\n' tools || printf 'TOOL_%s\\n' ERROR\n")
+                wait(b"A03:tools", 180)
+            elif visit == 1:
+                screen("resumed")
+                screen("review", "ret")
+                verify("""grep -q '"page": 5' "$state" && grep -q '"keyboard": "fr"' "$state" """, "resumed")
+                keys("ret")
+                verify("""! running && grep -q '"status": "done"' "$state" && grep -Fxq 'choices=cloud devops' ~/.config/Myasec/Toolbox.conf""", "confirmed", 100)
+            else:
+                time.sleep(9)
+                verify("""! running && grep -q '"status": "done"' "$state" && grep -Fxq 'LayoutList=fr' ~/.config/kxkbrc && grep -Fxq 'LANG=fr_FR.UTF-8' ~/.config/plasma-localerc && grep -Fxq 'LookAndFeelPackage=org.myasec.azur.desktop' ~/.config/kdeglobals""", "preferences")
+                verify(r"""tr '\0' '\n' < /proc/$(pgrep -u "$UID" -xo plasmashell)/environ | grep -Fxq 'LANG=fr_FR.UTF-8'""", "french-session")
+                capture(qmp, "setup-finished")
+            send(b"sudo -n systemctl poweroff\n")
+    (out / "installation.txt").write_text(
+        "A03 passed: offline Calamares, UEFI disk-only boots, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n"
+        "Welcome passed: first login, offline setup, interruption, second login resume, French, AZERTY settings, Azur and deferred Cloud + DevOps. Third login in French without Welcome.\n")

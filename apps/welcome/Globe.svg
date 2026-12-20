@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+ <defs>
+  <radialGradient id="o" cx=".35" cy=".2" r=".83">
+   <stop stop-color="#54dcff"/><stop offset=".47" stop-color="#158eff"/><stop offset=".85" stop-color="#115fdf"/><stop offset="1" stop-color="#063da9"/>
+  </radialGradient>
+  <linearGradient id="c" x2="0.35" y2="1">
+   <stop stop-color="#fff"/><stop offset=".64" stop-color="#d8fbff"/><stop offset="1" stop-color="#81beff"/>
+  </linearGradient>
+  <linearGradient id="l" x2=".28" y2="1">
+   <stop stop-color="white" stop-opacity=".51"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="r" r=".51">
+   <stop offset=".80" stop-color="#9bf5ff" stop-opacity="0"/><stop offset="1" stop-color="#bcfbff" stop-opacity=".51"/>
+  </radialGradient>
+  <radialGradient id="s" r=".5">
+   <stop stop-color="#0068d6" stop-opacity=".24"/><stop offset="1" stop-color="#038eff" stop-opacity="0"/>
+  </radialGradient>
+ </defs>
+ <ellipse cx="120" cy="220" rx="83" ry="12" fill="url(#s)"/>
+ <circle cx="120" cy="114" r="99" fill="url(#o)"/>
+ <g fill="none" stroke="#fff" stroke-opacity=".27" stroke-width="1.25" transform="rotate(-16 120 114)">
+  <ellipse cx="120" cy="114" rx="73" ry="99"/><ellipse cx="120" cy="114" rx="30" ry="99"/>
+  <path d="M22 104Q120 139 218 104M36 63Q120 92 204 63M29 151Q120 175 211 151M63 193Q120 202 177 193"/>
+ </g>
+ <g fill="url(#c)" stroke="#efffff" stroke-opacity=".44" stroke-width="1.2" stroke-linejoin="round">
+  <path d="M44 56Q61 32 98 21L106 26 97 33 97 40 85 43 79 53 73 56 70 48 61 46 59 51 49 51Z"/>
+  <path d="M26 98Q31 76 41 65L48 67 51 75 58 76 63 84 54 87 49 94 43 96 41 103 36 107 41 115 49 114 53 119 61 120 72 128 72 133 86 137 90 143 84 152 81 162 71 167 68 174 61 178 59 184 54 181 54 167 50 156 52 146 42 138 39 128 42 122 37 119 31 107Z"/>
+  <path d="M125 49L133 37 146 32 153 38 143 41 138 50 133 56 132 48 128 57 122 56Z"/>
+  <path d="M104 70L107 62 105 59 110 55 113 62 116 68Z M98 69L102 61 104 66Z"/>
+  <path d="M153 43L167 36 176 39 190 51 198 61 210 82 206 88 199 84 192 88 197 94 193 102 189 99 180 109 173 110 168 106 164 112 157 105 150 102 148 96 152 90 149 83 141 85 137 81 133 85 129 84 127 79 121 77 126 86 124 90 116 81 110 83 108 91 97 94 96 84 104 81 102 77 109 76 115 70 120 70 122 65 134 64 142 58 148 59 146 53Z"/>
+  <path d="M100 99L113 94 119 99 131 100 134 96 145 99 151 115 160 123 171 122 166 130 154 141 155 150 149 156 145 169 135 180 127 181 119 164 119 154 115 147 117 139 111 132 95 134 87 129 85 116 90 107Z"/>
+  <path d="M154 101L164 109 173 113 166 119 159 117Z M162 151L166 145 165 159 160 164 159 158Z"/>
+ </g>
+ <circle cx="120" cy="114" r="99" fill="url(#r)" stroke="#91dfff" stroke-width="1"/>
+ <ellipse cx="104" cy="67" rx="76" ry="44" transform="rotate(-17 104 67)" fill="url(#l)"/>
+</svg>

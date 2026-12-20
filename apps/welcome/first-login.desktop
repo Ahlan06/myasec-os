@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Myasec Welcome
+Exec=/usr/bin/python /usr/share/myasec/welcome/main.py --autostart
+OnlyShowIn=KDE;
+Terminal=false

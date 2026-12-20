@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Myasec Welcome
+Name[fr]=Bienvenue sur Myasec OS
+GenericName=First-time setup
+GenericName[fr]=Configuration initiale
+Keywords=Myasec;Welcome;Setup;Language;Keyboard;Profiles;
+Keywords[fr]=Myasec;Welcome;Bienvenue;Configuration;Langue;Clavier;Profils;
+Icon=myasec
+Exec=/usr/bin/python /usr/share/myasec/welcome/main.py
+Categories=Settings;DesktopSettings;
+Terminal=false
+StartupWMClass=myasec-welcome

@@ -41,9 +41,9 @@ def check(root):
     def settings(*args):
         assert args == ("Myasec", "Toolbox")
         return QSettings(str(store), QSettings.IniFormat)
-    current = dict(page=0, french=False, keyboard="us", theme="Eclipse", profiles=[])
-    draft = dict(page=4, french=True, keyboard="fr", theme="Azur", profiles=["devops", "cloud"])
-    final = dict(draft, page=5)
+    current = dict(mode="express", page="mode", french=False, keyboard="us", theme="Eclipse", profiles=[])
+    draft = dict(mode="custom", page="profiles", french=True, keyboard="fr", theme="Azur", profiles=["devops", "cloud"])
+    final = dict(draft, page="review")
     written = {}
     def run(argv, **kwargs):
         assert kwargs["check"] and kwargs["timeout"] > 0
@@ -63,11 +63,13 @@ def check(root):
             assert not path.exists()
         assert backend.checkpoint(draft, True)
         record = read(path, catalog)
-        assert record["status"] == "later" and record["page"] == 4
+        assert record["status"] == "later" and record["page"] == "profiles"
         resumed = welcome.Welcome(path, catalog, current, record)
         assert resumed.checkpoint(final, False)
         assert read(path, catalog)["status"] == "later"
         assert not commands.called and not store.exists()
+        assert not apply(resumed, draft)
+        assert not commands.called
         commands.side_effect = OSError("Simulated theme failure")
         assert not apply(resumed, final)
         assert read(path, catalog)["status"] != "done" and not store.exists()
@@ -78,6 +80,12 @@ def check(root):
         assert written["kxkbrc", "Layout", "LayoutList"] == "fr"
         assert settings("Myasec", "Toolbox").value("choices") == "cloud devops"
         assert len(written) == 5
+        assert read(path, catalog) == {"status": "done"}
+        with patch.dict(os.environ, XDG_CONFIG_HOME=str(root / "config")):
+            assert apply(resumed, dict(final, motion=True, zone="Europe/Paris", region="fr_FR"))
+            assert written["kdeglobals", "KDE", "AnimationDurationFactor"] == "0"
+            assert written["plasma-localerc", "Formats", "LC_TIME"] == "fr_FR.UTF-8"
+            assert (root / "config/plasma-workspace/env/90-myasec-timezone.sh").is_file()
     # Exercise the actual entry point, including QLockFile.tryLock in the installed Qt binding.
     (root / "toolbox").mkdir()
     (root / "toolbox/toolbox.json").write_text(json.dumps(dict(profiles=catalog)))

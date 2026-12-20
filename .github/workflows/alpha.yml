@@ -1,4 +1,4 @@
-name: Myasec OS 0.5 Alpha
+name: Myasec OS 0.5.1 Alpha
 on:
   workflow_dispatch:
   push:
@@ -41,7 +41,7 @@ jobs:
         if: github.event_name == 'push'
         with:
           path: out
-          key: iso05-${{ hashFiles('iso/**', 'desktop/**', 'apps/**', 'packages/**', 'installer/**', '.github/workflows/alpha.yml') }}
+          key: iso051-${{ hashFiles('iso/**', 'desktop/**', 'apps/**', 'packages/**', 'installer/**', '.github/workflows/alpha.yml') }}
       - name: Assemble live image
         if: steps.imagecache.outputs.cache-hit != 'true'
         run: |
@@ -63,7 +63,7 @@ jobs:
           (cd out && sha256sum -c SHA256SUMS)
           if test -c /dev/kvm; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
 
-      - name: Install via Calamares, verify Welcome, resume and reboot without the ISO
+      - name: Install via Calamares, verify Express and Custom setup and resume without the ISO
         run: python3 tests/install.py
       - name: Verify Myasec Tour, Toolbox, three themes and two offline Plasma boots
         run: python3 tests/boot.py
@@ -79,7 +79,7 @@ jobs:
             out/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: myasec-os-0.5-alpha-x86_64
+          name: myasec-os-0.5.1-alpha-x86_64
           compression-level: 0
           path: |
             out/*.iso

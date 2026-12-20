@@ -13,7 +13,7 @@ from boot import capture, firmware, iso, kvm_available, out
 
 
 @contextmanager
-def guest(tmp, installing):
+def guest(tmp, installing, snapshot=False):
     kvm = kvm_available()
     stage = "install" if installing else "installed"
     serial = str(tmp / "serial")
@@ -26,7 +26,7 @@ def guest(tmp, installing):
            "-qmp", f"unix:{monitor},server=on,wait=off",
            "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}/OVMF_CODE_4M.fd",
            "-drive", f"if=pflash,format=raw,file={nvram}",
-           "-drive", f"if=virtio,format=raw,file={tmp}/disk"]
+           "-drive", f"if=virtio,format=raw,file={tmp}/disk" + (",snapshot=on" if snapshot else "")]
     if installing:
         cmd += ["-cdrom", str(iso), "-boot", "order=d"]
     print(f"Starting {stage}: ISO={installing}, KVM={kvm}", flush=True)
@@ -135,7 +135,7 @@ with tempfile.TemporaryDirectory() as name:
         disk.truncate(40 * 1024**3)
     password = secrets.token_hex(10)
     with guest(tmp, True) as (send, wait, keys, qmp):
-        wait(b"0.5 Alpha | Live console", 450)
+        wait(b"0.5.1 Alpha | Live console", 450)
         send(b"until busctl --user status org.kde.plasmashell >/dev/null 2>&1; do sleep 2; done; printf 'GUI:%s\\n' ready\n")
         wait(b"GUI:ready", 300)
         time.sleep(6)
@@ -175,9 +175,9 @@ with tempfile.TemporaryDirectory() as name:
             send(b"systemctl --no-ask-password poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
         except BrokenPipeError:
             pass
-    # Three genuine logins. First interrupt Welcome, then finish it, then check persistence.
-    for visit in range(3):
-        with guest(tmp, False) as (send, wait, keys, qmp):
+    # Express has its own throwaway disk overlay. Then test three real logins on the base disk.
+    for visit in range(-1, 3):
+        with guest(tmp, False, snapshot=visit == -1) as (send, wait, keys, qmp):
             wait(b"login:", 300)
             send(b"tester\n")
             wait(b"Password:", 20)
@@ -212,14 +212,32 @@ with tempfile.TemporaryDirectory() as name:
             if visit < 2:
                 verify("running && test -s \"$state\"", "started-welcome", 50)
                 time.sleep(5)
-            if visit == 0:
+            if visit == -1:
+                # The overlay is discarded at shutdown. Custom starts on the clean installed disk.
                 screen("en")
-                screen("fr", "2")
-                screen("keyboard", "ret", "2")
+                start = time.monotonic()
+                screen("express", "ctrl-l")
+                screen("express-basics", "ret")
+                screen("express-profiles", "ret", "6")
+                screen("express-theme", "ret")
+                screen("express-review", "ret")
+                verify("""grep -q '"mode": "express"' "$state" && grep -q '"page": "review"' "$state" && ! grep -q '"zone"' "$state" """, "express-review")
+                keys("ret")
+                verify("""grep -Fxq '{"status": "done"}' "$state" && grep -Fxq 'choices=developer' ~/.config/Myasec/Toolbox.conf && ! test -e ~/.config/plasma-workspace/env/90-myasec-timezone.sh""", "express-saved")
+                elapsed = round(time.monotonic() - start, 1)
+                screen("express-ready")
+                keys("ret")
+                verify("! running", "express-closed")
+            elif visit == 0:
+                screen("fr", "ctrl-l", "2")
+                screen("keyboard", "ret", "2", "ctrl-t", *"qwerty")
+                screen("access", "esc", "ret", "3")
+                screen("region", "ret", "ctrl-f", *"paris", "ret", "2")
+                verify("""grep -q '"zone": "Europe/Paris"' "$state" && grep -q '"region": "fr_FR"' "$state" && grep -q '"motion": true' "$state" """, "region")
                 screen("network", "ret")
-                screen("themes", "ret", "2")
+                screen("hardware", "ret")
                 screen("profiles", "ret", "3", "4")
-                verify("""grep -q '"page": 4' "$state" && grep -q '"french": true' "$state" && grep -q '"theme": "Azur"' "$state" && grep -Fq '["cloud", "devops"]' "$state" """, "draft")
+                verify("""grep -q '"mode": "custom"' "$state" && grep -q '"page": "profiles"' "$state" && grep -q '"french": true' "$state" && grep -Fq '["devops", "cloud"]' "$state" """, "draft")
                 keys("esc")
                 verify("""! running && grep -q '"status": "draft"' "$state" && ! test -e ~/.config/Myasec/Toolbox.conf""", "interrupted")
                 capture(qmp, "installed")
@@ -227,16 +245,23 @@ with tempfile.TemporaryDirectory() as name:
                 wait(b"A03:tools", 180)
             elif visit == 1:
                 screen("resumed")
+                screen("themes", "ret", "2")
+                screen("privacy", "ret")
                 screen("review", "ret")
-                verify("""grep -q '"page": 5' "$state" && grep -q '"keyboard": "fr"' "$state" """, "resumed")
+                verify("""grep -q '"page": "review"' "$state" && grep -q '"keyboard": "fr"' "$state" && grep -q '"theme": "Azur"' "$state" """, "resumed")
                 keys("ret")
-                verify("""! running && grep -q '"status": "done"' "$state" && grep -Fxq 'choices=cloud devops' ~/.config/Myasec/Toolbox.conf""", "confirmed", 100)
+                verify("""grep -Fxq '{"status": "done"}' "$state" && grep -Fxq 'choices=cloud devops' ~/.config/Myasec/Toolbox.conf""", "confirmed", 100)
+                screen("ready")
+                keys("ret")
+                verify("! running", "custom-closed")
             else:
                 time.sleep(9)
                 verify("""! running && grep -q '"status": "done"' "$state" && grep -Fxq 'LayoutList=fr' ~/.config/kxkbrc && grep -Fxq 'LANG=fr_FR.UTF-8' ~/.config/plasma-localerc && grep -Fxq 'LookAndFeelPackage=org.myasec.azur.desktop' ~/.config/kdeglobals""", "preferences")
                 verify(r"""tr '\0' '\n' < /proc/$(pgrep -u "$UID" -xo plasmashell)/environ | grep -Fxq 'LANG=fr_FR.UTF-8'""", "french-session")
+                verify(r"""tr '\0' '\n' < /proc/$(pgrep -u "$UID" -xo plasmashell)/environ | grep -Fxq 'TZ=Europe/Paris' && grep -Fxq 'LC_TIME=fr_FR.UTF-8' ~/.config/plasma-localerc && grep -Fxq 'AnimationDurationFactor=0' ~/.config/kdeglobals""", "time-motion")
                 capture(qmp, "setup-finished")
             send(b"sudo -n systemctl poweroff\n")
     (out / "installation.txt").write_text(
         "A03 passed: offline Calamares, UEFI disk-only boots, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n"
-        "Welcome passed: first login, offline setup, interruption, second login resume, French, AZERTY settings, Azur and deferred Cloud + DevOps. Third login in French without Welcome.\n")
+        f"Express passed in a disposable overlay. Scripted input to confirmation took {elapsed} s, including screenshot delays.\n"
+        "Custom passed: offline setup, interruption, second login resume, French, AZERTY settings, Europe/Paris, reduced motion, Azur and deferred Cloud + DevOps. Third login without Welcome.\n")

@@ -49,7 +49,7 @@ function setup() {
   }
   $("lens").innerHTML=icon("search");
   $("tour").innerHTML=icon("tour")+label("tour");
-  $("session").textContent = "Myasec Toolbox  ·  0.5 Alpha  ·  " + (!native ? t("Preview","Aperçu") : live ? "Live" : t("Installed","Installé"));
+  $("session").textContent = "Myasec Toolbox  ·  0.5.1 Alpha  ·  " + (!native ? t("Preview","Aperçu") : live ? "Live" : t("Installed","Installé"));
   $("mode").setAttribute("aria-label",t("View","Affichage"));
   if (!native) menuBar();
   render();
@@ -263,7 +263,7 @@ function menuBar() {
     const cmd=e.target.closest("button")?.dataset.cmd;
     if (!cmd) return;
     menu.querySelector("details").open=false;
-    const commands={about:()=>explain("Myasec Toolbox",t("Web preview · 0.5 Alpha","Aperçu web · 0.5 Alpha")),
+    const commands={about:()=>explain("Myasec Toolbox",t("Web preview · 0.5.1 Alpha","Aperçu web · 0.5.1 Alpha")),
       mode:()=>{go(browsing()?page:"all");grid=!grid;render()},side:()=>$("sidebar-toggle").click(),
       language:toggleLanguage,theme:()=>document.documentElement.classList.toggle("light"),
       search:()=>{$("restore").click();$("query").focus()},tour:()=>openTool("tour"),zoom:()=>windowCommand("maximize")};

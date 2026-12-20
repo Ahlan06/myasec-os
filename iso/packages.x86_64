@@ -60,3 +60,7 @@ plasma-nm
 bluez
 bluez-utils
 bluedevil
+libxkbcommon
+xkeyboard-config
+tzdata
+pciutils

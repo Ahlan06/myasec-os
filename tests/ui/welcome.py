@@ -1,4 +1,4 @@
-"""Render all Welcome pages without touching the host's session, network or preferences."""
+"""Render both Welcome routes without changing the host's network or preferences."""
 import json
 import os
 from pathlib import Path
@@ -16,76 +16,114 @@ from PySide6.QtTest import QTest
 from PySide6.QtQuick import QQuickWindow
 
 project = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(project / "apps/welcome"))
+from state import ADVANCED, ROUTES, checked, zones
 
 
 class Preview(QObject):
     finished = Signal(bool)
     connection = Signal(bool)
+    wifi = Signal("QVariantList")
     confirmed = None
     deferred = False
 
     @Slot("QVariantMap", bool, result=bool)
     def checkpoint(self, values, later):
         self.deferred = later
-        self.draft = values
+        self.draft = checked(values, catalog)
         return True
 
     @Slot("QVariantMap")
     def finish(self, values):
-        self.confirmed = values
+        self.confirmed = checked(values, catalog)
         self.finished.emit(True)
 
     @Slot()
     def refresh(self):
         self.connection.emit(False)
 
-    @Slot(result=bool)
-    def connections(self):
+    @Slot(bool)
+    def scan(self, rescan):
+        self.wifi.emit([dict(name="Studio", signal=89), dict(name="Lab", signal=66)])
+
+    @Slot(str, str, result=str)
+    def clock(self, zone, region):
+        return "20/12/2026 · 14:32 CET"
+
+    @Slot(str, result=bool)
+    def launch(self, key):
         return False
 
 
-def check(root, output, fr, preview):
+def check(root, output, mode, fr, preview):
     backend = Preview()
     engine = QQmlApplicationEngine()
     issues = []
     engine.warnings.connect(lambda messages: issues.extend(m.toString() for m in messages))
-    catalog = json.loads((project / "packages/toolbox.json").read_text())["profiles"]
-    initial = dict(page=0, french=False, keyboard="us", theme="Eclipse", profiles=[])
+    initial = dict(ADVANCED, mode="express", page="mode", french=False, keyboard="us", theme="Eclipse", profiles=[])
+    hardware = dict(cpu="Intel Core", ram=3.8, cores=2, disk=29.2, gpu="Virtio GPU", vm="KVM")
     engine.setInitialProperties(dict(initial=initial, backend=backend, catalog=catalog, preview=preview,
-                                     reduceMotion=fr, hardware="2 CPU  ·  3.8 GiB RAM"))
+                                     reduceMotion=True, hardware=hardware, routes=ROUTES, zones=zones(), maps={}))
     engine.load(QUrl.fromLocalFile(str(root / "usr/share/myasec/welcome/Main.qml")))
     assert engine.rootObjects(), issues
     window = engine.rootObjects()[0]
     assert isinstance(window, QQuickWindow)
-    if not fr:
-        window.resize(680, 470)
-    QTest.qWait(200)
-    def key(k):
-        QTest.keyClick(window, k)
-        QTest.qWait(40)
-    for i, name in enumerate(("language", "keyboard", "network", "theme", "profiles", "review")):
+    window.resize(680, 470) if preview else window.resize(850, 606)
+    QTest.qWait(240)
+    def key(k, modifier=Qt.NoModifier):
+        QTest.keyClick(window, k, modifier)
+        QTest.qWait(35)
+    def shot(name):
+        QTest.qWait(50)
+        tag = ("fr" if fr else "en") + "-" + mode + "-" + name
+        assert window.grabWindow().save(str(output / (tag + ".png")))
+    if fr:
+        key(Qt.Key_L, Qt.ControlModifier)
+    if mode == "custom":
+        key(Qt.Key_2)
+    assert window.property("mode") == mode
+    for i, name in enumerate(ROUTES[mode]):
         if i:
             key(Qt.Key_Return)
-        assert window.property("page") == i
-        if fr and i in (0, 1, 3):
+        assert window.property("page") == name, (name, window.property("page"))
+        if name == "basics":
             key(Qt.Key_2)
-        if i == 4:
-            for n in ((Qt.Key_3, Qt.Key_4) if fr else range(49, 56)):
+            key(Qt.Key_T, Qt.ControlModifier)
+            key(Qt.Key_1)
+            assert window.property("editing") and window.property("layoutCode") == "fr"
+            key(Qt.Key_Escape)
+        elif name == "access":
+            if preview:
+                key(Qt.Key_1)
+                key(Qt.Key_2)
+            key(Qt.Key_3)
+        elif name == "region":
+            key(Qt.Key_F, Qt.ControlModifier)
+            for letter in "PARIS":
+                key(ord(letter))
+            key(Qt.Key_Return)
+            assert window.property("zone") == "Europe/Paris"
+            key(Qt.Key_2)
+        elif name == "theme":
+            key(Qt.Key_2)
+        elif name == "profiles":
+            for n in (range(49, 56) if preview else (Qt.Key_3, Qt.Key_4)):
                 key(n)
-        QTest.qWait(410 if not fr else 60)
-        tag = ("fr" if fr else "en") + "-" + name
-        assert window.grabWindow().save(str(output / (tag + ".png")))
+        shot(name)
     assert backend.confirmed is None
     key(Qt.Key_Left)
-    assert window.property("page") == 4
+    assert window.property("page") == ROUTES[mode][-2]
     key(Qt.Key_Return)
     key(Qt.Key_Return)
-    assert not window.isVisible()
     if preview:
         assert backend.confirmed is None
     else:
-        assert backend.confirmed == dict(page=5, french=True, keyboard="fr", theme="Azur",
-                                         profiles=["devops", "cloud"]), backend.confirmed
+        assert backend.confirmed["mode"] == mode and backend.confirmed["page"] == "review"
+        assert backend.confirmed["profiles"] == ["devops", "cloud"]
+        assert window.property("page") == "ready"
+        shot("ready")
+        key(Qt.Key_Return)
+    assert not window.isVisible()
     assert not issues, issues
 
 
@@ -93,10 +131,12 @@ if __name__ == "__main__":
     app = QGuiApplication(sys.argv[:1])
     output = Path("out/welcome")
     output.mkdir(exist_ok=True, parents=True)
+    catalog = json.loads((project / "packages/toolbox.json").read_text())["profiles"]
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "etc").mkdir()
         subprocess.run([sys.executable, project / "desktop/install.py", root], check=True)
-        for fr in (True, False):
-            check(root, output, fr, not fr)
-    print("Welcome: 12 screens, offline, preview, profile selection and confirmation passed.")
+        for mode in ROUTES:
+            for fr in (True, False):
+                check(root, output, mode, fr, not fr)
+    print("Both routes passed in two languages, installed and live preview.")

@@ -1,4 +1,6 @@
 """Myasec Welcome runs in an ordinary Plasma session, with no privileged operations."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import json
 import os
 from pathlib import Path
@@ -10,7 +12,8 @@ from PySide6.QtCore import (QLockFile, QLocale, QObject, QProcess, QSettings, QS
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 
-from state import LAST, THEMES, checked, preferences, read, save
+from devices import access_points, hardware, keymap
+from state import ADVANCED, ROUTES, THEMES, checked, preferences, read, save, set_zone, zones
 
 home = Path(__file__).resolve().parent
 share = home.parent
@@ -22,14 +25,6 @@ def setting(file, group, key):
                                     "--key", key], text=True, timeout=5).strip()
 
 
-def hardware():
-    try:
-        ram = round(int(Path("/proc/meminfo").read_text().split()[1]) / 1048576, 1)
-        return f"{os.cpu_count()} CPU  ·  {ram:g} GiB RAM"
-    except (IndexError, ValueError, OSError):
-        return ""
-
-
 def defaults(catalog):
     current = setting("kdeglobals", "KDE", "LookAndFeelPackage")
     theme = next((name for name in THEMES if current == f"org.myasec.{name.lower()}.desktop"), "keep")
@@ -37,7 +32,7 @@ def defaults(catalog):
     if layout not in ("fr", "us") or setting("kxkbrc", "Layout", "VariantList"):
         layout = "keep"
     selected = QSettings("Myasec", "Toolbox").value("choices", "").split()
-    return dict(page=0, french=QLocale.system().language() == QLocale.Language.French,
+    return dict(mode="express", page="mode", french=QLocale.system().language() == QLocale.Language.French,
                 theme=theme, keyboard=layout, profiles=sorted(catalog.keys() & set(selected)))
 
 
@@ -50,13 +45,19 @@ class Apply(QThread):
             if values["theme"] not in ("keep", self.current["theme"]):
                 subprocess.run([sys.executable, str(share / "appearance.py"), "--apply",
                                 values["theme"]], timeout=80, check=True)
-            for file, group, key, value in preferences(values):
+            entries = preferences(values)
+            if values["mode"] == "custom":
+                if values["motion"] != self.current.get("motion", False):
+                    entries.append(("kdeglobals", "KDE", "AnimationDurationFactor",
+                                    "0" if values["motion"] else "1"))
+                set_zone(Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"), values["zone"])
+            for file, group, key, value in entries:
                 subprocess.run(["kwriteconfig6", "--file", file, "--group", group, "--key", key,
                                 value], check=True, timeout=5)
                 if setting(file, group, key) != value:
                     raise RuntimeError("Could not save " + key)
             toolbox = QSettings("Myasec", "Toolbox")
-            toolbox.setValue("choices", " ".join(values["profiles"]))
+            toolbox.setValue("choices", " ".join(sorted(values["profiles"])))
             toolbox.sync()
             if toolbox.status() != QSettings.Status.NoError:
                 raise RuntimeError("Could not save Toolbox profiles")
@@ -68,14 +69,18 @@ class Apply(QThread):
 class Welcome(QObject):
     finished = Signal(bool)
     connection = Signal(bool)
+    wifi = Signal("QVariantList")
 
     def __init__(self, path, catalog, current, record):
         super().__init__()
         self.path, self.catalog, self.current = path, catalog, current
-        self.mode = "later" if record.get("status") in ("later", "done") else "draft"
+        self.status = "later" if record.get("status") in ("later", "done") else "draft"
         self.worker = Apply(self)
         self.worker.current = current
         self.worker.finished.connect(self.applied)
+        self.radio = QProcess(self)
+        self.radio.finished.connect(self.radio_done)
+        self.radio.errorOccurred.connect(lambda _: self.wifi.emit([]))
         self.network = QProcess(self)
         self.network.finished.connect(self.network_done)
         self.network.errorOccurred.connect(lambda _: self.connection.emit(False))
@@ -85,7 +90,7 @@ class Welcome(QObject):
         if live:
             return True
         try:
-            save(self.path, values, self.catalog, "later" if later else self.mode)
+            save(self.path, values, self.catalog, "later" if later else self.status)
             return True
         except (OSError, ValueError, KeyError, TypeError):
             return False
@@ -96,7 +101,7 @@ class Welcome(QObject):
             self.finished.emit(False)
             return
         self.worker.values = checked(values, self.catalog)
-        if self.worker.values["page"] != LAST:
+        if self.worker.values["page"] != "review":
             self.finished.emit(False)
             return
         self.worker.start()
@@ -116,15 +121,40 @@ class Welcome(QObject):
         if self.network.state() == QProcess.ProcessState.NotRunning:
             self.network.start("nmcli", ["-t", "-f", "TYPE", "connection", "show", "--active"])
 
+    @Slot(bool)
+    def scan(self, rescan):
+        if self.radio.state() == QProcess.ProcessState.NotRunning:
+            self.radio.start("nmcli", ["-t", "--escape", "no", "-f", "SIGNAL,SSID",
+                                       "device", "wifi", "list", "--rescan", "yes" if rescan else "no"])
+
+    def radio_done(self, code, _status):
+        data = bytes(self.radio.readAllStandardOutput())
+        self.wifi.emit(access_points(data) if code == 0 else [])
+
+    @Slot(str, str, result=str)
+    def clock(self, zone, region):
+        now = datetime.now(ZoneInfo(zone)) if zone in zones() else datetime.now().astimezone()
+        return now.strftime("%d/%m/%Y · %H:%M %Z" if region == "fr_FR" else "%m/%d/%Y · %I:%M %p %Z")
+
     def network_done(self, code, _status):
         types = bytes(self.network.readAllStandardOutput()).splitlines()
         self.connection.emit(code == 0 and any(t in (b"802-3-ethernet", b"802-11-wireless",
                                                      b"ethernet", b"wifi", b"gsm") for t in types))
 
-    @Slot(result=bool)
-    def connections(self):
+    @Slot(str, result=bool)
+    def launch(self, key):
+        actions = {
+            "network": ["systemsettings", "kcm_networkmanagement"],
+            "access": ["systemsettings", "kcm_access"],
+            "display": ["systemsettings", "kcm_kscreen"],
+            "privacy": ["systemsettings", "kcm_recentFiles"],
+            "tour": [sys.executable, str(share / "tour/main.py")],
+            "profiles": [sys.executable, str(share / "toolbox/main.py"), "--profiles"],
+        }
+        if key not in actions:
+            return False
         try:
-            subprocess.Popen(["systemsettings", "kcm_networkmanagement"])
+            subprocess.Popen(actions[key])
             return True
         except OSError:
             return False
@@ -146,12 +176,18 @@ def main():
     if automatic and record.get("status") in ("done", "later"):
         return 0
     current = defaults(catalog)
-    start = current if not record or record["status"] == "done" else checked(record, catalog)
+    current.update(ADVANCED)
+    current["motion"] = setting("kdeglobals", "KDE", "AnimationDurationFactor") in ("0", "0.0", "0.00")
+    start = dict(current)
+    if record.get("status") in ("draft", "later"):
+        start.update(checked(record, catalog))
+    elif record.get("remember"):
+        start.update({key: record[key] for key in ("mode", "large", "contrast", "remember")})
     backend = Welcome(path, catalog, current, record)
     engine = QQmlApplicationEngine()
     engine.setInitialProperties(dict(backend=backend, initial=start, catalog=catalog, preview=live,
-                                     hardware=hardware(), reduceMotion=setting("kdeglobals", "KDE",
-                                     "AnimationDurationFactor") in ("0", "0.0", "0.00")))
+                                     hardware=hardware(), reduceMotion=current["motion"], routes=ROUTES,
+                                     zones=zones(), maps={layout: keymap(layout) for layout in ("us", "fr")}))
     engine.load(QUrl.fromLocalFile(str(home / "Main.qml")))
     if not engine.rootObjects():
         return 1

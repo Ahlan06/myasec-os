@@ -1,40 +1,55 @@
-# Myasec Welcome · 0.5 Alpha
+# Myasec Welcome · 0.5.1 Alpha
 
-![Myasec Welcome en français sur le disque installé](screens/welcome-fr.png)
+![Choix du parcours à la première connexion après installation](screens/welcome-fr.png)
 
-[Captures et résultats QEMU dans l’artefact alpha-evidence](https://github.com/Ahlan06/myasec-os/actions/runs/50612102541).
+Myasec Welcome s’ouvre à la première connexion au bureau Plasma **après installation**. Les deux parcours fonctionnent hors ligne. Utilise **Ctrl + L** pour passer de l’anglais au français pendant la configuration.
 
-L’assistant s’ouvre à la première connexion au bureau Plasma **après installation**. Aucune connexion Internet ni création de compte en ligne n’est requise.
+## Essayer depuis l’ISO
 
-## Essayer sans installer
+Dans la session Live, appuie sur **Alt + Espace** et cherche **Myasec Welcome**. La mention **Aperçu** apparaît en haut de la fenêtre. Tu peux aller jusqu’au récapitulatif sans enregistrer tes choix. Les réglages de KDE que tu ouvres séparément agissent sur la session en cours.
 
-Dans la session Live, appuie sur **Alt + Espace**, saisis **Myasec Welcome** et choisis **Français**. La mention **Aperçu** apparaît en haut de la fenêtre. Tu peux parcourir les six écrans. Fermer cet aperçu ne modifie ni tes préférences de bureau ni ta sélection de profils. Si tu ouvres les réglages réseau de KDE, ils agissent sur la session en cours.
+## Configuration express
 
-## Configurer ton bureau
+Le parcours par défaut comporte cinq écrans, du choix du mode à la confirmation.
 
-1. **Langue** — Choisis français ou anglais. L’assistant change de langue immédiatement.
-2. **Clavier** — Sélectionne AZERTY français ou QWERTY américain indépendamment de la langue. Le dessin montre la disposition choisie. La langue et le clavier de Plasma prennent effet à la prochaine connexion. Le clavier de l’installateur et celui de l’écran de connexion restent américains.
-3. **Réseau** — Ouvre les réglages Wi-Fi et Ethernet de KDE si nécessaire ou choisis **Continuer hors ligne**. La détection d’une connexion locale ne garantit pas l’accès à Internet.
-4. **Apparence** — Prévisualise Éclipse, Azur ou Aurore. Choisir une autre ambiance change le thème et le fond d’écran à la validation.
-5. **Profils** — Sélectionne un ou plusieurs des sept profils, ou laisse les cases vides. Les profils complètent les 71 paquets déjà inclus. La validation enregistre la sélection dans **Myasec Toolbox → Profils**. Elle ne lance aucun téléchargement.
-6. **Récapitulatif** — Vérifie tes choix et utilise **Retour** pour les corriger. Choisis **Appliquer et terminer** pour les enregistrer. Si un réglage échoue, l’assistant conserve tes choix pour réessayer. Certains réglages peuvent déjà avoir été appliqués.
+1. Sélectionne **Configuration express** et clique sur **Continuer**.
+2. Choisis la langue et le clavier indépendamment. Essaie l’AZERTY français ou le QWERTY américain dans le champ de test. La connexion au réseau est facultative.
+3. Coche les profils qui t’intéressent parmi les sept proposés, ou laisse les cases vides. Les 71 paquets de base sont déjà inclus.
+4. Prévisualise Éclipse, Azur ou Aurore. Le thème et le fond d’écran changent à la validation.
+5. Vérifie le récapitulatif. Utilise **Retour** pour corriger tes choix, puis **Appliquer et terminer** pour les enregistrer.
 
-Pour télécharger les logiciels plus tard, connecte la VM au réseau puis ouvre [Myasec Toolbox](logiciels-0.4.md). Contrôle la liste des paquets et la mise à jour proposée avant de confirmer dans Konsole.
+La sélection des profils est transmise à [Myasec Toolbox](logiciels-0.4.md). Pour télécharger des logiciels, ouvre **Profils** dans Toolbox avec le réseau actif, vérifie les paquets et la mise à jour proposée, puis confirme dans Konsole.
 
-## Après la reconnexion
+## Configuration personnalisée
 
-![Bureau Azur après la troisième connexion, calendrier en français](screens/welcome-ready-fr.png)
+Ce parcours comprend les cinq étapes précédentes et cinq écrans supplémentaires.
 
-Lors du [test QEMU](https://github.com/Ahlan06/myasec-os/actions/runs/50612102541), la première session a été interrompue au choix des profils. La deuxième a repris au même endroit et enregistré les réglages. La troisième a ouvert directement le bureau en français avec le thème Azur.
+- **Accessibilité** permet d’agrandir le texte et de renforcer le contraste dans Welcome. La réduction des animations s’applique aussi à Plasma.
+- **Région et heure** permet de rechercher un fuseau par ville et de choisir les formats français ou américains pour les dates, les nombres et la monnaie. Le fuseau s’applique à ton compte.
+- **Réseau** affiche les réseaux Wi-Fi détectés. Utilise **Actualiser**, puis ouvre les réglages Wi-Fi et Ethernet de KDE pour te connecter, ou choisis **Continuer hors ligne**. Une connexion locale ne garantit pas l’accès à Internet.
+- **Votre ordinateur** indique le type d’environnement, le processeur, la mémoire, l’espace libre et la carte graphique. Tu peux ouvrir les réglages d’affichage de KDE.
+- **Confidentialité** te laisse conserver une copie locale de tes choix après validation. Par défaut, le fichier de reprise ne garde que la mention « terminé ».
+
+![Recherche du fuseau Europe/Paris et formats français](screens/welcome-region-fr.png)
 
 ## Quitter ou reprendre
 
-- **Échap** ferme l’assistant. Si tu n’as pas terminé la première configuration, elle reprendra à la prochaine connexion.
-- **Configurer plus tard** désactive l’ouverture automatique et conserve les choix. Pour reprendre, cherche **Myasec Welcome** ou **Bienvenue sur Myasec OS** avec **Alt + Espace**.
-- Une fois la configuration terminée, tu peux relancer l’assistant depuis le menu des applications.
+- Ferme Welcome avec **Échap** pour reprendre la première configuration à la prochaine connexion. Si le curseur est dans un champ de saisie, appuie deux fois sur **Échap**.
+- **Configurer plus tard** conserve le brouillon et désactive l’ouverture automatique. Pour reprendre, cherche **Myasec Welcome** ou **Bienvenue sur Myasec OS** avec **Alt + Espace**.
+- Si l’application échoue pendant la validation, tes choix sont conservés pour réessayer. Certains réglages peuvent déjà avoir été appliqués.
 
-Utilise **Tab** et **Espace** pour choisir un élément, **←** et **→** pour changer d’étape et **Entrée** pour continuer ou valider sur le dernier écran. **Ctrl + L** change la langue. Les touches **1** à **7** sélectionnent les options dans l’ordre affiché.
+Utilise **Tab** et **Espace** pour sélectionner un élément, **←** et **→** pour changer d’étape et **Entrée** pour continuer. Les touches **1** à **7** sélectionnent les options dans l’ordre affiché. **Ctrl + T** ouvre le champ de test du clavier et **Ctrl + F** place le curseur dans la recherche de ville.
+
+## Après la configuration
+
+L’écran de fin propose une visite de Myasec OS. Si tu as sélectionné des profils, tu peux aussi les ouvrir dans Toolbox. Déconnecte-toi puis reconnecte-toi pour utiliser la nouvelle langue, le clavier et les réglages régionaux de Plasma. **L’installateur et l’écran de connexion restent en QWERTY américain.**
+
+![Bureau Azur après la troisième connexion, calendrier en français](screens/welcome-ready-fr.png)
+
+Le [test QEMU et les captures de l’artefact alpha-evidence](https://github.com/Ahlan06/myasec-os/actions/runs/50653728456) couvrent le parcours express sur une copie temporaire du disque, puis la configuration personnalisée sur le disque d’origine. Welcome reprend à l’étape des profils après une interruption et laisse place au bureau à la connexion qui suit la validation.
 
 ## Données locales
 
-Chaque compte possède son propre fichier de reprise dans `$XDG_STATE_HOME/myasec/welcome.json`, par défaut `~/.local/state/myasec/welcome.json`. Il contient l’étape, l’état de l’assistant, la langue, le clavier, le thème et les identifiants des profils. KDE et NetworkManager gèrent les connexions réseau. Welcome ne recueille aucun mot de passe.
+Le fichier de reprise de chaque compte se trouve dans `$XDG_STATE_HOME/myasec/welcome.json`, par défaut `~/.local/state/myasec/welcome.json`. Il conserve l’étape et les choix en cours. Les brouillons de la version 0.5 reprennent à l’étape correspondante du mode personnalisé. Les réglages appliqués restent dans Plasma et Toolbox après l’effacement du brouillon.
+
+Le texte du test clavier, la liste des réseaux et les caractéristiques matérielles ne sont pas enregistrés dans le brouillon. KDE et NetworkManager gèrent les connexions et les mots de passe réseau.

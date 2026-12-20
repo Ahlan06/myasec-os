@@ -65,7 +65,9 @@ La 0.3.5 ajoute les thèmes Éclipse, Azur et Aurore. La direction visuelle est 
 
 La 0.4 propose une [visite interactive du bureau](interface.md) à la demande. Elle permet de comparer les thèmes avant confirmation, d’apprendre les raccourcis et d’ouvrir un exercice hors ligne. La présentation de l’installateur reprend les composants de la visite. Toolbox emploie une interface web locale commune à la fenêtre Qt et à l’aperçu autonome.
 
-La première partie de la 0.5 ajoute [Myasec Welcome](welcome.md) après installation. L’assistant bilingue fonctionne hors ligne, reprend une configuration interrompue et transmet les profils à Toolbox. Le Store et la reprise des téléchargements restent à réaliser.
+La 0.5 ajoute [Myasec Welcome](welcome.md) après installation. L’assistant bilingue fonctionne hors ligne, reprend une configuration interrompue et transmet les profils à Toolbox.
+
+La 0.5.1 ajoute deux parcours qui reprennent le thème existant. La configuration express regroupe les choix essentiels en cinq écrans. La configuration personnalisée en compte dix avec les options d’accessibilité, le fuseau horaire et les formats régionaux, le réseau, le matériel et la confidentialité. Les deux permettent de tester le clavier et de relire les choix avant validation. Welcome efface le brouillon par défaut après confirmation. Le Store et la reprise des téléchargements restent à réaliser.
 
 ## 7. Validation et publication
 
@@ -81,7 +83,8 @@ Tester d’abord QEMU/KVM, puis VirtualBox, VMware, Proxmox et Hyper-V. Tester e
 | 0.3.5 Alpha | Trois thèmes globaux KDE et sélection hors ligne en VM |
 | 0.3.6 Alpha | Centre de contrôle, connexion SDDM et installation Myasec |
 | 0.4 Alpha | Base métier disponible et profils installables |
-| 0.5 Alpha | Welcome et Store gèrent le premier démarrage et la reprise |
+| 0.5 Alpha | Première connexion et reprise dans Welcome |
+| 0.5.1 Alpha | Parcours express et personnalisé testés hors ligne après retrait de l’ISO |
 | 0.6 Alpha | Sécurité, mises à jour et restauration vérifiées |
 | 0.7 Beta | Mesures de ressources et matrice des VM publiées |
 | 0.8 Beta | Pilotes, SSD, chiffrement et dual boot testés |

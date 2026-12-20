@@ -6,7 +6,7 @@ Use Qt 6 and QML for the user interface. Keep privileged operations separate and
 
 | V1 component | User outcome |
 | --- | --- |
-| Welcome | Confirm language and hardware, resume deferred profiles or skip setup |
+| Welcome | Choose Express or Custom, test a keyboard, preview themes and save profiles for Toolbox. Resume or defer setup |
 | Center | Find network, display, security and system settings |
 | Store | Preview download and disk costs, install profiles and retry failures |
 | Update | Review signed updates and verify that a recovery point exists |

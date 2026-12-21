@@ -32,6 +32,7 @@ const icons = {
   close: "M5 5l14 14M5 19 19 5", minimize: "M4 12h16", maximize: "M5 12V5h7m7 7v7h-7",
   check: "m5 12 4 4 10-10", info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6m0-10v.5",
   sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2",
+  lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
   logo: "M1 20 5 4l7 7 7-7 4 16-7-5-4 5-4-5Z"
 };
 const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[name] + '"/></svg>';

@@ -105,16 +105,17 @@ function render() {
       const items=packages.filter(p=>find(p+" "+label(key),q));
       n+=items.length;
       if (items.length) content+='<section><h2>'+label(key)+'</h2><div class="rows">'+items.map(p=>
-        '<div class="row package">'+icon("box")+'<span class="grow">'+escape(p)+'</span><small>'+t("Included","Inclus")+'</small></div>').join("")+'</div></section>';
+        '<div class="row package"><span class="grow">'+escape(p)+'</span><small>'+t("Included","Inclus")+'</small></div>').join("")+'</div></section>';
     }
   } else {
     const rows=[];
+    const badges={cyber:"cyber",blue:"lock",devops:"devops",cloud:"cloud",devsecops:"git",developer:"terminal",lab:"monitor"};
     for (const [key,packages] of Object.entries(groups.profiles)) {
       if (!find(label(key)+" "+packages.join(" "),q)) continue;
       const done = status.complete.includes(key);
-      rows.push('<label class="row profile"><input type="checkbox" data-profile="'+key+'" '+(status.selected.includes(key)||done?"checked ":"")+
-        (done?"disabled":"")+'><span class="copy"><b>'+label(key)+(done?t(" · Installed"," · Installé"):"")+'</b><small>'+
-        packages.map(escape).join(" · ")+'</small></span></label>');
+      rows.push('<label class="row profile"><span class="symbol" data-tint="'+badges[key]+'">'+icon(badges[key])+'</span><span class="copy"><b>'+label(key)+(done?t(" · Installed"," · Installé"):"")+'</b><small>'+
+        packages.map(escape).join(" · ")+'</small></span><input type="checkbox" data-profile="'+key+'" '+
+        (status.selected.includes(key)||done?"checked ":"")+(done?"disabled":"")+'></label>');
       n++;
     }
     content='<p class="description">'+(live ? t("Preview profiles here. Install them after booting from disk.",
@@ -130,7 +131,7 @@ function render() {
   if (!n) {
     const emptyFav=page==="favorites" && !q;
     content='<div class="empty">'+icon(emptyFav?"star":"search")+'<b>'+(emptyFav?t("No favorites yet","Aucun favori"):t("No results","Aucun résultat"))+'</b>'+
-      (emptyFav?t("Select the star next to a tool.","Cliquez sur l’étoile d’un outil."):t("Try another search.","Essayez une autre recherche."))+'</div>';
+      (emptyFav?t("Point at a tool, then select its star.","Survolez un outil, puis cliquez sur son étoile."):t("Try another search.","Essayez une autre recherche."))+'</div>';
   }
   const noun=browsing()?t("tool","outil"):profileMode()?t("profile","profil"):t("package","paquet");
   $("count").textContent=n+" "+noun+(n===1?"":"s");

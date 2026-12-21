@@ -14,7 +14,7 @@ from boot import capture, firmware, iso, kvm_available, out
 
 
 @contextmanager
-def guest(tmp, installing, snapshot=False):
+def guest(tmp, installing, snapshot=False, kernel_cd=False):
     kvm = kvm_available()
     stage = "install" if installing else "installed"
     serial = str(tmp / "serial")
@@ -28,6 +28,10 @@ def guest(tmp, installing, snapshot=False):
            "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}/OVMF_CODE_4M.fd",
            "-drive", f"if=pflash,format=raw,file={nvram}",
            "-drive", f"if=virtio,format=raw,file={tmp}/disk" + (",snapshot=on" if snapshot else "")]
+    if kernel_cd:
+        if installing or snapshot:
+            raise ValueError("The kernel CD is only for the installed A08 disk")
+        cmd += ["-cdrom", str(recovery.KERNEL_CD), "-boot", "order=c"]
     if installing:
         cmd += ["-cdrom", str(iso), "-boot", "order=d"]
     print(f"Starting {stage}: ISO={installing}, KVM={kvm}", flush=True)
@@ -64,7 +68,7 @@ def guest(tmp, installing, snapshot=False):
                     if marker in data:
                         if marker.startswith((b"A03:", b"A08:")):
                             print(marker.decode(), flush=True)
-                        return
+                        return data
                 print(data[-5000:].decode(errors="replace").replace(password, "[redacted]") if installing else "Installed session: serial output withheld")
                 if not installing and marker.startswith(b"A03:"):
                     # Ask only for setup diagnostics. Never print the login stream or its password.
@@ -133,6 +137,9 @@ printf '\\nWELCOME_%s\\n' END
             for sock in (serial, monitor):
                 Path(sock).unlink(missing_ok=True)
 
+
+if not recovery.KERNEL_CD.is_file():
+    raise FileNotFoundError("Prepare the signed A08 kernel CD first. See tests/README.md")
 
 with tempfile.TemporaryDirectory() as name:
     tmp = Path(name)
@@ -267,7 +274,6 @@ with tempfile.TemporaryDirectory() as name:
                 verify(r"""tr '\0' '\n' < /proc/$(pgrep -u "$UID" -xo plasmashell)/environ | grep -Fxq 'LANG=fr_FR.UTF-8'""", "french-session")
                 verify(r"""tr '\0' '\n' < /proc/$(pgrep -u "$UID" -xo plasmashell)/environ | grep -Fxq 'TZ=Europe/Paris' && grep -Fxq 'LC_TIME=fr_FR.UTF-8' ~/.config/plasma-localerc && grep -Fxq 'AnimationDurationFactor=0' ~/.config/kdeglobals""", "time-motion")
                 capture(qmp, "setup-finished")
-                recovery.script(send, wait, recovery.LAYOUT, "layout")
             send(b"sudo -n systemctl poweroff\n")
     (out / "installation.txt").write_text(
         "A03 passed: offline Calamares, UEFI disk-only boots, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n"

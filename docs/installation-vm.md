@@ -2,7 +2,7 @@
 
 Cette version expérimentale installe KDE Plasma 6 hors ligne sur un **disque virtuel neuf**. Les données persistent après le retrait de l’ISO. La session Live reste temporaire.
 
-**0.6 en développement.** Les interfaces de Calamares, Welcome, Tour et Toolbox de cette branche affichent encore la version 0.5.1. La [restauration Btrfs](recovery.md) est testée sur une disposition distincte dans la VM de validation. L’installation standard conserve sa racine unique.
+Sur un disque virtuel neuf, l’installateur 0.6 sépare le système, les dossiers personnels et les points de [restauration Btrfs](recovery.md). Garde l’ISO pour pouvoir restaurer le système. Les anciennes installations ne sont pas converties automatiquement.
 
 ## Préparer une VM isolée
 

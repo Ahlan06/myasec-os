@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-A01, the software-rendered desktop checks and A03 run in GitHub Actions. A08 exercises a separate disposable Btrfs fixture after A03. Accelerated 3D, other scenarios and a native installer layout remain pending. Record the Git revision, ISO SHA-256, firmware, hypervisor or hardware, RAM, CPU, graphics, network state, locale, observed result and evidence for each run. Mark pass, fail or blocked. Use disposable disks and synthetic data.
+A01, the software-rendered desktop checks and A03 run in GitHub Actions. A08 requires the native Btrfs layout installed by A03. Accelerated 3D and other scenarios remain pending. Record the Git revision, ISO SHA-256, firmware, hypervisor or hardware, RAM, CPU, graphics, network state, locale, observed result and evidence for each run. Mark pass, fail or blocked. Use disposable disks and synthetic data.
 
 | ID | Setup and action | Pass condition |
 | --- | --- | --- |
@@ -53,6 +53,13 @@ The live QEMU test opens Myasec Tour on Éclipse, sends Ctrl+L, navigates throug
 
 The first live boot requires the web channel to initialize for both the main view and the profiles view. The VM switches the language, selects the cloud category and searches for Wireshark across categories. Compare the toolbox, toolbox-fr, toolbox-cloud, toolbox-search and profiles screenshots. Check the real Plasma bar height, the sidebar and the integrated traffic lights. The web preview in alpha-evidence has no native channel. The standalone preview and installed app share the same icons, stylesheet and catalog.
 
-## Recovery on the 0.6 branch
+## A08 · Kernel rollback in 0.6 Alpha
 
-Run `python3 tests/test_recovery.py` for the non-privileged guard checks. The alpha workflow boots the installed throwaway disk, checks a manual read-only snapshot via the privileged helper, runs an offline Pacman upgrade and waits for the installed window to display both points. It then cancels once, restores in the live Recovery app and boots the disk again. This does not exercise the installed polkit password dialog. See [the layout contract](../docs/recovery.md). The fixture in `tests/recovery.py` is sent only to the QEMU guest over its private serial socket. Never run its shell fragments on a host.
+Run `python3 tests/test_recovery.py` for the non-privileged checks. To run A03 and A08 locally, use a disposable Linux runner with the same ISO, QEMU, OVMF and Docker setup as the [alpha workflow](../.github/workflows/alpha.yml). Run its **Prepare signed Arch LTS kernel** step before `python3 tests/install.py`. The preparation container downloads the official Arch package, checks its SHA-256 and signature, then creates `build/a08/kernel.iso` outside the ISO and artifact directories. The guest has no network interface.
+
+1. Boot the installed disk with the test CD attached. Require the [native layout](../docs/recovery.md) and record the original running kernel, modules index, boot files and Pacman version on the separate home volume. Verify the CD contents and package signature again inside the VM.
+2. Create a manual point via the helper. Install a local test package, then upgrade it and install linux-lts in one Pacman transaction. Verify the automatic read-only point predates both changes.
+3. **Only inside the disposable VM**, copy the LTS kernel and initramfs over the normal boot paths. Detach the CD, boot from disk and check the running release and module owner. This exercises a kernel change while keeping GRUB and the EFI partition intact.
+4. Cancel once in the live Recovery app, then restore the automatic point. Boot again without the ISO. Check the original release, boot hashes, modules, Pacman state, personal file and preserved LTS root. Compare the three releases in `alpha-evidence/recovery.txt`.
+
+Never run the guest shell fragments on a host. This test does not exercise a same-package linux upgrade or the installed polkit password dialog.

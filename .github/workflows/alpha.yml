@@ -69,7 +69,13 @@ jobs:
           (cd out && sha256sum -c SHA256SUMS)
           if test -c /dev/kvm; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
 
-      - name: Verify Calamares, both Welcome routes and Btrfs recovery on a disposable QEMU disk
+      - name: Prepare signed Arch LTS kernel on separate read-only test media
+        run: |
+          mkdir -p build/a08
+          docker run --rm -v "$PWD/tests:/tests:ro" -v "$PWD/build/a08:/fixture" -w /fixture archlinux:base bash -ec '
+            pacman -Syu --noconfirm archlinux-keyring libisoburn
+            bash /tests/prepare-recovery-kernel.sh'
+      - name: Verify Calamares, both Welcome routes and kernel rollback on a disposable QEMU disk
         run: python3 tests/install.py
       - name: Verify Myasec Tour, Toolbox, three themes and two offline Plasma boots
         run: python3 tests/boot.py

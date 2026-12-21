@@ -1,6 +1,6 @@
 # Myasec Recovery · 0.6 Alpha
 
-Cette branche prépare la restauration sur une VM x86-64 UEFI. L’installateur actuel crée encore une racine Btrfs unique. Sur cette installation, Recovery indique qu’il manque les volumes nécessaires. Il ne convertit aucun disque. Le test A08 utilise une disposition réservée à sa VM jetable.
+Sur une VM x86-64 UEFI, une installation neuve de la 0.6 crée les trois sous-volumes Btrfs nécessaires à Recovery. Si une ancienne installation utilise une racine unique, Recovery signale les volumes manquants et laisse le disque intact.
 
 ## Utilisation sur un système compatible
 
@@ -25,6 +25,8 @@ La partition EFI est montée sur `/boot/efi`. Les fichiers `/etc/myasec-layout` 
 
 ## Validation
 
-Le scénario A08 utilise un paquet local sans script dans une VM hors ligne. Il vérifie la reprise de la version précédente, la base de paquets, les fichiers de démarrage, les modules du noyau, un fichier personnel récent et l’ancien système après redémarrage sans ISO. Un changement de version du noyau, une panne électrique et les disques physiques restent à tester.
+Le scénario A08 démarre une VM hors ligne sur le disque créé par Calamares. Il installe un noyau Arch Linux LTS signé en même temps que la mise à jour d’un paquet témoin. Sur ce seul disque jetable, le test remplace les fichiers de démarrage par ceux du noyau LTS, redémarre sans support externe et relève la version en cours.
+
+Après restauration depuis l’ISO, le test exige un nouveau démarrage sans ISO sur le noyau d’origine. Il vérifie les empreintes des fichiers de démarrage, les modules, la base Pacman, un fichier personnel récent et le système précédent. Le rapport `recovery.txt` de l’archive `alpha-evidence` donne les versions observées. Ce scénario ne couvre pas encore une mise à niveau du même paquet `linux`, une coupure de courant ou un disque physique.
 
 Voir aussi les ressources sur les [sous-volumes Btrfs](https://btrfs.readthedocs.io/en/latest/Subvolumes.html), [crochets Pacman](https://man.archlinux.org/man/alpm-hooks.5.en) et [échange atomique de noms](https://man7.org/linux/man-pages/man2/rename.2.html).

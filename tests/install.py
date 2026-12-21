@@ -13,6 +13,15 @@ import recovery
 from boot import capture, firmware, iso, kvm_available, out
 
 
+def azerty(key):
+    """Physical QEMU key that types `key` on a French keyboard."""
+    head, _, last = key.rpartition("-")
+    if not head and last.isdigit():
+        return "shift-" + last
+    last = {"a": "q", "q": "a", "z": "w", "w": "z", "m": "semicolon"}.get(last, last)
+    return head + "-" + last if head else last
+
+
 @contextmanager
 def guest(tmp, installing, snapshot=False, kernel_cd=False):
     kvm = kvm_available()
@@ -93,7 +102,11 @@ printf '\\nWELCOME_%s\\n' END
                     if b"WELCOME_BEGIN" in report:
                         print(report.split(b"WELCOME_BEGIN", 1)[1][-3500:].decode(errors="replace").replace(password, "[redacted]"))
                 raise TimeoutError(marker)
+            # French is picked on the keyboard page. The installed system keeps it.
+            french = not installing
             def keys(*seq):
+                if french:
+                    seq = [azerty(key) for key in seq]
                 with socket.socket(socket.AF_UNIX) as q:
                     q.connect(monitor)
                     q.settimeout(10)
@@ -110,6 +123,10 @@ printf '\\nWELCOME_%s\\n' END
                             if "error" in response or response["return"] not in ("", {}):
                                 raise RuntimeError(response)
                             time.sleep(.13)
+            def use_french():
+                nonlocal french
+                french = True
+            keys.use_french = use_french
             yield tty.sendall, wait, keys, monitor
             # Keep draining the serial socket while the kernel writes shutdown logs.
             deadline = time.monotonic() + 100
@@ -160,7 +177,17 @@ with tempfile.TemporaryDirectory() as name:
         time.sleep(10)
         capture(qmp, "welcome")
         keys("alt-n")
-        time.sleep(2)
+        time.sleep(4)
+        capture(qmp, "location")
+        keys("alt-n")
+        time.sleep(4)
+        # Focus starts before the model list. Type ahead in the layout list.
+        keys("tab", "tab", *"french")
+        time.sleep(5)
+        capture(qmp, "keyboard")
+        keys.use_french()
+        keys("alt-n")
+        time.sleep(3)
         keys(*"tester", "tab", "ctrl-a", *"tester", "tab", "ctrl-a", *"myasec",
              "tab", *password, "tab", *password)
         time.sleep(2)
@@ -256,6 +283,8 @@ with tempfile.TemporaryDirectory() as name:
                 send(b"test -r /usr/share/applications/myasec-tour.desktop && test -r /usr/share/myasec/tour/Main.qml && python /usr/share/myasec/toolbox/verify.py && grep -q '^Server' /etc/pacman.d/mirrorlist && printf 'A03:%s\\n' tools || printf 'TOOL_%s\\n' ERROR\n")
                 wait(b"A03:tools", 180)
                 verify("""test "$(findmnt -rno FSROOT -M /)" = /@ && test "$(findmnt -rno FSROOT -M /home)" = /@home && test "$(findmnt -rno FSROOT -M /.snapshots)" = /@snapshots && ! grep -q subvolid /etc/fstab && test -s /etc/myasec-layout && test -f /etc/pacman.d/hooks/00-myasec.hook && sudo -n pacman-key --list-keys >/dev/null 2>&1""", "native-layout")
+                verify("""grep -q '^KEYMAP=fr' /etc/vconsole.conf && grep -q '"XkbLayout" "fr"' /etc/X11/xorg.conf.d/00-keyboard.conf && grep -Fxq 'LayoutList=fr' /etc/xdg/kxkbrc && ! test -e /etc/systemd/user/plasma-kwin_wayland.service.d/myasec-locale1.conf""", "keyboard")
+                verify("""test "$(readlink /etc/localtime)" = /usr/share/zoneinfo/Europe/Paris && grep -Fxq 'LANG=en_US.UTF-8' /etc/locale.conf && grep -Fxq 'LC_TIME=fr_FR.UTF-8' /etc/locale.conf""", "location")
                 verify("""systemctl is-active --quiet ufw && sudo -n env LC_ALL=C ufw status verbose | grep -q '^Status: active' && sudo -n env LC_ALL=C ufw status verbose | grep -q 'deny (incoming)'""", "firewall")
             elif visit == 1:
                 screen("resumed")
@@ -270,13 +299,16 @@ with tempfile.TemporaryDirectory() as name:
                 verify("! running", "custom-closed")
             else:
                 time.sleep(9)
-                verify("""! running && grep -q '"status": "done"' "$state" && grep -Fxq 'LayoutList=fr' ~/.config/kxkbrc && grep -Fxq 'LANG=fr_FR.UTF-8' ~/.config/plasma-localerc && grep -Fxq 'LookAndFeelPackage=org.myasec.azur.desktop' ~/.config/kdeglobals""", "preferences")
+                # KConfig drops a user entry equal to the system default, such as the
+                # installer's keyboard. Read the effective value, not the user's file.
+                verify("""test "$(kreadconfig6 --file kxkbrc --group Layout --key LayoutList)" = fr""", "preferences-keyboard")
+                verify("""! running && grep -q '"status": "done"' "$state" && grep -Fxq 'LANG=fr_FR.UTF-8' ~/.config/plasma-localerc && grep -Fxq 'LookAndFeelPackage=org.myasec.azur.desktop' ~/.config/kdeglobals""", "preferences")
                 verify(r"""tr '\0' '\n' < /proc/$(pgrep -u "$UID" -xo plasmashell)/environ | grep -Fxq 'LANG=fr_FR.UTF-8'""", "french-session")
                 verify(r"""tr '\0' '\n' < /proc/$(pgrep -u "$UID" -xo plasmashell)/environ | grep -Fxq 'TZ=Europe/Paris' && grep -Fxq 'LC_TIME=fr_FR.UTF-8' ~/.config/plasma-localerc && grep -Fxq 'AnimationDurationFactor=0' ~/.config/kdeglobals""", "time-motion")
                 capture(qmp, "setup-finished")
             send(b"sudo -n systemctl poweroff\n")
     (out / "installation.txt").write_text(
-        "A03 passed: offline Calamares, UEFI disk-only boots, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n"
+        "A03 passed: offline Calamares, location and French keyboard chosen in Calamares, UEFI disk-only boots, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n"
         f"Express passed in a disposable overlay. Scripted input to confirmation took {elapsed} s, including screenshot delays.\n"
         "Custom passed: offline setup, interruption, second login resume, French, AZERTY settings, Europe/Paris, reduced motion, Azur and deferred Cloud + DevOps. Third login without Welcome.\n")
     recovery.exercise(guest, tmp, password)

@@ -95,11 +95,17 @@ def set_zone(config, zone):
         raise ValueError("Invalid time zone")
 
 
-def preferences(values):
-    """KConfig entries for the next Plasma login, never the system-wide greeter."""
-    lang = "fr_FR.UTF-8" if values["french"] else "en_US.UTF-8"
-    entries = [("plasma-localerc", "Formats", "LANG", lang),
-               ("plasma-localerc", "Translations", "LANGUAGE", "fr:en" if values["french"] else "en")]
+def preferences(values, system=""):
+    """KConfig entries for the next Plasma login, never the system-wide greeter.
+
+    `system` is the session's LANG. A language other than French or English was
+    chosen in the installer and is left alone.
+    """
+    entries = []
+    if not system or system.split("_")[0].split(".")[0] in ("en", "fr", "C", "POSIX"):
+        lang = "fr_FR.UTF-8" if values["french"] else "en_US.UTF-8"
+        entries = [("plasma-localerc", "Formats", "LANG", lang),
+                   ("plasma-localerc", "Translations", "LANGUAGE", "fr:en" if values["french"] else "en")]
     if values["keyboard"] != "keep":
         entries += [("kxkbrc", "Layout", key, value) for key, value in (
             ("LayoutList", values["keyboard"]), ("VariantList", ""), ("DisplayNames", ""))]

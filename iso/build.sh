@@ -72,6 +72,8 @@ mkarchiso -v -w "$stage/build" -o "$PWD/out" "$p"
 fs=$stage/build/x86_64/airootfs
 test -f "$fs/usr/share/wayland-sessions/plasma.desktop"
 test -x "$fs/usr/bin/calamares"
+# The live keyboard override repeats this command. Fail the build if Plasma changes it.
+grep -Fxq 'ExecStart=/usr/bin/kwin_wayland_wrapper --xwayland' "$fs/usr/lib/systemd/user/plasma-kwin_wayland.service"
 test -x "$fs/usr/lib/myasec-recovery"
 test -s "$fs/usr/share/myasec/recovery/web/recovery.js"
 test ! -e "$fs/etc/pacman.d/hooks/00-myasec.hook"

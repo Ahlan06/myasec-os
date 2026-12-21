@@ -62,6 +62,15 @@ class Setup(unittest.TestCase):
         entries = preferences(checked(dict(sample, mode="custom", region="en_US"), catalog))
         self.assertIn(("plasma-localerc", "Formats", "LC_TIME", "en_US.UTF-8"), entries)
 
+    def test_other_system_language_is_kept(self):
+        for system in ("de_DE.UTF-8", "ja_JP.UTF-8", "pt_BR.UTF-8"):
+            files = {(file, group) for file, group, _, _ in preferences(sample, system)}
+            self.assertNotIn(("plasma-localerc", "Translations"), files)
+            self.assertNotIn(("plasma-localerc", "Formats"), files)
+        for system in ("", "C", "en_GB.UTF-8", "fr_BE.UTF-8"):
+            keys = [key for _, _, key, _ in preferences(sample, system)]
+            self.assertIn("LANGUAGE", keys)
+
     def test_zone(self):
         with tempfile.TemporaryDirectory() as tmp:
             config = Path(tmp)

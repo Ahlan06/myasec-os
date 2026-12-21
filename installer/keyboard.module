@@ -1,0 +1,3 @@
+# The live KWin follows systemd-localed, so the layout applies while the password is typed.
+useLocale1: true
+writeEtcDefaultKeyboard: false

@@ -169,8 +169,8 @@ function basicsPage() {
     row("world",t("Language","Langue"),"",options("data-language",[["en","English"],["fr","Français"]],state.french?"fr":"en"))+
     row("keyboard",t("Keyboard layout","Disposition du clavier"),"",options("data-choose",layouts,["us","fr","keep"].indexOf(state.keyboard))))+
     `<section><h2>${t("Try your keyboard","Tester le clavier")}</h2><input class="field" id="sample" autocomplete="off" spellcheck="false" maxlength="96" placeholder="${t("Type here","Écrivez ici")}">
-    <p class="description">${t("The new layout takes effect at next sign-in. The login screen keeps its US keyboard.",
-    "Le clavier change à la prochaine session. L’écran de connexion reste en QWERTY américain.")}</p></section>`+
+    <p class="description">${t("The new layout takes effect at next sign-in. The login screen keeps the keyboard chosen at installation.",
+    "Le clavier change à la prochaine session. L’écran de connexion garde celui choisi à l’installation.")}</p></section>`+
     (custom()?"":section(name("network"),row("wifi",t("Wi-Fi and Ethernet","Wi-Fi et Ethernet"),t("Optional","Facultatif"),action("network",t("Settings…","Réglages…")))));
 }
 function accessPage() {
@@ -425,7 +425,8 @@ function wire() {
     if(meta||event.altKey||$("query").value)return;
     if(k==="arrowleft"||k==="arrowright"){event.preventDefault();move(k==="arrowleft"?-1:1)}
     if(k==="enter"&&!event.target.closest("button")){event.preventDefault();next()}
-    if(/^[1-7]$/.test(k))choose(Number(k)-1);
+    const digit=/^(?:Digit|Numpad)([1-7])$/.exec(event.code)?.[1]??(/^[1-7]$/.test(k)?k:null);
+    if(digit)choose(Number(digit)-1);
   });
 }
 root.classList.add("native");

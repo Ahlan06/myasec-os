@@ -248,6 +248,7 @@ with tempfile.TemporaryDirectory() as name:
                 capture(qmp, "installed")
                 send(b"test -r /usr/share/applications/myasec-tour.desktop && test -r /usr/share/myasec/tour/Main.qml && python /usr/share/myasec/toolbox/verify.py && grep -q '^Server' /etc/pacman.d/mirrorlist && printf 'A03:%s\\n' tools || printf 'TOOL_%s\\n' ERROR\n")
                 wait(b"A03:tools", 180)
+                verify("""test "$(findmnt -rno FSROOT -M /)" = /@ && test "$(findmnt -rno FSROOT -M /home)" = /@home && test "$(findmnt -rno FSROOT -M /.snapshots)" = /@snapshots && ! grep -q subvolid /etc/fstab && test -s /etc/myasec-layout && test -f /etc/pacman.d/hooks/00-myasec.hook && sudo -n pacman-key --list-keys >/dev/null 2>&1""", "native-layout")
             elif visit == 1:
                 screen("resumed")
                 screen("themes", "ret", "2")

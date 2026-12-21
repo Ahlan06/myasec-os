@@ -46,7 +46,7 @@ class Apply(QThread):
             if values["theme"] not in ("keep", self.current["theme"]):
                 subprocess.run([sys.executable, str(share / "appearance.py"), "--apply",
                                 values["theme"]], timeout=80, check=True)
-            entries = preferences(values)
+            entries = preferences(values, os.environ.get("LANG", ""))
             if values["mode"] == "custom":
                 if values["motion"] != self.current.get("motion", False):
                     entries.append(("kdeglobals", "KDE", "AnimationDurationFactor",

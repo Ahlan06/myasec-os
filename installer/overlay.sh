@@ -13,6 +13,10 @@ for f in "$r"/etc/calamares/modules/*.module; do mv "$f" "${f%.module}.conf"; do
 cp deploy launch "$r/usr/local/lib/myasec/"
 echo 'live ALL=(root) NOPASSWD: /usr/bin/bash /usr/local/lib/myasec/launch' > "$r/etc/sudoers.d/10-myasec-live"
 find "$r/usr/share/applications" -iname '*calamares*.desktop' -delete
+# Live session only: KWin takes its keyboard from systemd-localed, which the installer sets.
+mkdir -p "$r/etc/systemd/user/plasma-kwin_wayland.service.d"
+printf '[Service]\nExecStart=\nExecStart=/usr/bin/kwin_wayland_wrapper --xwayland --locale1\n' \
+    > "$r/etc/systemd/user/plasma-kwin_wayland.service.d/myasec-locale1.conf"
 cat > "$r/usr/share/applications/myasec-install.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application

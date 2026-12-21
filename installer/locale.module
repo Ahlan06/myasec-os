@@ -1,0 +1,4 @@
+# Proposed on the world map. The installer works offline, so nothing is guessed from the network.
+region: "Europe"
+zone: "Paris"
+localeGenPath: /etc/locale.gen

@@ -58,7 +58,7 @@ prepare)
     uuid=$(blkid -p -s UUID -o value "$root")
     echo "$uuid" > "$target/etc/myasec-layout"
     echo "$uuid" > "$target/.snapshots/.myasec-v1"
-    rm -f "$target"/etc/{sudoers.d/10-myasec-live,sddm.conf.d/live.conf,profile.d/myasec.sh,mkinitcpio.conf.d/archiso.conf,systemd/system/serial-getty@ttyS0.service.d/live.conf}
+    rm -f "$target"/etc/{systemd/user/plasma-kwin_wayland.service.d/myasec-locale1.conf,sudoers.d/10-myasec-live,sddm.conf.d/live.conf,profile.d/myasec.sh,mkinitcpio.conf.d/archiso.conf,systemd/system/serial-getty@ttyS0.service.d/live.conf}
     rm -rf "$target"/{usr/local/lib/myasec,usr/share/applications/myasec-install.desktop,etc/calamares,usr/lib/calamares,usr/share/calamares,usr/bin/calamares,home/live}
     sed -i '/^live:/d' "$target"/etc/{passwd,shadow,group,gshadow}
     # Install first-login setup only on the target. Never interrupt the live installer.
@@ -84,14 +84,14 @@ prepare)
 finish)
     mountpoint -q "$target"
     mountpoint -q "$target/boot/efi"
-    # Console, login screen and new Plasma accounts use the layout chosen in the installer.
-    layout=$(cat "$state/keyboard")
-    [[ $layout == us || $layout == fr ]]
-    echo "KEYMAP=$layout" > "$target/etc/vconsole.conf"
-    mkdir -p "$target/etc/X11/xorg.conf.d" "$target/etc/xdg"
-    printf 'Section "InputClass"\n    Identifier "system-keyboard"\n    MatchIsKeyboard "on"\n    Option "XkbLayout" "%s"\nEndSection\n' \
-        "$layout" > "$target/etc/X11/xorg.conf.d/00-keyboard.conf"
-    printf '[Layout]\nLayoutList=%s\nUse=true\n' "$layout" > "$target/etc/xdg/kxkbrc"
+    # The keyboard page wrote the console and login screen files. Plasma reads kxkbrc instead.
+    xorg="$target/etc/X11/xorg.conf.d/00-keyboard.conf"
+    option() { sed -n -E "s/^[[:space:]]*Option[[:space:]]+\"$1\"[[:space:]]+\"([^\"]*)\".*/\1/p" "$xorg" | head -n1; }
+    layout=$(option XkbLayout)
+    [[ $layout =~ ^[a-z0-9_,]+$ ]]
+    mkdir -p "$target/etc/xdg"
+    printf '[Layout]\nLayoutList=%s\nVariantList=%s\nOptions=%s\nResetOldOptions=true\nUse=true\n' \
+        "$layout" "$(option XkbVariant)" "$(option XkbOptions)" > "$target/etc/xdg/kxkbrc"
     cp /run/archiso/bootmnt/arch/boot/x86_64/vmlinuz-linux "$target/boot/vmlinuz-linux"
     chroot "$target" mkinitcpio -k "$(uname -r)" -g /boot/initramfs-linux.img
     chroot "$target" grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram

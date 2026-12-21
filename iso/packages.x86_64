@@ -15,6 +15,7 @@ xorg-server
 xorg-xwayland
 xf86-input-libinput
 noto-fonts
+noto-fonts-cjk
 ttf-dejavu
 dolphin
 konsole

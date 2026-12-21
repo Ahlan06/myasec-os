@@ -1,12 +1,14 @@
-# Myasec OS 0.5.1 Alpha — installation en VM
+# Myasec OS 0.6 Alpha — installation en VM
 
 Cette version expérimentale installe KDE Plasma 6 hors ligne sur un **disque virtuel neuf**. Les données persistent après le retrait de l’ISO. La session Live reste temporaire.
+
+**0.6 en développement.** Les interfaces de Calamares, Welcome, Tour et Toolbox de cette branche affichent encore la version 0.5.1. La [restauration Btrfs](recovery.md) est testée sur une disposition distincte dans la VM de validation. L’installation standard conserve sa racine unique.
 
 ## Préparer une VM isolée
 
 1. Crée une **nouvelle** VM. Sur un Mac Apple Silicon, choisis **Émuler → Linux** dans UTM, puis **x86_64** et Q35.
 2. Active UEFI et désactive Secure Boot pour cette VM. Alloue au moins 4 Gio de mémoire et 2 cœurs. Utilise un écran VirtIO sans accélération 3D.
-3. Ajoute **un seul disque VirtIO vierge de 48 Gio**, puis monte l’ISO 0.5.1 dans un lecteur CD/DVD. Place ce lecteur en premier dans l’ordre de démarrage.
+3. Ajoute **un seul disque VirtIO vierge de 48 Gio**, puis monte l’ISO 0.6 dans un lecteur CD/DVD. Place ce lecteur en premier dans l’ordre de démarrage.
 4. Laisse le réseau, les dossiers partagés et les périphériques USB déconnectés. N’attache jamais un disque physique, une ancienne VM ou un fichier contenant des données.
 
 ## Installer

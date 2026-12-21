@@ -11,18 +11,19 @@ cp "$(dirname "$0")/packages.x86_64" "$p/packages.x86_64"
 cat >> "$p/profiledef.sh" <<'PROFILE'
 
 file_permissions["/etc/gshadow"]="0:0:400"
+file_permissions["/usr/lib/myasec-recovery"]="0:0:755"
 file_permissions["/usr/bin/calamares"]="0:0:755"
 file_permissions["/etc/sudoers.d/10-myasec-live"]="0:0:440"
 iso_name=myasec-os
-iso_version=0.5.1-alpha
-iso_label=MYASEC_051
-iso_application="Myasec OS 0.5.1 Alpha"
+iso_version=0.6-alpha
+iso_label=MYASEC_060
+iso_application="Myasec OS 0.6 Alpha"
 iso_publisher="Myasec OS <https://github.com/Ahlan06/myasec-os>"
 bootmodes=('uefi.systemd-boot')
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=(-comp zstd -Xcompression-level 5)
 PROFILE
-sed -i 's/^title .*/title Myasec OS 0.5.1 Alpha (x86_64, UEFI)/; /^options /s/$/ copytoram=n console=tty0 console=ttyS0,115200n8/' "$p/efiboot/loader/entries/01-archiso-linux.conf"
+sed -i 's/^title .*/title Myasec OS 0.6 Alpha (x86_64, UEFI)/; /^options /s/$/ copytoram=n console=tty0 console=ttyS0,115200n8/' "$p/efiboot/loader/entries/01-archiso-linux.conf"
 echo myasec-live > "$root/etc/hostname"
 cat > "$root/etc/passwd" <<'USERS'
 root:x:0:0:root:/root:/bin/bash
@@ -49,8 +50,16 @@ cat > "$units/serial-getty@ttyS0.service.d/live.conf" <<'UNIT'
 ExecStart=
 ExecStart=-/usr/bin/agetty --autologin live --noclear %I 115200 linux
 UNIT
-echo "echo 'Myasec OS 0.5.1 Alpha | Live console'" > "$root/etc/profile.d/myasec.sh"
+echo "echo 'Myasec OS 0.6 Alpha | Live console'" > "$root/etc/profile.d/myasec.sh"
 bash /src/installer/overlay.sh "$root"
+# Live privilege is restricted to the recovery request parser. The existing
+# live-only sudoers file is removed by Calamares on the installed system.
+install -Dm755 /src/apps/recovery/agent.py "$root/usr/lib/myasec-recovery"
+for asset in 00-myasec.hook main.py web/recovery.js web/recovery.css; do
+  install -Dm644 "/src/apps/recovery/$asset" "$root/usr/share/myasec/recovery/$asset"
+done
+install -Dm644 /src/apps/recovery/myasec-recovery.desktop "$root/usr/share/applications/myasec-recovery.desktop"
+echo 'live ALL=(root) NOPASSWD: /usr/lib/myasec-recovery live' >> "$root/etc/sudoers.d/10-myasec-live"
 python /src/desktop/install.py "$root"
 python /src/packages/stage.py "$p"
 g++ -std=c++20 -O2 -fPIC -shared /src/apps/toolbox/blur.cpp -I/usr/include/KF6/KWindowSystem \
@@ -63,6 +72,9 @@ mkarchiso -v -w "$stage/build" -o "$PWD/out" "$p"
 fs=$stage/build/x86_64/airootfs
 test -f "$fs/usr/share/wayland-sessions/plasma.desktop"
 test -x "$fs/usr/bin/calamares"
+test -x "$fs/usr/lib/myasec-recovery"
+test -s "$fs/usr/share/myasec/recovery/web/recovery.js"
+test ! -e "$fs/etc/pacman.d/hooks/00-myasec.hook"
 test "$(chroot "$fs" /usr/bin/id -gn live)" = live
 chroot "$fs" /usr/bin/ldd /usr/bin/calamares > out/installer-libs.txt
 if grep -q "not found" out/installer-libs.txt; then cat out/installer-libs.txt; exit 1; fi
@@ -70,4 +82,4 @@ pacman -Q --root "$fs" > out/packages.txt
 chroot "$fs" /usr/bin/bash -ec 'for tool in wireshark aws az gcloud; do command -v "$tool"; done'
 grep '^plasma-desktop 6\.' out/packages.txt
 cd out
-sha256sum myasec-os-0.5.1-alpha-x86_64.iso > SHA256SUMS
+sha256sum myasec-os-0.6-alpha-x86_64.iso > SHA256SUMS

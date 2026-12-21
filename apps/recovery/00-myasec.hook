@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Saving a Myasec recovery point before changing installed packages...
+When = PreTransaction
+Exec = /usr/lib/myasec-recovery update
+AbortOnFail

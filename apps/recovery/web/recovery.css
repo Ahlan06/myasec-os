@@ -1,0 +1,17 @@
+#mode button { font-size:12px;font-weight:600 }
+#view .copy small { color:var(--sub) }
+#view .symbol.accent { color:var(--blue) }
+#view .row { min-height:60px }
+#view section { margin-bottom:18px }
+#view .note { margin:9px 3px 0;font-size:12px;line-height:1.55;color:var(--sub) }
+#view .value { color:var(--sub);font-variant-numeric:tabular-nums }
+#dialog .actions { display:flex;gap:8px }
+#dialog .actions button { flex:1 }
+#dialog .symbol { margin:0 auto 13px;width:42px;height:42px;border-radius:12px }
+#dialog .symbol svg { width:24px;height:24px }
+#dialog p { font-size:13px }
+#session { color:var(--sub) }
+#refresh { margin-right:9px }
+#view .spinner svg { animation:spin 1.4s linear infinite }
+@keyframes spin { to { transform:rotate(360deg) } }
+@media (prefers-reduced-motion:reduce) { #view .spinner svg { animation:none } }

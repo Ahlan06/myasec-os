@@ -41,11 +41,23 @@ prepare)
     mkfs.fat -F32 "$esp"
     mkfs.btrfs "$root"
     mkdir -p "$target"
-    mount -o compress=zstd "$root" "$target"
+    # Named subvolumes, so that the system can be rolled back without touching /home.
+    mount "$root" "$target"
+    for name in @ @home @snapshots; do btrfs subvolume create "$target/$name"; done
+    umount "$target"
+    mount -o compress=zstd,subvol=@ "$root" "$target"
+    mkdir -p "$target/home" "$target/.snapshots"
+    mount -o compress=zstd,subvol=@home "$root" "$target/home"
+    mount -o compress=zstd,subvol=@snapshots "$root" "$target/.snapshots"
     unsquashfs -no-progress -f -d "$target" "$image"
     mkdir -p "$target/boot/efi"
     mount "$esp" "$target/boot/efi"
     genfstab -U "$target" > "$target/etc/fstab"
+    # A rollback replaces the @ subvolume and changes its id. Mount by name only.
+    sed -i -E 's/subvolid=[0-9]+,?//' "$target/etc/fstab"
+    uuid=$(blkid -p -s UUID -o value "$root")
+    echo "$uuid" > "$target/etc/myasec-layout"
+    echo "$uuid" > "$target/.snapshots/.myasec-v1"
     rm -f "$target"/etc/{sudoers.d/10-myasec-live,sddm.conf.d/live.conf,profile.d/myasec.sh,mkinitcpio.conf.d/archiso.conf,systemd/system/serial-getty@ttyS0.service.d/live.conf}
     rm -rf "$target"/{usr/local/lib/myasec,usr/share/applications/myasec-install.desktop,etc/calamares,usr/lib/calamares,usr/share/calamares,usr/bin/calamares,home/live}
     sed -i '/^live:/d' "$target"/etc/{passwd,shadow,group,gshadow}
@@ -78,6 +90,21 @@ finish)
     echo 'GRUB_CMDLINE_LINUX_DEFAULT="console=tty0 console=ttyS0,115200n8"' >> "$target/etc/default/grub"
     chroot "$target" grub-mkconfig -o /boot/grub/grub.cfg
     grep -q vmlinuz-linux "$target/boot/grub/grub.cfg"
+    grep -q 'rootflags=subvol=@' "$target/boot/grub/grub.cfg"
+    # Each installation gets its own local signing key, never one copied from the image.
+    rm -rf "$target/etc/pacman.d/gnupg"
+    chroot "$target" pacman-key --init
+    chroot "$target" pacman-key --populate archlinux
+    # A running agent would keep the target busy at unmount.
+    chroot "$target" gpgconf --homedir /etc/pacman.d/gnupg --kill all
+    # Deny unsolicited incoming connections from the first boot. Enable through the unit and
+    # the config file: `ufw enable` would load rules into the running live kernel.
+    sed -i 's/^ENABLED=.*/ENABLED=yes/' "$target/etc/ufw/ufw.conf"
+    grep -qx 'ENABLED=yes' "$target/etc/ufw/ufw.conf"
+    grep -qx 'DEFAULT_INPUT_POLICY="DROP"' "$target/etc/default/ufw"
+    chroot "$target" systemctl enable ufw.service
+    install -Dm644 "$target/usr/share/myasec/recovery/00-myasec.hook" \
+        "$target/etc/pacman.d/hooks/00-myasec.hook"
     sync
     umount -R "$target"
     echo 'Installation complete'

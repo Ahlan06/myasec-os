@@ -2,7 +2,7 @@
 
 An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built for students and professionals who want a ready-to-use KDE desktop in a VM or on an SSD.
 
-**0.5.1 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
+**0.6 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
 
 ## 0.6 Alpha development
 
@@ -12,7 +12,7 @@ An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built 
 
 ![Myasec Welcome on the first disk-only login](docs/screens/welcome-en.png)
 
-[0.5.1 Alpha build and QEMU screenshots](https://github.com/Ahlan06/myasec-os/actions/runs/50779953813) · [Optional profiles](https://github.com/Ahlan06/myasec-os/actions/runs/50779953800)
+[0.6 Alpha build and QEMU screenshots](https://github.com/Ahlan06/myasec-os/actions/runs/50833026461) · [Optional profiles](https://github.com/Ahlan06/myasec-os/actions/runs/50779953800)
 
 [Myasec Welcome](apps/welcome/main.py) opens after installation. Press **Ctrl + L** to switch between English and French. Both routes work offline.
 
@@ -37,7 +37,7 @@ The [native tour](apps/tour/Main.qml) and Calamares share [Qt Quick components](
 
 [VM test, browser preview and screenshots](https://github.com/Ahlan06/myasec-os/actions/runs/50605300784) · [Profile installation test](https://github.com/Ahlan06/myasec-os/actions/runs/50605300877)
 
-Press **Alt + Space**, type **Myasec Toolbox** and open Wireshark from **Cybersecurity** to inspect three synthetic ARP packets offline. The sidebar organizes 22 launchers into four categories. Use **Ctrl + F** to find a tool, star it for quick access or use **Ctrl + L** to switch between English and French.
+Press **Alt + Space**, type **Myasec Toolbox** and open Wireshark from **Cybersecurity** to inspect three synthetic ARP packets offline. The sidebar organizes 23 launchers into four categories. Use **Ctrl + F** to find a tool, star it for quick access or use **Ctrl + L** to switch between English and French.
 
 [Toolbox](apps/toolbox/web) runs locally inside Qt WebEngine. Generate a standalone, offline browser preview with `python3 apps/toolbox/frontend.py out/Myasec-Toolbox.html`. The same page is available in the alpha-evidence artifact. The preview does not run system commands or install profiles.
 

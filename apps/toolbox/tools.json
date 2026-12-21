@@ -19,6 +19,7 @@
   ["workspace","editor","Kate","pen","Edit text and source files","Modifier du texte et du code"],
   ["workspace","editor","Konsole","terminal","Open a new terminal window","Ouvrir une nouvelle fenêtre de terminal"],
   ["workspace","editor","Dolphin","folder","Browse files and folders","Parcourir les fichiers et dossiers"],
+  ["workspace","system","Myasec Recovery","repeat","Create or restore a system point","Créer ou restaurer un point système"],
   ["workspace","system","btop","wave","Monitor CPU and memory usage","Suivre le processeur et la mémoire"],
   ["workspace","system","System Monitor","monitor","View running processes","Examiner les processus en cours"]
 ]

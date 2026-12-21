@@ -97,6 +97,12 @@ finish)
     chroot "$target" pacman-key --populate archlinux
     # A running agent would keep the target busy at unmount.
     chroot "$target" gpgconf --homedir /etc/pacman.d/gnupg --kill all
+    # Deny unsolicited incoming connections from the first boot. Enable through the unit and
+    # the config file: `ufw enable` would load rules into the running live kernel.
+    sed -i 's/^ENABLED=.*/ENABLED=yes/' "$target/etc/ufw/ufw.conf"
+    grep -qx 'ENABLED=yes' "$target/etc/ufw/ufw.conf"
+    grep -qx 'DEFAULT_INPUT_POLICY="DROP"' "$target/etc/default/ufw"
+    chroot "$target" systemctl enable ufw.service
     install -Dm644 "$target/usr/share/myasec/recovery/00-myasec.hook" \
         "$target/etc/pacman.d/hooks/00-myasec.hook"
     sync

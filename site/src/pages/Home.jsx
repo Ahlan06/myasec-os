@@ -89,7 +89,7 @@ export default function Home() {
         <li>Ni dual boot, ni chiffrement, ni installation sur un SSD physique.</li>
         <li>Les points de restauration restent sur le même disque : ils ne remplacent pas une sauvegarde.</li>
         <li>Les ports publiés par Docker ne passent pas par les règles du pare-feu.</li>
-        <li>L’écran de connexion reste en clavier américain.</li>
+        <li>Les applications Myasec ne sont traduites qu’en français et en anglais.</li>
       </ul>
 
       <h2>Versions</h2>

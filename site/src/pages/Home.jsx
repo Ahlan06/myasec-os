@@ -1,109 +1,109 @@
 import { useState } from "react";
-import { NEWS } from "../data/content.js";
-import Desktop from "../components/Desktop.jsx";
-import eclipse from "../assets/eclipse.webp";
-import azur from "../assets/azur.webp";
-import aurore from "../assets/aurore.webp";
-import toolbox from "../assets/toolbox-dark.webp";
-import toolboxGrid from "../assets/toolbox-grid.webp";
-import recovery from "../assets/recovery-dark.webp";
-import welcomeDark from "../assets/welcome-dark.webp";
-import welcomeLight from "../assets/welcome-light.webp";
-import welcomeAurore from "../assets/welcome-aurore.webp";
-import themesDetail from "../assets/detail-themes.webp";
-import profilesDetail from "../assets/detail-profiles.webp";
-import recoveryDetail from "../assets/detail-recovery.webp";
+import { NEWS, REPO } from "../data/content.js";
+import toolbox from "../assets/vm-toolbox.webp";
+import welcome from "../assets/vm-welcome.webp";
+import wireshark from "../assets/vm-wireshark.webp";
+import eclipse from "../assets/vm-eclipse.webp";
+import azur from "../assets/vm-azur.webp";
+import aurore from "../assets/vm-aurore.webp";
+import control from "../assets/vm-control.webp";
 
-const THEMES = {
-  eclipse: ["Éclipse", eclipse, welcomeDark, "#6a4df4"],
-  azur: ["Azur", azur, welcomeLight, "#0a84d8"],
-  aurore: ["Aurore", aurore, welcomeAurore, "#ee7450"]
-};
-
-function Links({ primary, secondary }) {
+// Every image on this page is a capture of the system running in a VM.
+function Capture({ src, alt, children, eager }) {
   return (
-    <p className="links">
-      <a className="pill" href={primary[1]}>{primary[0]}</a>
-      <a className="pill outline" href={secondary[1]}>{secondary[0]}</a>
-    </p>
+    <figure>
+      <a href={src} target="_blank" rel="noreferrer" aria-label={`${alt}, en taille réelle`}>
+        <img src={src} width="1280" height="800" alt={alt} loading={eager ? "eager" : "lazy"} />
+      </a>
+      <figcaption>{children}</figcaption>
+    </figure>
   );
 }
 
-const Window = ({ src, alt, className = "" }) =>
-  <img className={`window ${className}`} src={src} width="2086" height="1351" alt={alt} />;
+const DESKTOP = [
+  ["Éclipse", eclipse], ["Azur", azur], ["Aurore", aurore], ["Centre de contrôle", control]
+];
 
 export default function Home() {
-  const [theme, setTheme] = useState("eclipse");
-  const [name, wall, screen] = THEMES[theme];
+  const [view, setView] = useState(0);
+  const [label, shot] = DESKTOP[view];
   return (
-    <>
-      <section className="tile dark hero">
-        <h1>Myasec OS</h1>
-        <p className="lead">Sécurité, DevOps et cloud. Prêts au démarrage.</p>
-        <Links primary={["Obtenir Myasec", "#obtenir"]} secondary={["Voir les outils", "#outils"]} />
-        <Desktop wallpaper={eclipse} app="Myasec Toolbox" dock>
-          <Window src={recovery} alt="" className="back" />
-          <Window src={toolbox} alt="Myasec Toolbox ouvert sur le bureau Éclipse" className="front" />
-        </Desktop>
-      </section>
+    <div className="page">
+      <h1>Myasec OS</h1>
+      <p className="intro">
+        Une distribution Arch Linux avec un bureau KDE Plasma 6, pour la cybersécurité, le DevOps et le cloud.
+      </p>
+      <p>
+        La version 0.6 est une alpha. Il n’y a pas encore d’image à télécharger : l’ISO se construit depuis le dépôt
+        et s’essaie dans une machine virtuelle.
+      </p>
+      <p className="actions">
+        <a className="button" href="#obtenir">Essayer en VM</a>
+        <a href={REPO}>Voir le code sur GitHub</a>
+      </p>
+      <Capture src={toolbox} alt="Toolbox ouvert sur le bureau Éclipse" eager>
+        Toolbox sur le bureau Éclipse, capturé en 0.4. La barre du haut a changé depuis, en 0.6.
+      </Capture>
 
-      <section className="tile light">
-        <h2>Toolbox.</h2>
-        <p className="lead">Vos outils, rangés par métier.</p>
-        <Links primary={["Parcourir", "#outils"]} secondary={["Essayer", "#obtenir"]} />
-        <img className="shot" src={toolboxGrid} width="2086" height="1351" loading="lazy"
-          alt="Tous les outils de Toolbox, affichés en grille" />
-      </section>
+      <h2>Au premier démarrage</h2>
+      <p>
+        Welcome s’ouvre après l’installation. La configuration express tient en cinq écrans. La personnalisée en ajoute
+        cinq : accessibilité, région, réseau, matériel et confidentialité. Les deux fonctionnent hors ligne.
+      </p>
+      <Capture src={welcome} alt="Welcome, configuration personnalisée sélectionnée">
+        Welcome en français, capturé en 0.5.1.
+      </Capture>
 
-      <div className="grid">
-        <section className="tile dark">
-          <header><h2>Welcome.</h2><p className="lead">Cinq écrans et c’est réglé.</p></header>
-          <img className="detail" src={themesDetail} width="1080" height="536" loading="lazy" alt="Le choix du thème dans Welcome" />
-        </section>
-        <section className="tile light">
-          <header><h2>Profils.</h2><p className="lead">Ajoutez seulement ce qu’il vous faut.</p></header>
-          <img className="detail bleed" src={profilesDetail} width="1064" height="776" loading="lazy" alt="Les profils proposés par Toolbox" />
-        </section>
-        <section className="tile light">
-          <header><h2>Recovery.</h2><p className="lead">Une mise à jour tourne mal ? Revenez en arrière.</p></header>
-          <img className="detail" src={recoveryDetail} width="1088" height="444" loading="lazy" alt="Trois points de restauration" />
-        </section>
-        <section className="tile dark">
-          <header><h2>Pare-feu.</h2><p className="lead">Les connexions entrantes sont refusées.</p></header>
-          <figure className="terminal">
-            <div className="titlebar"><i /><i /><i /><span>Konsole</span></div>
-            <pre>{"$ sudo ufw status verbose\n"}<b>Status: active</b>{"\nDefault: deny (incoming), allow (outgoing)"}</pre>
-            <figcaption>Exemple abrégé, sur le système installé. Les ports publiés par Docker ne passent pas par ces règles.</figcaption>
-          </figure>
-        </section>
+      <h2>Essayer Wireshark sans réseau</h2>
+      <p>
+        Dans Toolbox, « Ouvrir » en face de Wireshark charge un fichier d’exemple : trois requêtes ARP synthétiques.
+        Aucune capture réelle ni permission supplémentaire n’est nécessaire.
+      </p>
+      <Capture src={wireshark} alt="Wireshark affichant trois requêtes ARP">
+        Le fichier d’exemple ouvert dans la VM, en 0.4.
+      </Capture>
+
+      <h2>Le bureau</h2>
+      <p>
+        Trois thèmes au choix. Le centre de contrôle s’ouvre avec <kbd>Méta</kbd> <kbd>Maj</kbd> <kbd>C</kbd>,
+        la recherche avec <kbd>Alt</kbd> <kbd>Espace</kbd>.
+      </p>
+      <div className="seg" role="group" aria-label="Capture du bureau">
+        {DESKTOP.map(([name], index) => (
+          <button key={name} aria-pressed={index === view} onClick={() => setView(index)}>{name}</button>
+        ))}
       </div>
+      <Capture src={shot} alt={`Bureau Myasec : ${label}`}>{label}, capturé en 0.4.</Capture>
 
-      <section className="tile dark themes">
-        <h2>Trois ambiances.</h2>
-        <p className="lead">{name}</p>
-        <Desktop wallpaper={wall} app="Myasec Welcome">
-          <Window src={screen} alt={`Choix du thème ${name} dans Welcome`} className="solo" />
-        </Desktop>
-        <div className="swatches" role="group" aria-label="Thème du bureau">
-          {Object.entries(THEMES).map(([key, [label, , , color]]) => (
-            <button key={key} style={{ background: color }} aria-pressed={key === theme} aria-label={label} title={label}
-              onClick={() => setTheme(key)} />
-          ))}
-        </div>
-      </section>
+      <h2>Revenir en arrière</h2>
+      <p>
+        Sur une installation neuve en 0.6, Recovery crée un point de restauration avant une mise à jour ou un retrait de
+        paquets. Pour restaurer, on démarre sur l’ISO et on choisit un point. Les fichiers personnels restent tels
+        qu’ils sont.
+      </p>
 
-      <section className="tile light news">
-        <h2>Quoi de neuf.</h2>
-        <div className="cards">
-          {NEWS.slice(0, 3).map(item => (
-            <a key={item.version} href="#actualites">
-              <span>{item.date}</span>
-              <h3>{item.title}</h3>
-              <p>Myasec OS {item.version}</p>
-            </a>
+      <h2>Ce qui manque encore</h2>
+      <ul className="plain">
+        <li>Aucune image publiée : il faut construire l’ISO soi-même.</li>
+        <li>Machine virtuelle UEFI x86-64 uniquement, avec Secure Boot désactivé.</li>
+        <li>Ni dual boot, ni chiffrement, ni installation sur un SSD physique.</li>
+        <li>Les points de restauration restent sur le même disque : ils ne remplacent pas une sauvegarde.</li>
+        <li>Les ports publiés par Docker ne passent pas par les règles du pare-feu.</li>
+        <li>L’écran de connexion reste en clavier américain.</li>
+      </ul>
+
+      <h2>Versions</h2>
+      <table>
+        <tbody>
+          {NEWS.map(item => (
+            <tr key={item.version}>
+              <th scope="row">{item.version}</th>
+              <td><a href={item.link}>{item.title}</a></td>
+              <td>{item.date}</td>
+            </tr>
           ))}
-        </div>
-      </section>
-    </>
+        </tbody>
+      </table>
+    </div>
   );
 }

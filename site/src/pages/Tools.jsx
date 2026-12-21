@@ -1,12 +1,10 @@
 import { useState } from "react";
 import catalog from "../../../packages/toolbox.json";
-import Icon from "../components/Icon.jsx";
+import Glyph from "../components/Glyph.jsx";
 
 const FIELDS = {
-  cyber: ["Cybersécurité", "shield", "#e0453a"], blue: ["Blue Team", "shield", "#0a7cff"],
-  devops: ["DevOps", "code", "#5e5ce6"], cloud: ["Cloud", "cloud", "#1c9bd8"],
-  devsecops: ["DevSecOps", "box", "#8944ab"], developer: ["Développement", "terminal", "#4a4a4f"],
-  lab: ["Home Lab", "lab", "#28a04a"]
+  cyber: "Cybersécurité", blue: "Blue Team", devops: "DevOps", cloud: "Cloud",
+  devsecops: "DevSecOps", developer: "Développement", lab: "Home Lab"
 };
 const SETS = [["base", "Image de base"], ["profiles", "Profils"]];
 
@@ -25,11 +23,9 @@ export default function Tools() {
 
   return (
     <>
-      <section className="tile light title">
-        <h1>Les outils.</h1>
-        <p className="lead">71 paquets dans l’image de base, et sept profils pour aller plus loin.</p>
-      </section>
-      <section className="column finder-wrap">
+      <div className="page wide">
+        <h1>Outils</h1>
+        <p className="intro">71 paquets dans l’image de base, et sept profils à ajouter.</p>
         <div className="finder">
           <aside>
             <div className="lights" aria-hidden="true"><i /><i /><i /></div>
@@ -37,13 +33,13 @@ export default function Tools() {
             <ul>
               <li>
                 <button aria-pressed={field === "all"} onClick={() => setField("all")}>
-                  <Icon name="toolbox" color="#8e8e93" size={20} />Tous
+                  <Glyph name="all" />Tous
                 </button>
               </li>
               {Object.keys(catalog[set]).map(key => (
                 <li key={key}>
                   <button aria-pressed={field === key} onClick={() => setField(key)}>
-                    <Icon name={FIELDS[key][1]} color={FIELDS[key][2]} size={20} />{FIELDS[key][0]}
+                    <Glyph name={key} />{FIELDS[key]}
                   </button>
                 </li>
               ))}
@@ -61,8 +57,7 @@ export default function Tools() {
             <ul className="files">
               {rows.map(([name, key]) => (
                 <li key={key + name}>
-                  <Icon name={FIELDS[key][1]} color={FIELDS[key][2]} size={22} />
-                  <span>{name}</span><small>{FIELDS[key][0]}</small>
+                  <span>{name}</span><small>{FIELDS[key]}</small>
                 </li>
               ))}
             </ul>
@@ -70,7 +65,7 @@ export default function Tools() {
             <p className="status" aria-live="polite">{rows.length} élément{rows.length > 1 ? "s" : ""}</p>
           </div>
         </div>
-      </section>
+      </div>
     </>
   );
 }

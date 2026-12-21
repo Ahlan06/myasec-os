@@ -28,7 +28,6 @@ Object.assign(icons,{
   wifi:"M2 8q10-8 20 0M5 11.5q7-6 14 0M8.4 15q3.6-3 7.2 0M12 18.5h.1",
   person:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM6.5 9.5h11M12 10v4m-3 4 3-5 3 5M13 6.5a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z",
   clock:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2",
-  lock:"M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
   fast:"M13 2 4 14h7l-1 8 10-13h-8Z",
   keyboard:"M3 5h18q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V6q0-1 1-1ZM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15h8"
 });
@@ -53,7 +52,7 @@ function values() {
 function status(text="") {
   problem=text;
   $("session").classList.toggle("error",!!problem);
-  $("session").textContent=problem || (preview?t("Live preview","Aperçu Live"):"Myasec OS · 0.5.1 Alpha");
+  $("session").textContent=problem || (preview?t("Live preview","Aperçu Live"):"");
 }
 function persist(later=false) {
   if(busy||complete()) return;
@@ -136,7 +135,7 @@ function choose(index) {
 
 function row(symbol,title,description="",end="",attrs="") {
   const tag=attrs?"button":"div";
-  return `<${tag} class="row" ${attrs}><span class="symbol">${icon(symbol)}</span>
+  return `<${tag} class="row" ${attrs}><span class="symbol" data-tint="${escape(symbol)}">${icon(symbol)}</span>
     <div class="copy"><b>${escape(title)}</b>${description?`<small>${escape(description)}</small>`:""}</div>${end}</${tag}>`;
 }
 const section=(heading,rows,extra="")=>`<section><h2>${escape(heading)}</h2><div class="rows">${rows}</div>${extra}</section>`;

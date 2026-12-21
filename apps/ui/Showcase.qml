@@ -12,11 +12,6 @@ Item {
         id: entrance; target: scene; property: "reveal"; from: 0; to: 1
         duration: 760; easing.type: Easing.OutCubic
     }
-    Image {
-        anchors.centerIn: parent
-        width: scene.span * 1.15; height: scene.span * 0.54
-        source: "Halo.svg"; opacity: 0.4 + 0.6 * scene.reveal
-    }
     component Side: DisplayFrame {
         required property int side
         width: Math.round(scene.span * 0.454)

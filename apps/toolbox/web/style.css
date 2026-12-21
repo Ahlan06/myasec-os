@@ -20,7 +20,7 @@
 * { box-sizing: border-box }
 body,html { height:100%;margin:0;overflow:hidden;color:var(--text);user-select:none }
 body { display:grid;place-items:center;isolation:isolate }
-body,button,input { font:inherit;letter-spacing:-.012em }
+body,button,input { font:inherit;letter-spacing:-.003em }
 button,input { color:inherit;outline:none;border:none;background:none }
 button { border-radius:6px;display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;gap:6px;white-space:nowrap;transition:background .12s,opacity .12s }
 button:enabled:hover { background-color:var(--hover) }
@@ -109,12 +109,25 @@ main { grid-column:2;grid-row:1/3;display:flex;flex-direction:column;min-height:
 #view { flex:1;min-height:0;overflow:auto;padding:17px 24px 20px;scrollbar-width:thin;scrollbar-color:var(--button) transparent;outline:none }
 #view h2 { margin:0 0 9px 3px;font-size:13px;font-weight:590;letter-spacing:-.015em }
 #view section+section { margin-top:20px }
-.rows { border-radius:12px;background:var(--item);border:1px solid var(--line);padding:0 13px }
+.rows { border-radius:10px;background:var(--item);border:1px solid var(--line);padding:0 13px }
 .row { position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 0 }
-.row+.row::before { content:"";position:absolute;left:46px;right:0;top:0;border-top:1px solid var(--line) }
-.symbol { display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);flex:none;width:34px;height:34px;
-  color:var(--text);background:linear-gradient(165deg,var(--button),var(--item));box-shadow:0 1px 2px #0001 }
-.symbol svg { width:20px;height:20px;stroke-width:1.5 }
+.row+.row::before { content:"";position:absolute;left:42px;right:0;top:0;border-top:1px solid var(--line) }
+.symbol { display:grid;place-items:center;border-radius:7px;flex:none;width:30px;height:30px;color:#fff;background:#8e8e93 }
+.symbol svg { width:18px;height:18px;stroke-width:1.7 }
+/* One flat system colour per family, as in a settings pane. */
+[data-tint=network],[data-tint=world],[data-tint=wifi] { background:#0a84ff }
+[data-tint=protection],[data-tint=lock] { background:#248a3d }
+[data-tint=containers],[data-tint=access] { background:#0071a4 }
+[data-tint=infra],[data-tint=profiles] { background:#5e5ce6 }
+[data-tint=providers],[data-tint=cloud] { background:#1f8fd6 }
+[data-tint=storage],[data-tint=database] { background:#8e6a45 }
+[data-tint=editor],[data-tint=sun] { background:#c9500a }
+[data-tint=system],[data-tint=monitor],[data-tint=keyboard] { background:#636366 }
+[data-tint=cyber] { background:#c9342b }
+[data-tint=devops] { background:#5e5ce6 }
+[data-tint=git] { background:#8944ab }
+[data-tint=terminal] { background:#48484a }
+.appicon { width:32px;height:32px;flex:none }
 .copy { flex:1;min-width:0 }
 .copy b { display:block;font-size:13.5px;letter-spacing:-.012em;font-weight:550;line-height:18px }
 .copy small,#view .description { display:block;color:var(--sub);font-size:12px;line-height:17px;font-weight:400;margin:1px 0 0;overflow-wrap:anywhere }
@@ -123,7 +136,10 @@ main { grid-column:2;grid-row:1/3;display:flex;flex-direction:column;min-height:
 .fav { width:27px;height:27px;color:var(--secondary) }
 .fav svg { width:16px;height:16px;stroke-width:1.6 }
 .fav[aria-pressed=true] svg { color:var(--blue);fill:currentColor }
-.open,.primary { min-height:25px;border-radius:7px;background:var(--button);font-size:12px;font-weight:500;min-width:69px;padding:0 12px;box-shadow:inset 0 .5px #ffffff12,0 1px 2px #0001 }
+.fav[aria-pressed=false] { opacity:0 }
+.row:hover .fav,.row:focus-within .fav,.fav:focus-visible { opacity:1 }
+@media (hover:none) { .fav[aria-pressed=false] { opacity:1 } }
+.open,.primary { min-height:25px;border-radius:7px;background:var(--button);font-size:12px;font-weight:500;min-width:69px;padding:0 12px;box-shadow:0 .5px 1px #0002 }
 .open:enabled:hover { background:var(--shine) }
 .primary { color:#fff;background:var(--blue);padding:0 14px;min-height:28px }
 .primary:enabled:hover { background:#147ae0 }
@@ -137,8 +153,8 @@ main { grid-column:2;grid-row:1/3;display:flex;flex-direction:column;min-height:
 .package svg { width:16px;height:16px }
 .package small { font-size:11.5px }
 .profile { cursor:pointer;gap:10px }
-.profile+.profile::before { left:32px }
-.profile input { margin:0 4px 0 1px;width:16px;height:16px;accent-color:var(--blue);flex:none }
+.profile+.profile::before { left:42px }
+.profile input { margin:0 2px 0 8px;width:16px;height:16px;accent-color:var(--blue);flex:none }
 #plan { border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px 22px;font-size:12px;color:var(--sub) }
 #plan span { flex:1 }
 footer { flex:none;display:flex;align-items:center;gap:6px;height:32px;padding:0 24px;border-top:1px solid var(--line);font-size:11.5px;color:var(--sub) }

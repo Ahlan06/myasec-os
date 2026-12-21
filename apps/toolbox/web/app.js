@@ -49,7 +49,7 @@ function setup() {
   }
   $("lens").innerHTML=icon("search");
   $("tour").innerHTML=icon("tour")+label("tour");
-  $("session").textContent = "Myasec Toolbox  ·  0.5.1 Alpha  ·  " + (!native ? t("Preview","Aperçu") : live ? "Live" : t("Installed","Installé"));
+  $("session").textContent = !native ? t("Preview","Aperçu") : live ? t("Live session","Session Live") : "";
   $("mode").setAttribute("aria-label",t("View","Affichage"));
   if (!native) menuBar();
   render();
@@ -66,7 +66,9 @@ function sidebar() {
 function toolRow([category,section,name,symbol,en,french]) {
   const fav = favorites.has(name);
   const title = fav ? t("Remove from Favorites","Retirer des favoris") : t("Add to Favorites","Ajouter aux favoris");
-  return '<div class="row tool"><span class="symbol">'+icon(symbol)+'</span><div class="copy"><b>'+escape(name)+'</b><small>'+
+  const image = config.appIcons?.[name];
+  const art = image ? '<img class="appicon" alt="" src="'+escape(image)+'">' : '<span class="symbol" data-tint="'+section+'">'+icon(symbol)+'</span>';
+  return '<div class="row tool">'+art+'<div class="copy"><b>'+escape(name)+'</b><small>'+
     escape(t(en,french))+'</small></div><button class="fav" data-star="'+escape(name)+'" title="'+title+'" aria-label="'+
     title+' · '+escape(name)+'" aria-pressed="'+fav+'">'+icon("star")+'</button><button class="open" data-open="'+escape(name)+
     '" aria-label="'+t("Open ","Ouvrir ")+escape(name)+'">'+t("Open","Ouvrir")+'</button></div>';
@@ -103,16 +105,17 @@ function render() {
       const items=packages.filter(p=>find(p+" "+label(key),q));
       n+=items.length;
       if (items.length) content+='<section><h2>'+label(key)+'</h2><div class="rows">'+items.map(p=>
-        '<div class="row package">'+icon("box")+'<span class="grow">'+escape(p)+'</span><small>'+t("Included","Inclus")+'</small></div>').join("")+'</div></section>';
+        '<div class="row package"><span class="grow">'+escape(p)+'</span><small>'+t("Included","Inclus")+'</small></div>').join("")+'</div></section>';
     }
   } else {
     const rows=[];
+    const badges={cyber:"cyber",blue:"lock",devops:"devops",cloud:"cloud",devsecops:"git",developer:"terminal",lab:"monitor"};
     for (const [key,packages] of Object.entries(groups.profiles)) {
       if (!find(label(key)+" "+packages.join(" "),q)) continue;
       const done = status.complete.includes(key);
-      rows.push('<label class="row profile"><input type="checkbox" data-profile="'+key+'" '+(status.selected.includes(key)||done?"checked ":"")+
-        (done?"disabled":"")+'><span class="copy"><b>'+label(key)+(done?t(" · Installed"," · Installé"):"")+'</b><small>'+
-        packages.map(escape).join(" · ")+'</small></span></label>');
+      rows.push('<label class="row profile"><span class="symbol" data-tint="'+badges[key]+'">'+icon(badges[key])+'</span><span class="copy"><b>'+label(key)+(done?t(" · Installed"," · Installé"):"")+'</b><small>'+
+        packages.map(escape).join(" · ")+'</small></span><input type="checkbox" data-profile="'+key+'" '+
+        (status.selected.includes(key)||done?"checked ":"")+(done?"disabled":"")+'></label>');
       n++;
     }
     content='<p class="description">'+(live ? t("Preview profiles here. Install them after booting from disk.",
@@ -128,7 +131,7 @@ function render() {
   if (!n) {
     const emptyFav=page==="favorites" && !q;
     content='<div class="empty">'+icon(emptyFav?"star":"search")+'<b>'+(emptyFav?t("No favorites yet","Aucun favori"):t("No results","Aucun résultat"))+'</b>'+
-      (emptyFav?t("Select the star next to a tool.","Cliquez sur l’étoile d’un outil."):t("Try another search.","Essayez une autre recherche."))+'</div>';
+      (emptyFav?t("Point at a tool, then select its star.","Survolez un outil, puis cliquez sur son étoile."):t("Try another search.","Essayez une autre recherche."))+'</div>';
   }
   const noun=browsing()?t("tool","outil"):profileMode()?t("profile","profil"):t("package","paquet");
   $("count").textContent=n+" "+noun+(n===1?"":"s");

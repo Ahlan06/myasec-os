@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Myasec Recovery
+GenericName=System restore
+GenericName[fr]=Restauration du système
+Keywords=Myasec;Recovery;Btrfs;Snapshots;Restore;
+Keywords[fr]=Myasec;Récupération;Btrfs;Instantanés;Restauration;
+Icon=myasec
+Exec=/usr/bin/python /usr/share/myasec/recovery/main.py
+Categories=System;Settings;
+Terminal=false
+StartupWMClass=myasec-recovery

@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import time
 
+import recovery
 from boot import capture, firmware, iso, kvm_available, out
 
 
@@ -51,13 +52,17 @@ def guest(tmp, installing, snapshot=False):
                     if not chunk:
                         break
                     data += chunk
+                    if b"A08_FAIL" in data:
+                        detail = data.split(b"\n")[-18:]
+                        print(b"\n".join(detail).decode(errors="replace").replace(password,"[redacted]")[-1350:])
+                        raise RuntimeError("Recovery test failed")
                     if b"TOOL_ERROR" in data:
                         raise RuntimeError("Installed offline diagnostics failed: " + data[-1800:].decode(errors="replace").replace(password, "[redacted]"))
                     if b"Failed at line " in data:
                         print(data[-5000:].decode(errors="replace").replace(password, "[redacted]") if installing else "Installed session: serial output withheld")
                         raise RuntimeError("Deployment failed")
                     if marker in data:
-                        if marker.startswith(b"A03:"):
+                        if marker.startswith((b"A03:", b"A08:")):
                             print(marker.decode(), flush=True)
                         return
                 print(data[-5000:].decode(errors="replace").replace(password, "[redacted]") if installing else "Installed session: serial output withheld")
@@ -135,7 +140,7 @@ with tempfile.TemporaryDirectory() as name:
         disk.truncate(40 * 1024**3)
     password = secrets.token_hex(10)
     with guest(tmp, True) as (send, wait, keys, qmp):
-        wait(b"0.5.1 Alpha | Live console", 450)
+        wait(b"0.6 Alpha | Live console", 450)
         send(b"until busctl --user status org.kde.plasmashell >/dev/null 2>&1; do sleep 2; done; printf 'GUI:%s\\n' ready\n")
         wait(b"GUI:ready", 300)
         time.sleep(6)
@@ -260,8 +265,10 @@ with tempfile.TemporaryDirectory() as name:
                 verify(r"""tr '\0' '\n' < /proc/$(pgrep -u "$UID" -xo plasmashell)/environ | grep -Fxq 'LANG=fr_FR.UTF-8'""", "french-session")
                 verify(r"""tr '\0' '\n' < /proc/$(pgrep -u "$UID" -xo plasmashell)/environ | grep -Fxq 'TZ=Europe/Paris' && grep -Fxq 'LC_TIME=fr_FR.UTF-8' ~/.config/plasma-localerc && grep -Fxq 'AnimationDurationFactor=0' ~/.config/kdeglobals""", "time-motion")
                 capture(qmp, "setup-finished")
+                recovery.script(send, wait, recovery.LAYOUT, "layout")
             send(b"sudo -n systemctl poweroff\n")
     (out / "installation.txt").write_text(
         "A03 passed: offline Calamares, UEFI disk-only boots, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n"
         f"Express passed in a disposable overlay. Scripted input to confirmation took {elapsed} s, including screenshot delays.\n"
         "Custom passed: offline setup, interruption, second login resume, French, AZERTY settings, Europe/Paris, reduced motion, Azur and deferred Cloud + DevOps. Third login without Welcome.\n")
+    recovery.exercise(guest, tmp, password)

@@ -149,7 +149,7 @@ ApplicationWindow {
         anchors.leftMargin: 27; anchors.rightMargin: 22; height: Math.round(61 * win.unit)
         spacing: 8
         Image { source: "mark.svg"; Layout.preferredWidth: 27; Layout.preferredHeight: 27 }
-        Text { text: "0.5.1 Alpha"; color: design.secondary; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { text: "0.6 Alpha"; color: design.secondary; font.pixelSize: 13; font.weight: Font.Medium }
         Item { Layout.fillWidth: true }
         UI.Pill {
             theme: design; text: win.french ? "EN" : "FR"; filled: true

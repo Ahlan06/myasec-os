@@ -13,7 +13,7 @@ import tempfile
 import time
 
 out = Path("out")
-iso = out / "myasec-os-0.5.1-alpha-x86_64.iso"
+iso = out / "myasec-os-0.6-alpha-x86_64.iso"
 firmware = Path("/usr/share/OVMF")
 def kvm_available():
     """Recheck permission for each VM. Device ACLs can change between boots."""
@@ -144,7 +144,7 @@ GTK
     kill "$tool"
   done
 fi
-konsole --separate -e bash -c 'echo "Myasec OS 0.5.1 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
+konsole --separate -e bash -c 'echo "Myasec OS 0.6 Alpha"; touch "$XDG_RUNTIME_DIR/konsole-ready"; exec bash' &
 sleep 3
 dolphin "$HOME" &
 for i in {1..60}; do
@@ -332,7 +332,7 @@ def boot(attempt):
                     log.write(chunk)
                     log.flush()
                     data += chunk
-                    if not sent and b"0.5.1 Alpha | Live console" in data:
+                    if not sent and b"0.6 Alpha | Live console" in data:
                         time.sleep(2)
                         payload = base64.b64encode(gzip.compress((f"CHECK_THEMES={int(attempt == 1)}\n" + probe).encode()))
                         if len(payload) > 4000:

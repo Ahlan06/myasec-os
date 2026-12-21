@@ -1,6 +1,6 @@
 # Software catalog
 
-For **0.5.1 Alpha**, see the [shipped package sets](../packages/toolbox.json) and [French guide with gaps and installation steps](../docs/logiciels-0.4.md). The seven profiles extend the offline base from the installed desktop. They do not change the live image.
+For **0.6 Alpha**, see the [shipped package sets](../packages/toolbox.json) and [French guide with gaps and installation steps](../docs/logiciels-0.4.md). The seven profiles extend the offline base from the installed desktop. They do not change the live image.
 
 This is the V1 selection, not a Pacman package list. "Included" means available offline in the target release. Remote operations still require connectivity and credentials. Optional tools are selected explicitly. Resolve upstream names, package sources, versions, architecture, size and redistribution rights before building. If packaging is blocked, document the gap instead of silently substituting software.
 

@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-A01, the software-rendered desktop checks and A03 run in GitHub Actions. Accelerated 3D and A04 onward are pending. Record the Git revision, ISO SHA-256, firmware, hypervisor or hardware, RAM, CPU, graphics, network state, locale, observed result and evidence for each run. Mark pass, fail or blocked. Use disposable disks and synthetic data.
+A01, the software-rendered desktop checks and A03 run in GitHub Actions. A08 exercises a separate disposable Btrfs fixture after A03. Accelerated 3D, other scenarios and a native installer layout remain pending. Record the Git revision, ISO SHA-256, firmware, hypervisor or hardware, RAM, CPU, graphics, network state, locale, observed result and evidence for each run. Mark pass, fail or blocked. Use disposable disks and synthetic data.
 
 | ID | Setup and action | Pass condition |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ A01, the software-rendered desktop checks and A03 run in GitHub Actions. Acceler
 | A10 | Repeat standard install in French and English | No terminal needed, correct keyboard and locale persist |
 | A11 | Verify release signature and digest, then change a copy of the image | Authentic artifact passes, altered copy fails |
 
-## Myasec Welcome in 0.5.1 Alpha
+## Myasec Welcome in 0.6 Alpha
 
 Run `python3 tests/test_welcome.py` for journal validation, 0.5 draft migration, mode isolation, regional settings and Wi-Fi parsing. With PySide6, run `python3 tests/ui/welcome.py` for both routes, English and French, compact live preview and standard installed windows. Inspect the images in `out/welcome`. Run `python3 tests/ui/welcome_backend.py` for isolated live, defer, error, retry and Toolbox settings checks. The simulated theme failure is expected.
 
@@ -29,7 +29,7 @@ A03 installs once and removes the ISO. All sign-ins use an offline VM.
 
 Inspect `desktop-setup-*.ppm` and `installation.txt` in the evidence. Both live boots check that the Welcome launcher exists and its autostart entry is absent.
 
-## Desktop acceptance for 0.5.1
+## Desktop acceptance for 0.6
 
 The first live boot switches through Azur, Aurore and Éclipse. Check the theme IDs in the serial log and inspect the three desktop captures plus both GTK selector variants in alpha-evidence. The test queries the effective GTK 3 and GTK 4 settings and verifies the configured Kvantum style. Inspect Dolphin over Konsole for sidebar readability. Verify that a single top panel and a centered dock remain available, the wallpaper follows the selection and no missing widget is visible. The second boot checks the standard VGA fallback. The disk-only test exercises a newly installed user. Memory observations in the serial log are diagnostics, not comparative benchmarks.
 
@@ -52,3 +52,7 @@ The live QEMU test opens Myasec Tour on Éclipse, sends Ctrl+L, navigates throug
 ## Toolbox window
 
 The first live boot requires the web channel to initialize for both the main view and the profiles view. The VM switches the language, selects the cloud category and searches for Wireshark across categories. Compare the toolbox, toolbox-fr, toolbox-cloud, toolbox-search and profiles screenshots. Check the real Plasma bar height, the sidebar and the integrated traffic lights. The web preview in alpha-evidence has no native channel. The standalone preview and installed app share the same icons, stylesheet and catalog.
+
+## Recovery on the 0.6 branch
+
+Run `python3 tests/test_recovery.py` for the non-privileged guard checks. The alpha workflow boots the installed throwaway disk, runs an offline Pacman upgrade, restores in the live Recovery app and boots the disk again. See [the layout contract](../docs/recovery.md). The fixture in `tests/recovery.py` is sent only to the QEMU guest over its private serial socket. Never run its shell fragments on a host.

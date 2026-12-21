@@ -4,6 +4,10 @@ An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built 
 
 **0.5.1 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
 
+## 0.6 Alpha development
+
+[Myasec Recovery](docs/recovery.md) shares the Welcome and Toolbox window. The 0.6 ISO currently exercises system rollback on a disposable QEMU test layout. Standard Calamares installations still use a single Btrfs root and cannot yet activate Recovery. This branch does not migrate existing installations.
+
 ## First sign-in
 
 ![Myasec Welcome on the first disk-only login](docs/screens/welcome-en.png)

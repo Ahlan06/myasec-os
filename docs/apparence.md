@@ -1,4 +1,4 @@
-# Apparence de Myasec OS 0.5.1 Alpha
+# Apparence de Myasec OS 0.6 Alpha
 
 Pour comparer les trois bureaux sans changer de thème, ouvre [Découvrir Myasec OS](interface.md) et sélectionne **Thèmes**.
 

@@ -24,7 +24,7 @@ def copy(src, dest):
 
 
 def metadata(folder, kind, ident, name, extra=None):
-    info = {"KPlugin": {"Id": ident, "Name": name, "Version": "0.5.1",
+    info = {"KPlugin": {"Id": ident, "Name": name, "Version": "0.6",
                          "Authors": [{"Name": "Myasec OS"}], "License": "GPL-3.0-only",
                          "Icon": "myasec"}, "KPackageStructure": kind}
     info.update(extra or {})
@@ -219,11 +219,12 @@ shutil.copytree(source / "greeter", greeter)
 mark = share / "icons/MyasecEclipse/scalable/apps/myasec.svg"
 shutil.copyfile(mark, greeter / "mark.svg")
 # Keep the same relative QML imports in the repository and on the live / installed desktop.
-for directory in ("ui", "tour", "welcome"):
+for directory in ("ui", "tour", "welcome", "recovery"):
     tree = source.parent / "apps" / directory
     for asset in tree.rglob("*"):
-        if asset.is_file() and asset.suffix in {".qml", ".svg", ".png", ".py", ".js", ".css"}:
+        if asset.name != "agent.py" and asset.is_file() and asset.suffix in {".qml", ".svg", ".png", ".py", ".js", ".css"}:
             copy(asset, share / "myasec" / directory / asset.relative_to(tree))
+copy("../apps/recovery/myasec-recovery.desktop", share / "applications/myasec-recovery.desktop")
 copy("../apps/welcome/myasec-welcome.desktop", share / "applications/myasec-welcome.desktop")
 copy("../apps/welcome/first-login.desktop", share / "myasec/welcome/first-login.desktop")
 shutil.copyfile(mark, share / "myasec/tour/mark.svg")

@@ -4,6 +4,7 @@ import Get from "./pages/Get.jsx";
 import Tools from "./pages/Tools.jsx";
 import News from "./pages/News.jsx";
 import { Docs, Community } from "./pages/Docs.jsx";
+import Logo from "./components/Logo.jsx";
 import { REPO } from "./data/content.js";
 
 const PAGES = {
@@ -16,14 +17,6 @@ const PAGES = {
 };
 
 const read = () => (PAGES[location.hash.slice(1)] ? location.hash.slice(1) : "accueil");
-
-export function Logo({ size = 16 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-      <path d="M2 51 12 9 32 28 52 9 62 51 43 38 32 51 21 38Z" />
-    </svg>
-  );
-}
 
 export default function App() {
   const [page, setPage] = useState(read);

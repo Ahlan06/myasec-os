@@ -35,6 +35,7 @@ actions = {
     "Google Cloud": terminal + ["gcloud", "version"],
     "rclone": terminal + ["rclone", "version"],
     "s3cmd": terminal + ["s3cmd", "--version"],
+    "Myasec Recovery": [sys.executable, str(home.parent / "recovery/main.py")],
     "btop": ["konsole", "--separate", "-e", "btop"],
     "Kate": ["kate"],
     "Konsole": ["konsole", "--separate"],

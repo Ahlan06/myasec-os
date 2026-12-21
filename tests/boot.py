@@ -68,6 +68,9 @@ GTK
   }
   check_gtk MacTahoe-Dark || { echo THEME_ERROR; exit 1; }
   grep -q '^plugin=org.myasec.control$' ~/.config/plasma-org.kde.plasma.desktop-appletsrc || { echo THEME_ERROR; exit 1; }
+  grep -q '^plugin=org.myasec.appname$' ~/.config/plasma-org.kde.plasma.desktop-appletsrc || { echo THEME_ERROR; exit 1; }
+  grep -q '^plugin=org.kde.milou$' ~/.config/plasma-org.kde.plasma.desktop-appletsrc || { echo THEME_ERROR; exit 1; }
+  ! journalctl --user -b | grep -E 'org\.myasec\.appname.*main\.qml' || { echo THEME_ERROR; exit 1; }
   for theme in Azur Aurore Eclipse; do
     python /usr/share/myasec/appearance.py --apply "$theme" || { echo THEME_ERROR; exit 1; }
     sleep 4

@@ -233,6 +233,11 @@ for parent in (share / "calamares", root / "etc/calamares"):
     for desc in parent.glob("branding/default/branding.desc"):
         shutil.copyfile(mark, desc.parent / "mark.svg")
 
+appname = share / "plasma/plasmoids/org.myasec.appname"
+metadata(appname, "Plasma/Applet", "org.myasec.appname", "Myasec Application Name",
+         {"X-Plasma-API-Minimum-Version": "6.0"})
+copy("appname/main.qml", appname / "contents/ui/main.qml")
+
 control = share / "plasma/plasmoids/org.myasec.control"
 metadata(control, "Plasma/Applet", "org.myasec.control", "Myasec Control Center",
          {"X-Plasma-API-Minimum-Version": "6.0"})

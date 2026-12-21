@@ -6,7 +6,7 @@ import sys
 
 from PySide6.QtCore import QBuffer, QByteArray, QEvent, QIODevice, QLocale, QSettings, QUrl, Signal, Slot
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMenuBar
 from shell import AppWindow, WindowActions
 
 from catalog import load, resolve
@@ -79,6 +79,10 @@ class Toolbox(WindowActions):
         self.installed = set()
         self.loaded = False
 
+    @Slot(bool)
+    def language(self, french):
+        self.view.menus(french)
+
     @Slot()
     def ready(self):
         self.loaded = True
@@ -131,6 +135,27 @@ class Window(AppWindow):
         super().__init__("Myasec Toolbox")
         self.backend = Toolbox(self)
         self.bind(toolbox=self.backend)
+        self.menu = QMenuBar(self)
+
+    def menus(self, french):
+        """Fill the desktop's global menu. Never draw a menu bar over the page."""
+        self.menu.clear()
+        entries = (
+            (("View", "Présentation"), (("side", "Toggle sidebar", "Barre latérale"),
+                                        ("mode", "Switch view", "Changer de vue"),
+                                        ("zoom", "Zoom", "Zoom"),
+                                        ("theme", "Switch appearance", "Changer d’apparence"),
+                                        ("language", "Français", "English"))),
+            (("Help", "Aide"), (("tour", "Discover Myasec OS", "Découvrir Myasec OS"),)),
+        )
+        for titles, items in entries:
+            submenu = self.menu.addMenu(titles[french])
+            for command, *labels in items:
+                action = submenu.addAction(labels[french])
+                action.triggered.connect(
+                    lambda _=False, c=command: self.page().runJavaScript(f"menuCommand('{c}')"))
+        if not self.menu.isNativeMenuBar():
+            self.menu.hide()
 
     def changeEvent(self, event):
         super().changeEvent(event)
@@ -142,10 +167,12 @@ class Window(AppWindow):
 
     def populate(self, profiles=False):
         dark, blur, wallpaper = self.appearance()
+        french = QLocale.system().language() == QLocale.Language.French
+        self.menus(french)
         config = dict(native=True, live=live, groups=self.backend.data, dark=dark, blur=blur,
                       page="profiles" if profiles else "cyber", appIcons=theme_icons(), status=self.backend.refresh(),
                       favorites=self.backend.settings.value("favorites", [], type=list) or [],
-                      french=QLocale.system().language() == QLocale.Language.French)
+                      french=french)
         self.setHtml(render(config, wallpaper), QUrl("qrc:///myasec/"))
 
 

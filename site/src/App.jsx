@@ -44,7 +44,7 @@ export default function App() {
     <>
       <header className="nav">
         <nav aria-label="Navigation principale">
-          <a className="brand" href="#accueil"><Logo />Myasec OS</a>
+          <a className="brand" href="#accueil"><Logo size={20} />Myasec OS</a>
           <button className="burger" aria-expanded={open} aria-controls="links" onClick={() => setOpen(!open)}>
             {open ? "Fermer" : "Menu"}
           </button>
@@ -65,23 +65,19 @@ export default function App() {
 function Footer() {
   return (
     <footer>
-      <div className="column">
-        <p className="notes">
-          Les écrans présentés sont rendus depuis le code de Myasec OS 0.6 Alpha, avec des données d’exemple pour Recovery.
-          Dans le système, les icônes et la barre du haut peuvent différer. Myasec OS est une version expérimentale,
-          à utiliser dans une machine virtuelle.
-        </p>
-        <div className="sitemap">
-          <div><h3>Découvrir</h3><a href="#accueil">Accueil</a><a href="#outils">Outils inclus</a><a href="#actualites">Actualités</a></div>
-          <div><h3>Obtenir</h3><a href="#obtenir">Essayer en VM</a><a href={`${REPO}/blob/main/iso/README.md`}>Construire l’ISO</a></div>
-          <div><h3>Apprendre</h3><a href="#documentation">Documentation</a><a href={`${REPO}/blob/main/docs/installation-vm.md`}>Installation en VM</a></div>
-          <div><h3>Participer</h3><a href="#communaute">Communauté</a><a href={`${REPO}/issues`}>Signaler un problème</a></div>
-        </div>
-        <p className="legal">
-          Code original sous licence GPL-3.0-only. Les logiciels et visuels tiers gardent leurs licences.
-          Projet indépendant, sans lien avec Apple ni avec Kali Linux.
-        </p>
-      </div>
+      <p>
+        <a href={`${REPO}/blob/main/docs/installation-vm.md`}>Installer en VM</a>
+        <a href={`${REPO}/issues`}>Signaler un problème</a>
+        <a href={REPO}>Code source</a>
+      </p>
+      <p>
+        Les écrans viennent du code de Myasec OS 0.6 Alpha, avec des données d’exemple pour Recovery. Dans le système, les
+        icônes et la barre du haut peuvent différer.
+      </p>
+      <p>
+        Code original sous licence GPL-3.0-only. Les logiciels et visuels tiers gardent leurs licences. Projet indépendant,
+        sans lien avec Apple ni avec Kali Linux.
+      </p>
     </footer>
   );
 }

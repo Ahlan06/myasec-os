@@ -14,3 +14,6 @@ Site de présentation en React (Vite), sans autre bibliothèque.
 ## Mise en ligne
 
 `vercel.json`, à la racine du dépôt, indique à Vercel comment construire ce dossier.
+
+L'accueil contient la vraie application Toolbox, assemblée depuis `../apps/toolbox/web` par `src/components/Toolbox.jsx`.
+Police : Instrument Sans, licence OFL dans `src/assets/font/OFL.txt`.

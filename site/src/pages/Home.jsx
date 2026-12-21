@@ -1,99 +1,103 @@
 import { useState } from "react";
+import catalog from "../../../packages/toolbox.json";
+import Toolbox from "../components/Toolbox.jsx";
 import { NEWS } from "../data/content.js";
+import { FIELDS } from "../data/fields.js";
 import eclipse from "../assets/eclipse.jpg";
 import azur from "../assets/azur.jpg";
 import aurore from "../assets/aurore.jpg";
-import toolboxDark from "../assets/toolbox-dark.webp";
-import toolboxLight from "../assets/toolbox-light.webp";
 import profiles from "../assets/profiles-light.webp";
 import welcome from "../assets/welcome-dark.webp";
 import recovery from "../assets/recovery-light.webp";
-import recoveryDark from "../assets/recovery-dark.webp";
 
-const THEMES = {
-  eclipse: ["Éclipse", eclipse, toolboxDark, "#6a4df4"],
-  azur: ["Azur", azur, toolboxLight, "#0a84d8"],
-  aurore: ["Aurore", aurore, recovery, "#ee7450"]
-};
-
-function Links({ primary, secondary }) {
-  return (
-    <p className="links">
-      <a className="pill" href={primary[1]}>{primary[0]}</a>
-      <a className="pill outline" href={secondary[1]}>{secondary[0]}</a>
-    </p>
-  );
-}
+const HERO = { wallpaper: eclipse, dark: true };
+const THEMES = [["eclipse", "Éclipse", eclipse], ["azur", "Azur", azur], ["aurore", "Aurore", aurore]];
 
 export default function Home() {
-  const [theme, setTheme] = useState("eclipse");
-  const [name, wall, screen] = THEMES[theme];
+  const [theme, setTheme] = useState("azur");
   return (
     <>
-      <section className="tile dark hero">
+      <section className="hero">
         <h1>Myasec OS</h1>
-        <p className="lead">Sécurité, DevOps et cloud. Prêts au démarrage.</p>
-        <Links primary={["Obtenir Myasec", "#obtenir"]} secondary={["Voir les outils", "#outils"]} />
-        <div className="desk" style={{ backgroundImage: `url(${eclipse})` }}>
-          <img src={toolboxDark} width="1517" height="982" alt="Myasec Toolbox ouvert sur le bureau Éclipse" />
+        <div>
+          <p className="lead">Un bureau Arch Linux avec les outils de sécurité, de DevOps et de cloud déjà installés.</p>
+          <p className="muted">Version 0.6 alpha, à essayer dans une machine virtuelle.</p>
+          <p className="actions">
+            <a className="button" href="#obtenir">Obtenir Myasec</a>
+            <a href="#outils">Voir les outils</a>
+          </p>
+        </div>
+      </section>
+      <Toolbox theme={HERO} />
+
+      <section className="toolbox">
+        <div>
+          <h2>Toolbox range vos outils par métier</h2>
+          <p>
+            C’est l’application affichée plus haut, et vous pouvez la parcourir dans cette page. Dans le système, elle ouvre
+            les logiciels en un clic.
+          </p>
+        </div>
+        <dl>
+          {Object.entries(catalog.base).map(([key, list]) => (
+            <div key={key}><dt>{FIELDS[key]}</dt><dd>{list.join(", ")}</dd></div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="profiles">
+        <img src={profiles} width="1517" height="982" loading="lazy" alt="Les sept profils de Toolbox" />
+        <div>
+          <h2>Ajoutez seulement ce qu’il vous faut</h2>
+          <p>Sept profils complètent l’image de base. Vous vérifiez la liste et la taille avant de télécharger.</p>
+          <p><a href="#outils">Voir le contenu des profils</a></p>
         </div>
       </section>
 
-      <section className="tile light">
-        <h2>Toolbox.</h2>
-        <p className="lead">Vos outils, rangés par métier.</p>
-        <Links primary={["Parcourir", "#outils"]} secondary={["Essayer", "#obtenir"]} />
-        <img className="shot" src={toolboxLight} width="1517" height="982" loading="lazy" alt="Toolbox en thème clair" />
+      <section className="welcome">
+        <div>
+          <h2>Cinq écrans au premier démarrage, et c’est réglé</h2>
+          <p>Welcome demande la langue, le clavier, les profils et le thème. Tout fonctionne hors ligne.</p>
+        </div>
+        <img src={welcome} width="1517" height="982" loading="lazy" alt="Choix du thème dans Myasec Welcome" />
       </section>
 
-      <div className="grid">
-        <section className="tile dark">
-          <h2>Welcome.</h2>
-          <p className="lead">Cinq écrans et c’est réglé.</p>
-          <img className="shot" src={welcome} width="1517" height="982" loading="lazy" alt="Choix du thème dans Myasec Welcome" />
-        </section>
-        <section className="tile light">
-          <h2>Profils.</h2>
-          <p className="lead">Ajoutez seulement ce qu’il vous faut.</p>
-          <img className="shot" src={profiles} width="1517" height="982" loading="lazy" alt="Les sept profils de Toolbox" />
-        </section>
-        <section className="tile light">
-          <h2>Recovery.</h2>
-          <p className="lead">Une mise à jour tourne mal ? Revenez en arrière.</p>
-          <img className="shot" src={recoveryDark} width="1517" height="982" loading="lazy" alt="Liste des points de restauration" />
-        </section>
-        <section className="tile dark firewall">
-          <h2>Pare-feu.</h2>
-          <p className="lead">Sur le système installé, les connexions entrantes sont refusées.</p>
-          <p className="small">Les ports publiés par Docker ne passent pas par ces règles.</p>
-        </section>
-      </div>
-
-      <section className="tile dark themes">
-        <h2>Trois ambiances.</h2>
-        <p className="lead">{name}</p>
-        <div className="desk" style={{ backgroundImage: `url(${wall})` }}>
-          <img src={screen} width="1517" height="982" loading="lazy" alt={`Une fenêtre sur le bureau ${name}`} />
+      <section className="recovery">
+        <h2>Une mise à jour tourne mal{"\u00a0"}? Revenez en arrière.</h2>
+        <div className="side">
+          <p>
+            Recovery crée un point avant chaque mise à jour ou retrait de paquets. Pour restaurer, démarrez sur l’ISO et
+            choisissez une date. Vos fichiers personnels ne changent pas.
+          </p>
+          <h3>Pare-feu actif</h3>
+          <p>
+            Sur le système installé, les connexions entrantes sont refusées. Les ports publiés par Docker ne passent pas par
+            ces règles.
+          </p>
         </div>
-        <div className="swatches" role="group" aria-label="Thème du bureau">
-          {Object.entries(THEMES).map(([key, [label, , , color]]) => (
-            <button key={key} style={{ background: color }} aria-pressed={key === theme} aria-label={label} title={label}
-              onClick={() => setTheme(key)} />
+        <img src={recovery} width="1517" height="982" loading="lazy" alt="Liste des points de restauration, avec des données d’exemple" />
+      </section>
+
+      <section className="themes">
+        <h2>Trois thèmes pour le bureau</h2>
+        <div role="group" aria-label="Thèmes du bureau">
+          {THEMES.map(([key, name, wall]) => (
+            <button key={key} aria-pressed={key === theme} onClick={() => setTheme(key)}
+              style={{ backgroundImage: `url(${wall})` }}><span>{name}</span></button>
           ))}
         </div>
       </section>
 
-      <section className="tile light news">
-        <h2>Quoi de neuf.</h2>
-        <div className="cards">
+      <section className="news">
+        <h2>Quoi de neuf</h2>
+        <ul>
           {NEWS.slice(0, 3).map(item => (
-            <a key={item.version} href="#actualites">
-              <span>{item.date}</span>
-              <h3>{item.title}</h3>
-              <p>Myasec OS {item.version}</p>
-            </a>
+            <li key={item.version}>
+              <time>{item.date}</time>
+              <div><h3><a href="#actualites">{item.title}</a></h3><p>Myasec OS {item.version}</p></div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
     </>
   );

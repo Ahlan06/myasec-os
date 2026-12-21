@@ -55,7 +55,10 @@ bash /src/installer/overlay.sh "$root"
 # Live privilege is restricted to the recovery request parser. The existing
 # live-only sudoers file is removed by Calamares on the installed system.
 install -Dm755 /src/apps/recovery/agent.py "$root/usr/lib/myasec-recovery"
-install -Dm644 /src/apps/recovery/00-myasec.hook "$root/usr/share/myasec/recovery/00-myasec.hook"
+for asset in 00-myasec.hook main.py web/recovery.js web/recovery.css; do
+  install -Dm644 "/src/apps/recovery/$asset" "$root/usr/share/myasec/recovery/$asset"
+done
+install -Dm644 /src/apps/recovery/myasec-recovery.desktop "$root/usr/share/applications/myasec-recovery.desktop"
 echo 'live ALL=(root) NOPASSWD: /usr/lib/myasec-recovery live' >> "$root/etc/sudoers.d/10-myasec-live"
 python /src/desktop/install.py "$root"
 python /src/packages/stage.py "$p"

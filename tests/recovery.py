@@ -1,7 +1,6 @@
 """A08. Only run inside tests/install.py's disposable offline QEMU guest."""
 import base64
 import gzip
-from pathlib import Path
 import time
 
 from boot import capture, out
@@ -63,6 +62,11 @@ test "$(findmnt -rn -o FSROOT -M /home)" = /@home
 test "$(findmnt -rn -o FSROOT -M /.snapshots)" = /@snapshots
 test -e /etc/pacman.d/hooks/00-myasec.hook
 test ! -e /etc/sudoers.d/10-myasec-live
+/usr/lib/myasec-recovery manual
+manual=(/.snapshots/*-manual/system)
+test "${#manual[@]}" = 1
+test "$(btrfs property get -ts "${manual[0]}" ro)" = ro=true
+sleep 2
 cd "$(mktemp -d)"
 mkdir -p usr/share/myasec
 for version in 1 2; do
@@ -131,13 +135,46 @@ def plasma(send, wait):
     time.sleep(6)
 
 
+def event(send, wait, word):
+    expected = "loaded 2" if word == "loaded" else word
+    command = ("for i in {1..45}; do grep -q 'Recovery " + expected +
+               "' /tmp/recovery-test.log 2>/dev/null && break; "
+               "grep -q 'Recovery error' /tmp/recovery-test.log 2>/dev/null && break; "
+               "sleep 1; done; grep -q 'Recovery " + expected +
+               "' /tmp/recovery-test.log && printf 'A08:%s\\n' " + word +
+               " || { tail -15 /tmp/recovery-test.log; printf 'A08_%s\\n' FAIL; }\n")
+    send(command.encode())
+    wait(("A08:" + word).encode(), 55)
+    time.sleep(2)
+
+
+def open_recovery(send, wait):
+    send(b"systemd-run --user /usr/bin/bash -c 'exec python -u /usr/share/myasec/recovery/main.py --fr > /tmp/recovery-test.log 2>&1' || printf 'A08_%s\\n' FAIL\n")
+    event(send, wait, "loaded")
+
+
+def screen_sample(qmp, name):
+    capture(qmp, name)
+    image = out / f"desktop-{name}.ppm"
+    _, geometry, _, pixels = image.read_bytes().split(b"\n", 3)
+    w, h = map(int, geometry.split())
+    return bytes(pixels[3*(y*w+x)+1] for y in range(h//3, 2*h//3, 5)
+                 for x in range(w//4, 3*w//4, 5))
+
+
 def exercise(guest, tmp, password):
     with guest(tmp, False) as (send, wait, keys, qmp):
         login(send, wait, keys, password)
         script(send, wait, UPDATE, "updated")
-        send(b"systemd-run --user /usr/bin/python /usr/share/myasec/recovery/main.py --fr\n")
-        time.sleep(7)
-        capture(qmp, "recovery-installed")
+        before = screen_sample(qmp, "recovery-before")
+        open_recovery(send, wait)
+        for _ in range(10):
+            after = screen_sample(qmp, "recovery-installed")
+            if sum(abs(a - b) > 16 for a, b in zip(before, after)) > len(before) * .20:
+                break
+            time.sleep(1)
+        else:
+            raise RuntimeError("The installed Recovery window never appeared")
         send(b"sudo -n systemctl poweroff\n")
     with guest(tmp, True) as (send, wait, keys, qmp):
         wait(b"0.6 Alpha | Live console", 450)
@@ -145,18 +182,7 @@ def exercise(guest, tmp, password):
         # Exercise the fixed sudo path independently from the Qt process.
         send(b"""echo '{"action":"list"}' | sudo -n /usr/lib/myasec-recovery live && printf 'A08:%s\\n' scanned || printf 'A08_%s\\n' FAIL\n""")
         wait(b"A08:scanned", 30)
-        send(b"systemd-run --user /usr/bin/bash -c 'exec python -u /usr/share/myasec/recovery/main.py --fr > /tmp/recovery-test.log 2>&1'\n")
-
-        def event(word):
-            command = ("for i in {1..45}; do grep -q 'Recovery " + word +
-                       "' /tmp/recovery-test.log 2>/dev/null && { printf 'A08:%s\\n' " +
-                       word + "; break; }; if grep -q 'Recovery error' /tmp/recovery-test.log 2>/dev/null; then "
-                       "tail -20 /tmp/recovery-test.log; printf 'A08_%s\\n' FAIL; break; fi; sleep 1; done; tail -30 /tmp/recovery-test.log\n")
-            send(command.encode())
-            wait(("A08:" + word).encode(), 55)
-            time.sleep(2)
-
-        event("loaded")
+        open_recovery(send, wait)
         capture(qmp, "recovery-live")
         keys("ret")
         time.sleep(2)
@@ -167,7 +193,7 @@ def exercise(guest, tmp, password):
         keys("ret")
         time.sleep(1)
         keys("tab", "ret")
-        event("activated")
+        event(send, wait, "activated")
         capture(qmp, "recovery-restored")
         send(b"systemctl --no-ask-password poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
     with guest(tmp, False) as (send, wait, keys, qmp):
@@ -176,6 +202,6 @@ def exercise(guest, tmp, password):
         capture(qmp, "recovery-desktop")
         send(b"sudo -n systemctl poweroff\n")
     (out / "recovery.txt").write_text(
-        "A08 QEMU passed on a disposable Btrfs test layout. Offline local package 1 -> 2 -> 1.\n"
+        "A08 QEMU passed on a disposable Btrfs test layout. Manual and automatic points. Offline local package 1 -> 2 -> 1.\n"
         "Restored from the live ISO. Disk-only reboot, Plasma, boot checksums, modules, Pacman database, "
         "new personal file and preserved previous root verified. No kernel version upgrade tested.\n")

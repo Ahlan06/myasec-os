@@ -1,4 +1,4 @@
-# Myasec Welcome · 0.6 Alpha
+# Myasec Welcome · 0.5.1 Alpha
 
 ![Choix de la configuration personnalisée au premier démarrage sur disque dans QEMU](screens/welcome-fr.png)
 

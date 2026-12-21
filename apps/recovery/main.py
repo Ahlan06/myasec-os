@@ -48,12 +48,15 @@ class Recovery(QObject):
         store = Path("/.snapshots")
         try:
             if not store.is_mount() or not Path("/etc/myasec-layout").is_file():
+                print("Recovery error layout", flush=True)
                 self.changed.emit({"error": "layout"})
                 return
             names = [p.name for p in store.iterdir() if re.fullmatch(
                 r"[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}-(manual|update|previous)", p.name)]
             self.changed.emit({"points": sorted(names, reverse=True), "free": shutil.disk_usage(store).free})
+            print("Recovery loaded", len(names), flush=True)
         except OSError:
+            print("Recovery error store", flush=True)
             self.changed.emit({"error": "failed"})
 
     @Slot()

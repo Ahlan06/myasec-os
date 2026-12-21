@@ -55,4 +55,4 @@ The first live boot requires the web channel to initialize for both the main vie
 
 ## Recovery on the 0.6 branch
 
-Run `python3 tests/test_recovery.py` for the non-privileged guard checks. The alpha workflow boots the installed throwaway disk, runs an offline Pacman upgrade, restores in the live Recovery app and boots the disk again. See [the layout contract](../docs/recovery.md). The fixture in `tests/recovery.py` is sent only to the QEMU guest over its private serial socket. Never run its shell fragments on a host.
+Run `python3 tests/test_recovery.py` for the non-privileged guard checks. The alpha workflow boots the installed throwaway disk, checks a manual read-only snapshot via the privileged helper, runs an offline Pacman upgrade and waits for the installed window to display both points. It then cancels once, restores in the live Recovery app and boots the disk again. This does not exercise the installed polkit password dialog. See [the layout contract](../docs/recovery.md). The fixture in `tests/recovery.py` is sent only to the QEMU guest over its private serial socket. Never run its shell fragments on a host.

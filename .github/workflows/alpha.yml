@@ -56,8 +56,13 @@ jobs:
           key: ${{ steps.imagecache.outputs.cache-primary-key }}
       - name: Install VM tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf acl
+          # Only the runner's signed Ubuntu sources are needed for QEMU.
+          sources=()
+          if test -s /etc/apt/sources.list.d/ubuntu.sources; then
+            sources=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+          fi
+          sudo apt-get "${sources[@]}" update
+          sudo apt-get "${sources[@]}" install -y --no-install-recommends qemu-system-x86 ovmf acl
       - name: Verify checksum and enable KVM
         run: |
           echo "$GITHUB_SHA" > out/revision.txt

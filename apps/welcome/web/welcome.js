@@ -53,7 +53,7 @@ function values() {
 function status(text="") {
   problem=text;
   $("session").classList.toggle("error",!!problem);
-  $("session").textContent=problem || (preview?t("Live preview","Aperçu Live"):"Myasec OS · 0.6 Alpha");
+  $("session").textContent=problem || (preview?t("Live preview","Aperçu Live"):"Myasec OS · 0.5.1 Alpha");
 }
 function persist(later=false) {
   if(busy||complete()) return;

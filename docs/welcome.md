@@ -1,5 +1,7 @@
 # Myasec Welcome · 0.5.1 Alpha
 
+![Choix de la configuration personnalisée au premier démarrage sur disque dans QEMU](screens/welcome-fr.png)
+
 Welcome reprend la fenêtre et la barre latérale de Toolbox. Sélectionne une étape dans la barre latérale ou utilise les boutons **Retour** et **Continuer**.
 
 Myasec Welcome s’ouvre à la première connexion au bureau Plasma **après installation**. Les deux parcours fonctionnent hors ligne. Utilise **Ctrl + L** pour passer de l’anglais au français pendant la configuration.
@@ -30,6 +32,8 @@ Ce parcours comprend les cinq étapes précédentes et cinq écrans supplémenta
 - **Votre ordinateur** indique le type d’environnement, le processeur, la mémoire, l’espace libre et la carte graphique. Tu peux ouvrir les réglages d’affichage de KDE.
 - **Confidentialité** te laisse conserver une copie locale de tes choix après validation. Par défaut, le fichier de reprise ne garde que la mention « terminé ».
 
+![Fuseau Europe/Paris et formats français dans la VM](screens/welcome-region-fr.png)
+
 La recherche de la barre d’outils permet de retrouver une étape par son nom.
 
 ## Quitter ou reprendre
@@ -46,7 +50,7 @@ L’écran de fin propose une visite de Myasec OS. Si tu as sélectionné des pr
 
 ![Bureau Azur après la troisième connexion, calendrier en français](screens/welcome-ready-fr.png)
 
-Le [test QEMU et les captures de l’artefact alpha-evidence](https://github.com/Ahlan06/myasec-os/actions/runs/50653728456) couvrent le parcours express sur une copie temporaire du disque, puis la configuration personnalisée sur le disque d’origine. Welcome reprend à l’étape des profils après une interruption et laisse place au bureau à la connexion qui suit la validation.
+Le [test QEMU et les captures de l’artefact alpha-evidence](https://github.com/Ahlan06/myasec-os/actions/runs/50779953813) couvrent le parcours express sur une copie temporaire du disque, puis la configuration personnalisée sur le disque d’origine. Welcome reprend à l’étape des profils après une interruption et laisse place au bureau à la connexion qui suit la validation.
 
 ## Données locales
 

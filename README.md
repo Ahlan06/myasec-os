@@ -8,7 +8,7 @@ An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built 
 
 ![Myasec Welcome on the first disk-only login](docs/screens/welcome-en.png)
 
-[0.5.1 Alpha build and QEMU screenshots](https://github.com/Ahlan06/myasec-os/actions/runs/50653728456) · [Optional profiles](https://github.com/Ahlan06/myasec-os/actions/runs/50653728440)
+[0.5.1 Alpha build and QEMU screenshots](https://github.com/Ahlan06/myasec-os/actions/runs/50779953813) · [Optional profiles](https://github.com/Ahlan06/myasec-os/actions/runs/50779953800)
 
 [Myasec Welcome](apps/welcome/main.py) opens after installation. Press **Ctrl + L** to switch between English and French. Both routes work offline.
 

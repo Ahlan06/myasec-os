@@ -206,7 +206,14 @@ $("sidebar-toggle").onclick=()=>{
 };
 $("query").oninput=()=>{render();$("view").scrollTop=0};
 $("dialog").querySelector("button").onclick=()=>$("dialog").close();
-function toggleLanguage() { fr=!fr; setup() }
+function toggleLanguage() { fr=!fr; setup(); if (native) bridge.language(fr) }
+// Shared by the preview menu bar and the desktop's global menu.
+function menuCommand(cmd) {
+  const commands={mode:()=>{go(browsing()?page:"all");grid=!grid;render()},side:()=>$("sidebar-toggle").click(),
+    language:toggleLanguage,theme:()=>document.documentElement.classList.toggle("light"),
+    search:()=>{$("restore").click();$("query").focus()},tour:()=>openTool("tour"),zoom:()=>windowCommand("maximize")};
+  commands[cmd]();
+}
 document.addEventListener("keydown",event=>{
   if ($("dialog").open) return;
   const meta=event.ctrlKey||event.metaKey, k=event.key.toLowerCase();
@@ -266,11 +273,8 @@ function menuBar() {
     const cmd=e.target.closest("button")?.dataset.cmd;
     if (!cmd) return;
     menu.querySelector("details").open=false;
-    const commands={about:()=>explain("Myasec Toolbox",t("Web preview · 0.6 Alpha","Aperçu web · 0.6 Alpha")),
-      mode:()=>{go(browsing()?page:"all");grid=!grid;render()},side:()=>$("sidebar-toggle").click(),
-      language:toggleLanguage,theme:()=>document.documentElement.classList.toggle("light"),
-      search:()=>{$("restore").click();$("query").focus()},tour:()=>openTool("tour"),zoom:()=>windowCommand("maximize")};
-    commands[cmd]();
+    if (cmd==="about") explain("Myasec Toolbox",t("Web preview · 0.6 Alpha","Aperçu web · 0.6 Alpha"));
+    else menuCommand(cmd);
   };
   clock();
 }

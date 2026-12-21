@@ -46,7 +46,7 @@ Utilise **Tab** et **Espace** pour sélectionner un élément, **←** et **→*
 
 ## Après la configuration
 
-L’écran de fin propose une visite de Myasec OS. Si tu as sélectionné des profils, tu peux aussi les ouvrir dans Toolbox. Déconnecte-toi puis reconnecte-toi pour utiliser la nouvelle langue, le clavier et les réglages régionaux de Plasma. **L’installateur et l’écran de connexion restent en QWERTY américain.**
+L’écran de fin propose une visite de Myasec OS. Si tu as sélectionné des profils, tu peux aussi les ouvrir dans Toolbox. Déconnecte-toi puis reconnecte-toi pour utiliser la nouvelle langue, le clavier et les réglages régionaux de Plasma. **L’écran de connexion garde le clavier choisi dans l’installateur.**
 
 ![Bureau Azur après la troisième connexion, calendrier en français](screens/welcome-ready-fr.png)
 

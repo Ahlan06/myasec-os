@@ -19,7 +19,7 @@ An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built 
 - **Express setup** takes five screens. Pick the language and keyboard, try the layout, select optional profiles for Toolbox, preview a desktop theme and review your choices.
 - **Custom setup** adds five screens for accessibility, regional formats and time zone, networking, hardware information and privacy.
 
-**Apply & Finish** saves the selection. Toolbox lets you review and download profiles later. By default Welcome clears the draft on completion. Sign out and back in for the new Plasma language, keyboard and regional settings. The login screen keeps its US keyboard.
+**Apply & Finish** saves the selection. Toolbox lets you review and download profiles later. By default Welcome clears the draft on completion. Sign out and back in for the new Plasma language, keyboard and regional settings. The login screen keeps the keyboard chosen in the installer, US or French.
 
 Close with **Escape** to resume on the next login. **Set Up Later** keeps the draft for manual reopening. On the live ISO, press **Alt + Space** and search for **Myasec Welcome** to preview setup without installing. [Guide en français](docs/welcome.md).
 

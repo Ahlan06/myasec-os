@@ -20,4 +20,41 @@ info=$(lsblk -dn -o PATH,MODEL,SIZE "$disk")
 export MYASEC_DISK="$info"
 kdialog --warningyesno "Target: $info
 After the final confirmation, Myasec OS will partition this entire virtual disk (GPT, 1 GiB EFI and Btrfs). Use a new disposable disk only. Continue to Calamares?"
+
+# The password is typed in this session and typed again on the installed login
+# screen. Both must use the same layout, so switch this session before Calamares.
+code=0
+kdialog --yesnocancel "Keyboard for this installation and the installed system.
+Clavier pour l’installation et le système installé." \
+    --yes-label "&Français (AZERTY)" --no-label "&US (QWERTY)" || code=$?
+case $code in
+    0) layout=fr ;;
+    1) layout=us ;;
+    *) exit 1 ;;
+esac
+live() {
+    runuser -u live -- env XDG_RUNTIME_DIR=/run/user/1000 \
+        DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus "$@"
+}
+for entry in Use=true "LayoutList=$layout" VariantList= DisplayNames=; do
+    live kwriteconfig6 --file kxkbrc --group Layout --key "${entry%%=*}" "${entry#*=}"
+done
+live dbus-send --session --type=signal /Layouts org.kde.keyboard.reloadConfig
+switched() {
+    local list
+    list=$(live dbus-send --session --print-reply --dest=org.kde.keyboard /Layouts \
+        org.kde.KeyboardLayouts.getLayoutsList) || return 1
+    # The first string of the reply is the short name of the only layout.
+    [[ $(grep -m1 -o 'string "[^"]*"' <<<"$list") == "string \"$layout\"" ]]
+}
+for attempt in {1..10}; do
+    if switched; then break; fi
+    if ((attempt == 10)); then
+        kdialog --error "The keyboard could not be switched. No changes were made to the disk.
+Le clavier n’a pas pu être changé. Le disque n’a pas été modifié."
+        exit 1
+    fi
+    sleep 1
+done
+echo "$layout" > /run/myasec/keyboard
 exec /usr/bin/dbus-run-session -- /usr/bin/calamares

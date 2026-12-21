@@ -16,9 +16,9 @@ Sur un disque virtuel neuf, l’installateur 0.6 sépare le système, les dossie
 1. Démarre sur l’ISO. Attends l’ouverture de Plasma. L’émulation x86-64 sur Mac ARM peut prendre plusieurs minutes.
 2. Ouvre le menu des applications et recherche **Install Myasec OS** ou **Installer Myasec OS**.
 3. Vérifie le disque affiché. Annule en cas de doute. Après la confirmation finale, tout le disque sera partitionné en GPT, avec une partition EFI de 1 Gio et le reste en Btrfs.
-4. Dans Calamares, choisis ton nom, ton identifiant, le nom de la machine et un mot de passe unique. Le clavier de l’installateur est américain (QWERTY). Teste la disposition dans le champ du nom avant de saisir un mot de passe.
+4. Dans Calamares, choisis ton nom, ton identifiant, le nom de la machine et un mot de passe unique. Juste avant Calamares, choisis le clavier **français (AZERTY)** ou **américain (QWERTY)**. Il sert pendant l’installation puis sur le système installé.
 5. Relis le résumé, confirme l’installation et attends l’écran de fin. Décoche « Restart now », clique sur « Done », éteins la VM, éjecte l’ISO puis redémarre sur le disque.
-6. Connecte-toi avec le compte créé. Dans [Myasec Welcome](welcome.md), passe en français avec **Ctrl + L**. Choisis **Configuration express** pour les réglages essentiels, **Configuration personnalisée** pour accéder à toutes les options ou **Configurer plus tard**. Les deux parcours fonctionnent hors ligne. Le clavier de l’écran de connexion reste américain. La disposition choisie dans Welcome concerne uniquement la session Plasma.
+6. Connecte-toi avec le compte créé. Dans [Myasec Welcome](welcome.md), passe en français avec **Ctrl + L**. Choisis **Configuration express** pour les réglages essentiels, **Configuration personnalisée** pour accéder à toutes les options ou **Configurer plus tard**. Les deux parcours fonctionnent hors ligne. L’écran de connexion garde le clavier choisi à l’installation. La disposition choisie dans Welcome concerne uniquement la session Plasma.
 
 ## Essayer les logiciels
 

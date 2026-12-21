@@ -49,7 +49,7 @@ function setup() {
   }
   $("lens").innerHTML=icon("search");
   $("tour").innerHTML=icon("tour")+label("tour");
-  $("session").textContent = "Myasec Toolbox  ·  0.5.1 Alpha  ·  " + (!native ? t("Preview","Aperçu") : live ? "Live" : t("Installed","Installé"));
+  $("session").textContent = !native ? t("Preview","Aperçu") : live ? t("Live session","Session Live") : "";
   $("mode").setAttribute("aria-label",t("View","Affichage"));
   if (!native) menuBar();
   render();
@@ -66,7 +66,9 @@ function sidebar() {
 function toolRow([category,section,name,symbol,en,french]) {
   const fav = favorites.has(name);
   const title = fav ? t("Remove from Favorites","Retirer des favoris") : t("Add to Favorites","Ajouter aux favoris");
-  return '<div class="row tool"><span class="symbol">'+icon(symbol)+'</span><div class="copy"><b>'+escape(name)+'</b><small>'+
+  const image = config.appIcons?.[name];
+  const art = image ? '<img class="appicon" alt="" src="'+escape(image)+'">' : '<span class="symbol" data-tint="'+section+'">'+icon(symbol)+'</span>';
+  return '<div class="row tool">'+art+'<div class="copy"><b>'+escape(name)+'</b><small>'+
     escape(t(en,french))+'</small></div><button class="fav" data-star="'+escape(name)+'" title="'+title+'" aria-label="'+
     title+' · '+escape(name)+'" aria-pressed="'+fav+'">'+icon("star")+'</button><button class="open" data-open="'+escape(name)+
     '" aria-label="'+t("Open ","Ouvrir ")+escape(name)+'">'+t("Open","Ouvrir")+'</button></div>';

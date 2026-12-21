@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from PySide6.QtCore import QEvent, QLocale, QSettings, QUrl, Signal, Slot
+from PySide6.QtCore import QBuffer, QByteArray, QEvent, QIODevice, QLocale, QSettings, QUrl, Signal, Slot
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 from shell import AppWindow, WindowActions
@@ -41,6 +41,30 @@ actions = {
     "Dolphin": ["dolphin"],
     "System Monitor": ["plasma-systemmonitor"],
 }
+
+
+# Real application icons come from the installed icon theme. Command-line tools keep a symbol.
+app_icons = {
+    "Wireshark": ("org.wireshark.Wireshark", "wireshark"), "KeePassXC": ("keepassxc",),
+    "Remmina": ("org.remmina.Remmina",), "Kate": ("kate", "org.kde.kate"),
+    "Konsole": ("utilities-terminal",), "Dolphin": ("system-file-manager", "org.kde.dolphin"),
+    "System Monitor": ("utilities-system-monitor", "org.kde.plasma-systemmonitor"),
+}
+
+
+def theme_icons(size=64):
+    """Return data URLs, so that the web view needs no file access."""
+    found = {}
+    for name, candidates in app_icons.items():
+        icon = next((i for i in map(QIcon.fromTheme, candidates) if not i.isNull()), None)
+        if icon is None:
+            continue
+        data = QByteArray()
+        buffer = QBuffer(data)
+        buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+        if icon.pixmap(size, size).save(buffer, "PNG"):
+            found[name] = "data:image/png;base64," + bytes(data.toBase64()).decode("ascii")
+    return found
 
 
 class Toolbox(WindowActions):
@@ -119,7 +143,7 @@ class Window(AppWindow):
     def populate(self, profiles=False):
         dark, blur, wallpaper = self.appearance()
         config = dict(native=True, live=live, groups=self.backend.data, dark=dark, blur=blur,
-                      page="profiles" if profiles else "cyber", status=self.backend.refresh(),
+                      page="profiles" if profiles else "cyber", appIcons=theme_icons(), status=self.backend.refresh(),
                       favorites=self.backend.settings.value("favorites", [], type=list) or [],
                       french=QLocale.system().language() == QLocale.Language.French)
         self.setHtml(render(config, wallpaper), QUrl("qrc:///myasec/"))

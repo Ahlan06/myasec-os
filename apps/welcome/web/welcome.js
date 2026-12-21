@@ -53,7 +53,7 @@ function values() {
 function status(text="") {
   problem=text;
   $("session").classList.toggle("error",!!problem);
-  $("session").textContent=problem || (preview?t("Live preview","Aperçu Live"):"Myasec OS · 0.5.1 Alpha");
+  $("session").textContent=problem || (preview?t("Live preview","Aperçu Live"):"");
 }
 function persist(later=false) {
   if(busy||complete()) return;
@@ -136,7 +136,7 @@ function choose(index) {
 
 function row(symbol,title,description="",end="",attrs="") {
   const tag=attrs?"button":"div";
-  return `<${tag} class="row" ${attrs}><span class="symbol">${icon(symbol)}</span>
+  return `<${tag} class="row" ${attrs}><span class="symbol" data-tint="${escape(symbol)}">${icon(symbol)}</span>
     <div class="copy"><b>${escape(title)}</b>${description?`<small>${escape(description)}</small>`:""}</div>${end}</${tag}>`;
 }
 const section=(heading,rows,extra="")=>`<section><h2>${escape(heading)}</h2><div class="rows">${rows}</div>${extra}</section>`;

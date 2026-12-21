@@ -19,7 +19,7 @@ Button {
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
     }
     background: Rectangle {
-        radius: height / 2
+        radius: 7
         color: button.highlight ? (button.down ? "#0055b4" : button.hovered ? "#0075ea" : button.theme.action)
              : button.hovered || button.down ? button.theme.hairline
              : button.filled ? button.theme.surface : "transparent"

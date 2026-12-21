@@ -15,7 +15,6 @@
 .select.multi { border-radius:5px }
 [aria-pressed=true] .select { color:white;border:none;background:var(--blue) }
 .select svg { width:13px;height:13px;stroke-width:2.6 }
-#view .row[aria-pressed=true] .symbol { color:var(--blue) }
 #view .row[aria-pressed=true] .copy b { color:var(--text) }
 #view .row[aria-pressed] { border-radius:6px }
 #view .row[aria-pressed]:hover { background:none }

@@ -97,18 +97,18 @@ ApplicationWindow {
         }
     }
     component Action: UI.Pill {
-        theme: design; implicitHeight: 40
-        font.pixelSize: 15; leftPadding: 21; rightPadding: 21
+        theme: design; implicitHeight: 32
+        font.pixelSize: 13; leftPadding: 16; rightPadding: 16
     }
     component Heading: Text {
         color: design.ink
         font.family: design.family; font.weight: Font.DemiBold
-        font.pixelSize: Math.round(47 * win.unit); font.letterSpacing: -1.6 * win.unit
+        font.pixelSize: Math.round(28 * win.unit); font.letterSpacing: -0.3 * win.unit
         wrapMode: Text.WordWrap; lineHeight: 1.03
     }
     component Copy: Text {
         color: design.secondary
-        font.family: design.family; font.pixelSize: Math.max(14, 17 * win.unit)
+        font.family: design.family; font.pixelSize: Math.max(13, 14 * win.unit)
         lineHeight: 1.2; wrapMode: Text.WordWrap
     }
     component Detail: Item {
@@ -121,11 +121,6 @@ ApplicationWindow {
         property alias loaded: device.ready
         // Explicit data avoids parenting the preview to the action column.
         data: [
-            Image {
-                x: detail.width * 0.34; y: detail.height * 0.06
-                width: detail.width * 0.82; height: detail.height * 0.88
-                source: "../ui/Halo.svg"; opacity: win.dark ? 0.67 : 0.4
-            },
             UI.DisplayFrame {
                 id: device
                 width: Math.round(Math.min(detail.width * 0.545, detail.height * 1.49))
@@ -149,7 +144,6 @@ ApplicationWindow {
         anchors.leftMargin: 27; anchors.rightMargin: 22; height: Math.round(61 * win.unit)
         spacing: 8
         Image { source: "mark.svg"; Layout.preferredWidth: 27; Layout.preferredHeight: 27 }
-        Text { text: "0.5.1 Alpha"; color: design.secondary; font.pixelSize: 13; font.weight: Font.Medium }
         Item { Layout.fillWidth: true }
         UI.Pill {
             theme: design; text: win.french ? "EN" : "FR"; filled: true
@@ -204,14 +198,13 @@ ApplicationWindow {
                 spacing: 2
                 Heading {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Myasec OS"; font.pixelSize: Math.round(64 * win.unit)
-                    font.letterSpacing: -3 * win.unit
+                    text: win.tr2("Welcome to Myasec OS", "Bienvenue sur Myasec OS")
                 }
                 Copy {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: win.tr2("Cybersecurity, DevOps and cloud on one desktop.",
                                   "Cybersécurité, DevOps et cloud sur un seul bureau.")
-                    font.pixelSize: Math.round(19 * win.unit); font.weight: Font.Medium
+                    font.pixelSize: Math.max(13, Math.round(14 * win.unit))
                 }
             }
             UI.Showcase {
@@ -229,12 +222,12 @@ ApplicationWindow {
                     text: win.tr2("Explore the desktop", "Explorer le bureau"); highlight: true
                     onClicked: win.navigate(1)
                 }
-                Action { text: win.tr2("Open Toolbox  ›", "Ouvrir Toolbox  ›"); link: true; onClicked: win.launch("tools") }
+                Action { text: win.tr2("Open Toolbox", "Ouvrir Toolbox"); link: true; onClicked: win.launch("tools") }
             }
         }
         Detail {
             id: appearance
-            heading: win.tr2("Make it\nyours.", "À votre\nimage.")
+            heading: win.tr2("Appearance", "Apparence")
             copy: win.tr2("Preview the desktop before applying its colors and wallpaper.",
                           "Prévisualisez le bureau avant d’appliquer ses couleurs et son fond d’écran.")
             image: win.screens + win.files[win.preview] + ".png"
@@ -255,10 +248,7 @@ ApplicationWindow {
                             border.color: swatch.visualFocus ? design.accent : win.preview === swatch.index ? design.ink : swatch.hovered ? design.secondary : "transparent"
                             Rectangle {
                                 anchors.fill: parent; anchors.margins: 5; radius: width / 2
-                                gradient: Gradient {
-                                    GradientStop { position: 0; color: Qt.lighter(swatch.modelData, 1.3) }
-                                    GradientStop { position: 1; color: Qt.darker(swatch.modelData, 1.4) }
-                                }
+                                color: swatch.modelData
                             }
                         }
                     }
@@ -279,7 +269,7 @@ ApplicationWindow {
         }
         Detail {
             id: shortcuts
-            heading: win.tr2("In control.", "À portée\nde main.")
+            heading: win.tr2("Control Center", "Centre de\ncontrôle")
             copy: win.tr2("Open Control Center for sound, display and Focus.",
                           "Le centre de contrôle réunit le son, l’écran et le mode concentration.")
             image: win.screens + "control-Eclipse.png"
@@ -299,12 +289,12 @@ ApplicationWindow {
         }
         Detail {
             id: toolbox
-            heading: win.tr2("Ready to\nexplore.", "Prêt pour\nl’analyse.")
+            heading: "Toolbox"
             copy: win.tr2("Open a sample capture in Wireshark, even offline. Toolbox includes %1 packages and %2 optional profiles.",
                           "Ouvrez une capture dans Wireshark, même hors ligne. Toolbox propose %1 paquets et %2 profils en option.").arg(win.packageCount).arg(win.profileCount)
             image: win.screens + "wireshark.png"
             Action { highlight: true; text: win.tr2("Open sample", "Ouvrir la capture"); onClicked: win.launch("sample") }
-            Action { link: true; leftPadding: 1; text: win.tr2("Explore profiles  ›", "Voir les profils  ›"); onClicked: win.launch("profiles") }
+            Action { link: true; leftPadding: 1; text: win.tr2("Explore profiles", "Voir les profils"); onClicked: win.launch("profiles") }
         }
     }
     Item {

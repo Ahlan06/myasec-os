@@ -24,6 +24,7 @@ class Recovery(QObject):
         super().__init__()
         self.live = live
         self.process = QProcess(self)
+        self.process.setProcessChannelMode(QProcess.ForwardedErrorChannel)
         self.process.finished.connect(self.finished)
         self.process.errorOccurred.connect(self.error)
         self.target = None

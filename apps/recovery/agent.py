@@ -124,17 +124,18 @@ def identify(devices):
 def target():
     require(LIVE.exists() and Path("/sys/firmware/efi").is_dir(), "live")
     run("systemd-detect-virt", "--vm")
-    devices = json.loads(run("lsblk", "--json", "--tree", "-o",
+    devices = json.loads(run("lsblk", "--json", "--tree", "--paths", "-o",
                              "NAME,PATH,TYPE,PTTYPE,FSTYPE,UUID,MOUNTPOINTS,RO"))
     device, uuid = identify(devices["blockdevices"])
     require(run("blkid", "-p", "-s", "UUID", "-o", "value", device) == uuid, "disk")
-    diskseq = (Path("/sys/class/block") / Path(device).name / "../diskseq").read_text().strip()
+    disk = Path(next(d["path"] for d in devices["blockdevices"] if d["type"] == "disk")).name
+    diskseq = (Path("/sys/class/block") / disk / "diskseq").read_text().strip()
     return dict(device=device, uuid=uuid, serial=diskseq)
 
 
 @contextmanager
 def volume(device, writable):
-    options = "nodev,nosuid,noexec,subvolid=5," + ("rw" if writable else "ro,nologreplay")
+    options = "nodev,nosuid,noexec,subvolid=5," + ("rw" if writable else "ro,rescue=nologreplay")
     # Never recursively clean a mount point, even when unmount fails.
     temp = tempfile.mkdtemp(dir="/run/myasec")
     try:
@@ -232,5 +233,5 @@ if __name__ == "__main__":
     except (Refused, OSError, ValueError, subprocess.SubprocessError) as error:
         reason = str(error) if isinstance(error, Refused) else "failed"
         print(json.dumps({"error": reason}))
-        print("Myasec Recovery:", error, file=sys.stderr)
+        print("Myasec Recovery:", type(error).__name__, error, file=sys.stderr)
         sys.exit(1)

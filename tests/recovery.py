@@ -142,12 +142,16 @@ def exercise(guest, tmp, password):
     with guest(tmp, True) as (send, wait, keys, qmp):
         wait(b"0.6 Alpha | Live console", 450)
         plasma(send, wait)
+        # Exercise the fixed sudo path independently from the Qt process.
+        send(b"""echo '{"action":"list"}' | sudo -n /usr/lib/myasec-recovery live && printf 'A08:%s\\n' scanned || printf 'A08_%s\\n' FAIL\n""")
+        wait(b"A08:scanned", 30)
         send(b"systemd-run --user /usr/bin/bash -c 'exec python -u /usr/share/myasec/recovery/main.py --fr > /tmp/recovery-test.log 2>&1'\n")
 
         def event(word):
             command = ("for i in {1..45}; do grep -q 'Recovery " + word +
                        "' /tmp/recovery-test.log 2>/dev/null && { printf 'A08:%s\\n' " +
-                       word + "; break; }; sleep 1; done; tail -30 /tmp/recovery-test.log\n")
+                       word + "; break; }; if grep -q 'Recovery error' /tmp/recovery-test.log 2>/dev/null; then "
+                       "tail -20 /tmp/recovery-test.log; printf 'A08_%s\\n' FAIL; break; fi; sleep 1; done; tail -30 /tmp/recovery-test.log\n")
             send(command.encode())
             wait(("A08:" + word).encode(), 55)
             time.sleep(2)

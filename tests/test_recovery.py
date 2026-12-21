@@ -1,5 +1,6 @@
 """Non-privileged tests of the recovery boundaries. No actual mount or disk access."""
 import os
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -8,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps/recovery"))
 import agent
+import recovery
 
 
 class Recovery(unittest.TestCase):
@@ -83,6 +85,24 @@ class Recovery(unittest.TestCase):
             live.exists.return_value=False
             with self.assertRaises(agent.Refused):
                 agent.target()
+
+
+class KernelRollback(unittest.TestCase):
+    def test_release_from_serial(self):
+        self.assertEqual(recovery.kernel_release(
+            b"serial console\r\nA08_KERNEL=6.18.6-1-lts\r\nA08:booted-lts\r\n"), "6.18.6-1-lts")
+        for raw in (b"", b"A08_KERNEL=\n", b"A08_KERNEL=bad value\n",
+                    b"A08_KERNEL=old\nA08_KERNEL=new\n"):
+            with self.assertRaises(RuntimeError):
+                recovery.kernel_release(raw)
+
+    def test_guest_payloads_fit_serial_console(self):
+        for phase in (recovery.UPDATE, recovery.BOOT_LTS, recovery.VERIFY):
+            subprocess.run(["bash", "-n"], input=phase, text=True, check=True)
+            sent = []
+            recovery.script(sent.append, lambda marker, timeout: b"A08_KERNEL=test\n", phase, "dry-run")
+            self.assertEqual(len(sent), 1)
+            self.assertLess(len(sent[0]), 4096)
 
 
 if __name__ == "__main__":

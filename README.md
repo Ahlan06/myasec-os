@@ -6,7 +6,7 @@ An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built 
 
 ## 0.6 Alpha development
 
-[Myasec Recovery](docs/recovery.md) shares the Welcome and Toolbox window. The 0.6 ISO currently exercises system rollback on a disposable QEMU test layout. Standard Calamares installations still use a single Btrfs root and cannot yet activate Recovery. This branch does not migrate existing installations.
+[Myasec Recovery](docs/recovery.md) uses the same window as Welcome and Toolbox. New 0.6 installations in a UEFI VM keep the system, personal files and recovery points on separate Btrfs subvolumes. Boot the live ISO to restore the system. Older layouts are not migrated automatically.
 
 ## First sign-in
 

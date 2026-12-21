@@ -4,9 +4,9 @@ function Group({ title, items }) {
   return (
     <>
       <h2>{title}</h2>
-      <ul className="settings">
+      <ul className="index">
         {items.map(([name, href, text]) => (
-          <li key={name}><a href={href}><b>{name}</b><span>{text}</span></a></li>
+          <li key={name}><a href={href}>{name}</a><span>{text}</span></li>
         ))}
       </ul>
     </>

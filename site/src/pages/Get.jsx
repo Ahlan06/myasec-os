@@ -11,7 +11,7 @@ export default function Get() {
   return (
     <div className="page">
       <h1>Essayer Myasec OS</h1>
-      <p className="intro">Il n’y a pas encore d’image publiée : l’ISO se construit depuis le dépôt.</p>
+      <p className="intro">Il n’y a pas encore d’image publiée : l’ISO se construit depuis le dépôt.</p>
       <ol className="steps">
         {STEPS.map(([name, text, path, action]) => (
           <li key={name}>

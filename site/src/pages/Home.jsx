@@ -1,109 +1,123 @@
-import { useState } from "react";
+import catalog from "../../../packages/toolbox.json";
+import Toolbox from "../components/Toolbox.jsx";
 import { NEWS, REPO } from "../data/content.js";
-import toolbox from "../assets/vm-toolbox.webp";
-import welcome from "../assets/vm-welcome.webp";
-import wireshark from "../assets/vm-wireshark.webp";
-import eclipse from "../assets/vm-eclipse.webp";
-import azur from "../assets/vm-azur.webp";
-import aurore from "../assets/vm-aurore.webp";
-import control from "../assets/vm-control.webp";
+import { FIELDS } from "../data/fields.js";
+import { THEMES } from "../data/themes.js";
+import installer from "../assets/installeur.webp";
+import welcome from "../assets/welcome.webp";
+import wireshark from "../assets/wireshark.webp";
 
-// Every image on this page is a capture of the system running in a VM.
-function Capture({ src, alt, children, eager }) {
+export default function Home({ theme, setTheme }) {
   return (
-    <figure>
-      <a href={src} target="_blank" rel="noreferrer" aria-label={`${alt}, en taille réelle`}>
-        <img src={src} width="1280" height="800" alt={alt} loading={eager ? "eager" : "lazy"} />
-      </a>
-      <figcaption>{children}</figcaption>
-    </figure>
-  );
-}
-
-const DESKTOP = [
-  ["Éclipse", eclipse], ["Azur", azur], ["Aurore", aurore], ["Centre de contrôle", control]
-];
-
-export default function Home() {
-  const [view, setView] = useState(0);
-  const [label, shot] = DESKTOP[view];
-  return (
-    <div className="page">
-      <h1>Myasec OS</h1>
-      <p className="intro">
-        Une distribution Arch Linux avec un bureau KDE Plasma 6, pour la cybersécurité, le DevOps et le cloud.
-      </p>
-      <p>
-        La version 0.6 est une alpha. Il n’y a pas encore d’image à télécharger : l’ISO se construit depuis le dépôt
-        et s’essaie dans une machine virtuelle.
-      </p>
-      <p className="actions">
-        <a className="button" href="#obtenir">Essayer en VM</a>
-        <a href={REPO}>Voir le code sur GitHub</a>
-      </p>
-      <Capture src={toolbox} alt="Toolbox ouvert sur le bureau Éclipse" eager>
-        Toolbox sur le bureau Éclipse, capturé en 0.4. La barre du haut a changé depuis, en 0.6.
-      </Capture>
-
-      <h2>Au premier démarrage</h2>
-      <p>
-        Welcome s’ouvre après l’installation. La configuration express tient en cinq écrans. La personnalisée en ajoute
-        cinq : accessibilité, région, réseau, matériel et confidentialité. Les deux fonctionnent hors ligne.
-      </p>
-      <Capture src={welcome} alt="Welcome, configuration personnalisée sélectionnée">
-        Welcome en français, capturé en 0.5.1.
-      </Capture>
-
-      <h2>Essayer Wireshark sans réseau</h2>
-      <p>
-        Dans Toolbox, « Ouvrir » en face de Wireshark charge un fichier d’exemple : trois requêtes ARP synthétiques.
-        Aucune capture réelle ni permission supplémentaire n’est nécessaire.
-      </p>
-      <Capture src={wireshark} alt="Wireshark affichant trois requêtes ARP">
-        Le fichier d’exemple ouvert dans la VM, en 0.4.
-      </Capture>
-
-      <h2>Le bureau</h2>
-      <p>
-        Trois thèmes au choix. Le centre de contrôle s’ouvre avec <kbd>Méta</kbd> <kbd>Maj</kbd> <kbd>C</kbd>,
-        la recherche avec <kbd>Alt</kbd> <kbd>Espace</kbd>.
-      </p>
-      <div className="seg" role="group" aria-label="Capture du bureau">
-        {DESKTOP.map(([name], index) => (
-          <button key={name} aria-pressed={index === view} onClick={() => setView(index)}>{name}</button>
-        ))}
-      </div>
-      <Capture src={shot} alt={`Bureau Myasec : ${label}`}>{label}, capturé en 0.4.</Capture>
-
-      <h2>Revenir en arrière</h2>
-      <p>
-        Sur une installation neuve en 0.6, Recovery crée un point de restauration avant une mise à jour ou un retrait de
-        paquets. Pour restaurer, on démarre sur l’ISO et on choisit un point. Les fichiers personnels restent tels
-        qu’ils sont.
-      </p>
-
-      <h2>Ce qui manque encore</h2>
-      <ul className="plain">
-        <li>Aucune image publiée : il faut construire l’ISO soi-même.</li>
-        <li>Machine virtuelle UEFI x86-64 uniquement, avec Secure Boot désactivé.</li>
-        <li>Ni dual boot, ni chiffrement, ni installation sur un SSD physique.</li>
-        <li>Les points de restauration restent sur le même disque : ils ne remplacent pas une sauvegarde.</li>
-        <li>Les ports publiés par Docker ne passent pas par les règles du pare-feu.</li>
-        <li>Les applications Myasec ne sont traduites qu’en français et en anglais.</li>
-      </ul>
-
-      <h2>Versions</h2>
-      <table>
-        <tbody>
-          {NEWS.map(item => (
-            <tr key={item.version}>
-              <th scope="row">{item.version}</th>
-              <td><a href={item.link}>{item.title}</a></td>
-              <td>{item.date}</td>
-            </tr>
+    <>
+      <section className="opening">
+        <h1>Un bureau Arch Linux pour la sécurité, le DevOps et le cloud</h1>
+        <div className="offer">
+          <p>Myasec OS est une distribution avec KDE Plasma 6. La version 0.6 est une alpha, à essayer dans une machine virtuelle.</p>
+          <p className="actions">
+            <a className="button" href="#obtenir">Essayer en VM</a>
+            <a href={REPO}>Voir le code source</a>
+          </p>
+        </div>
+        <div className="themes" role="group" aria-label="Thème du bureau">
+          {Object.entries(THEMES).map(([key, item]) => (
+            <button key={key} aria-pressed={theme === key} onClick={() => setTheme(key)}>
+              <img src={item.mini} width="176" height="99" alt="" />{item.name}
+            </button>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </div>
+      </section>
+      <Toolbox theme={THEMES[theme]} />
+      <p className="note under">
+        Ceci est Toolbox, l’application qui lance les outils dans Myasec OS. Vous pouvez la parcourir ici ; les logiciels,
+        eux, ne s’ouvrent que dans le système.
+      </p>
+
+      <section className="packages">
+        <h2>71 paquets déjà dans l’image</h2>
+        <dl>
+          {Object.entries(catalog.base).map(([key, list]) => (
+            <div key={key}><dt>{FIELDS[key]}</dt><dd>{list.join(", ")}</dd></div>
+          ))}
+        </dl>
+        <p><a href="#outils">Chercher un paquet ou voir les sept profils à ajouter</a></p>
+      </section>
+
+      <section className="sample">
+        <img src={wireshark} width="768" height="589" loading="lazy" alt="Wireshark ouvert sur trois trames ARP" />
+        <div>
+          <h2>Trois trames ARP pour commencer</h2>
+          <p>
+            Depuis Toolbox, Wireshark s’ouvre sur un fichier d’exemple. Vous apprenez à lire une capture sans réseau, sans
+            droits supplémentaires et sans écouter personne.
+          </p>
+          <p className="note">Capture prise dans la VM, version 0.4.</p>
+        </div>
+      </section>
+
+      <section className="install">
+        <div className="lead">
+          <h2>Votre langue, votre fuseau, votre clavier</h2>
+          <p>
+            L’installeur les demande avant de créer le compte. Le clavier choisi s’applique tout de suite, puis sur l’écran
+            de connexion et dans le bureau.
+          </p>
+        </div>
+        <img src={installer} width="1180" height="760" loading="lazy" alt="Page Emplacement de l’installeur, avec Paris choisi sur la carte du monde" />
+        <p className="note">Aperçu de l’installeur 0.6, affiché hors de la VM.</p>
+      </section>
+
+      <section className="first">
+        <div>
+          <h2>Cinq écrans, ou dix si vous voulez tout régler</h2>
+          <p>
+            Welcome s’ouvre à la première connexion. L’express règle la langue, le clavier, les profils et le thème. La
+            personnalisée ajoute l’accessibilité, la région, le réseau, le matériel et la confidentialité.
+          </p>
+          <p>Fermez la fenêtre quand vous voulez : elle reprend au même endroit la fois suivante.</p>
+          <p className="note">Capture prise dans la VM, version 0.5.1.</p>
+        </div>
+        <img src={welcome} width="926" height="594" loading="lazy" alt="Welcome, choix entre configuration express et personnalisée" />
+      </section>
+
+      <section className="recovery">
+        <h2>Une mise à jour casse le système ? Vous revenez au point d’avant.</h2>
+        <p>
+          Recovery crée un point de restauration avant chaque mise à jour ou retrait de paquets. Pour restaurer, démarrez
+          sur l’ISO et choisissez une date.
+        </p>
+        <dl>
+          <div><dt>Revient en arrière</dt><dd>Le système, le noyau et les paquets</dd></div>
+          <div><dt>Ne bouge pas</dt><dd>Votre dossier personnel</dd></div>
+          <div><dt>Reste disponible</dt><dd>Le système remplacé, gardé comme point supplémentaire</dd></div>
+        </dl>
+        <p className="note">
+          Sur une installation neuve en 0.6. Les points sont sur le même disque : gardez une sauvegarde ailleurs.
+        </p>
+      </section>
+
+      <section className="limits">
+        <h2>Ce qui manque encore</h2>
+        <ul>
+          <li>Aucune image à télécharger : il faut construire l’ISO soi-même.</li>
+          <li>Machine virtuelle UEFI x86-64 uniquement, avec Secure Boot désactivé.</li>
+          <li>Ni dual boot, ni chiffrement, ni installation sur un SSD physique.</li>
+          <li>Les ports publiés par Docker ne passent pas par les règles du pare-feu.</li>
+          <li>Les applications Myasec ne sont traduites qu’en français et en anglais.</li>
+        </ul>
+        <p className="actions"><a className="button" href="#obtenir">Préparer la VM</a></p>
+      </section>
+
+      <section className="versions">
+        <h2>Versions</h2>
+        <ul>
+          {NEWS.map(item => (
+            <li key={item.version}>
+              <a href={item.link}>{item.version}</a><span>{item.title}</span><time>{item.date}</time>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }

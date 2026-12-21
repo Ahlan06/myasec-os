@@ -10,7 +10,7 @@ An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built 
 
 [0.5.1 Alpha build and QEMU screenshots](https://github.com/Ahlan06/myasec-os/actions/runs/50653728456) · [Optional profiles](https://github.com/Ahlan06/myasec-os/actions/runs/50653728440)
 
-[Myasec Welcome](apps/welcome/Main.qml) opens after installation. Press **Ctrl + L** to switch between English and French. Both routes work offline.
+[Myasec Welcome](apps/welcome/main.py) opens after installation. Press **Ctrl + L** to switch between English and French. Both routes work offline.
 
 - **Express setup** takes five screens. Pick the language and keyboard, try the layout, select optional profiles for Toolbox, preview a desktop theme and review your choices.
 - **Custom setup** adds five screens for accessibility, regional formats and time zone, networking, hardware information and privacy.

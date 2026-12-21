@@ -10,13 +10,19 @@ web = here / "web"
 
 def render(config, wallpaper):
     config = {**config, "tools": json.loads((here / "tools.json").read_text())}
-    css = (web / "style.css").read_text()
+    return render_shell(config, wallpaper, (web / "app.js").read_text())
+
+
+def render_shell(config, wallpaper, script, extra_css="", title="Myasec Toolbox"):
+    """Serve the exact same frame, typography and icons to both applications."""
+    css = (web / "style.css").read_text() + extra_css
     if wallpaper:
         png = base64.b64encode(wallpaper.read_bytes()).decode("ascii")
         css += '\n#desktop, .native.fallback #glass {background-image:url("data:image/png;base64,' + png + '")}'
-    js = "\n".join((web / name).read_text() for name in ("icons.js", "app.js"))
+    js = "\n".join([(web / "icons.js").read_text(), (web / "frame.js").read_text(), script])
     channel = '<script src="qrc:///qtwebchannel/qwebchannel.js"></script>' if config["native"] else ""
     return ((web / "index.html").read_text()
+            .replace("Myasec Toolbox", title)
             .replace("/*STYLE*/", css).replace("/*APP*/", js)
             .replace("<!--CHANNEL-->", channel)
             .replace("/*CONFIG*/", json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")))

@@ -222,7 +222,7 @@ shutil.copyfile(mark, greeter / "mark.svg")
 for directory in ("ui", "tour", "welcome"):
     tree = source.parent / "apps" / directory
     for asset in tree.rglob("*"):
-        if asset.is_file() and asset.suffix in {".qml", ".svg", ".png", ".py"}:
+        if asset.is_file() and asset.suffix in {".qml", ".svg", ".png", ".py", ".js", ".css"}:
             copy(asset, share / "myasec" / directory / asset.relative_to(tree))
 copy("../apps/welcome/myasec-welcome.desktop", share / "applications/myasec-welcome.desktop")
 copy("../apps/welcome/first-login.desktop", share / "myasec/welcome/first-login.desktop")

@@ -6,7 +6,7 @@
 
 ## Première connexion
 
-[Myasec Welcome](welcome.md) propose un parcours express et un parcours personnalisé. Tous deux permettent de tester le clavier, de choisir un thème et de préparer des profils pour Toolbox. Le second ajoute les réglages régionaux, l’accessibilité, le réseau détaillé, un aperçu du matériel et la confidentialité. La visite du bureau reste accessible à tout moment. Les deux applications utilisent les composants Qt Quick de Myasec.
+[Myasec Welcome](welcome.md) propose un parcours express et un parcours personnalisé. Tous deux permettent de tester le clavier, de choisir un thème et de préparer des profils pour Toolbox. Le second ajoute les réglages régionaux, l’accessibilité, le réseau détaillé, un aperçu du matériel et la confidentialité. La visite du bureau reste accessible à tout moment. Welcome et Toolbox partagent la même fenêtre Qt WebEngine et les mêmes styles. Myasec Tour utilise Qt Quick.
 
 ## Faire le tour du bureau
 

@@ -8,11 +8,12 @@ import subprocess
 import sys
 
 from PySide6.QtCore import (QLockFile, QLocale, QObject, QProcess, QSettings, QStandardPaths,
-                            QThread, QUrl, Signal, Slot)
-from PySide6.QtGui import QGuiApplication, QIcon
-from PySide6.QtQml import QQmlApplicationEngine
+                            QThread, Signal, Slot)
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import QApplication
 
 from devices import access_points, hardware, keymap
+from view import WelcomeWindow
 from state import ADVANCED, ROUTES, THEMES, checked, preferences, read, save, set_zone, zones
 
 home = Path(__file__).resolve().parent
@@ -166,7 +167,7 @@ def main():
         return 0
     catalog = json.loads((share / "toolbox/toolbox.json").read_text())["profiles"]
     path = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "myasec/welcome.json"
-    app = QGuiApplication(sys.argv)
+    app = QApplication(sys.argv)
     app.setDesktopFileName("myasec-welcome")
     app.setWindowIcon(QIcon.fromTheme("myasec"))
     lock = QLockFile(QStandardPaths.writableLocation(QStandardPaths.RuntimeLocation) + "/myasec-welcome.lock")
@@ -184,13 +185,11 @@ def main():
     elif record.get("remember"):
         start.update({key: record[key] for key in ("mode", "large", "contrast", "remember")})
     backend = Welcome(path, catalog, current, record)
-    engine = QQmlApplicationEngine()
-    engine.setInitialProperties(dict(backend=backend, initial=start, catalog=catalog, preview=live,
-                                     hardware=hardware(), reduceMotion=current["motion"], routes=ROUTES,
-                                     zones=zones(), maps={layout: keymap(layout) for layout in ("us", "fr")}))
-    engine.load(QUrl.fromLocalFile(str(home / "Main.qml")))
-    if not engine.rootObjects():
-        return 1
+    window = WelcomeWindow(backend)
+    window.show()
+    window.populate(dict(initial=start, catalog=catalog, preview=live,
+                         hardware=hardware(), reduceMotion=current["motion"], routes=ROUTES,
+                         zones=zones(), maps={layout: keymap(layout) for layout in ("us", "fr")}))
     return app.exec()
 
 

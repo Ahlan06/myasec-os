@@ -1,12 +1,12 @@
 # Myasec Welcome · 0.5.1 Alpha
 
-![Choix du parcours à la première connexion après installation](screens/welcome-fr.png)
+Welcome reprend la fenêtre et la barre latérale de Toolbox. Sélectionne une étape dans la barre latérale ou utilise les boutons **Retour** et **Continuer**.
 
 Myasec Welcome s’ouvre à la première connexion au bureau Plasma **après installation**. Les deux parcours fonctionnent hors ligne. Utilise **Ctrl + L** pour passer de l’anglais au français pendant la configuration.
 
 ## Essayer depuis l’ISO
 
-Dans la session Live, appuie sur **Alt + Espace** et cherche **Myasec Welcome**. La mention **Aperçu** apparaît en haut de la fenêtre. Tu peux aller jusqu’au récapitulatif sans enregistrer tes choix. Les réglages de KDE que tu ouvres séparément agissent sur la session en cours.
+Dans la session Live, appuie sur **Alt + Espace** et cherche **Myasec Welcome**. La mention **Aperçu Live** apparaît en bas de la fenêtre. Tu peux aller jusqu’au récapitulatif sans enregistrer tes choix. Les réglages de KDE que tu ouvres séparément agissent sur la session en cours.
 
 ## Configuration express
 
@@ -30,7 +30,7 @@ Ce parcours comprend les cinq étapes précédentes et cinq écrans supplémenta
 - **Votre ordinateur** indique le type d’environnement, le processeur, la mémoire, l’espace libre et la carte graphique. Tu peux ouvrir les réglages d’affichage de KDE.
 - **Confidentialité** te laisse conserver une copie locale de tes choix après validation. Par défaut, le fichier de reprise ne garde que la mention « terminé ».
 
-![Recherche du fuseau Europe/Paris et formats français](screens/welcome-region-fr.png)
+La recherche de la barre d’outils permet de retrouver une étape par son nom.
 
 ## Quitter ou reprendre
 

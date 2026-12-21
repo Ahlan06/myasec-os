@@ -10,7 +10,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 os.environ["QT_QUICK_BACKEND"] = "software"
 
 from PySide6.QtCore import QSettings, QTimer
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtWidgets import QApplication
 
 project = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(project / "apps/welcome"))
@@ -90,7 +90,7 @@ def check(root):
     (root / "toolbox").mkdir()
     (root / "toolbox/toolbox.json").write_text(json.dumps(dict(profiles=catalog)))
     with patch.object(welcome, "share", root), patch.object(welcome, "live", False), \
-         patch.object(welcome, "QGuiApplication", return_value=app), \
+         patch.object(welcome, "QApplication", return_value=app), \
          patch.object(welcome, "QStandardPaths") as paths, \
          patch.dict(os.environ, XDG_STATE_HOME=str(root / "state")), \
          patch.object(sys, "argv", ["welcome", "--autostart"]), \
@@ -102,6 +102,6 @@ def check(root):
 
 
 if __name__ == "__main__":
-    app = QGuiApplication(sys.argv[:1])
+    app = QApplication(sys.argv[:1])
     with tempfile.TemporaryDirectory() as tmp:
         check(Path(tmp))

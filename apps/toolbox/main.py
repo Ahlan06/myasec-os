@@ -1,17 +1,13 @@
 """Myasec Toolbox. A self-contained web view with narrow, fixed native actions."""
-import ctypes
 import json
 from pathlib import Path
 import subprocess
 import sys
 
-from PySide6.QtCore import QEvent, QObject, QLocale, QSettings, Qt, QUrl, Signal, Slot
+from PySide6.QtCore import QEvent, QLocale, QSettings, QUrl, Signal, Slot
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
-from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
-from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWebChannel import QWebChannel
-from shiboken6 import getCppPointer
+from shell import AppWindow, WindowActions
 
 from catalog import load, resolve
 from frontend import render
@@ -47,13 +43,11 @@ actions = {
 }
 
 
-class Toolbox(QObject):
-    maximized = Signal(bool)
+class Toolbox(WindowActions):
     updated = Signal("QVariantMap")
 
     def __init__(self, view):
         super().__init__(view)
-        self.view = view
         self.data = load(home / "toolbox.json")
         self.sizes = json.loads((home / "sizes.json").read_text())
         self.settings = QSettings("Myasec", "Toolbox")
@@ -66,29 +60,6 @@ class Toolbox(QObject):
         self.loaded = True
         self.maximized.emit(self.view.isMaximized())
         print("Myasec Toolbox ready", flush=True)
-
-    @Slot(str)
-    def windowAction(self, command):
-        if command == "close":
-            self.view.close()
-        elif command == "minimize":
-            self.view.showMinimized()
-        elif command == "maximize":
-            self.view.showNormal() if self.view.isMaximized() else self.view.showMaximized()
-        elif command == "move":
-            self.view.windowHandle().startSystemMove()
-
-    @Slot(int, int)
-    def resizeEdge(self, x, y):
-        if self.view.isMaximized() or x not in (-1, 0, 1) or y not in (-1, 0, 1):
-            return
-        edges = Qt.Edge(0)
-        if x:
-            edges |= Qt.LeftEdge if x < 0 else Qt.RightEdge
-        if y:
-            edges |= Qt.TopEdge if y < 0 else Qt.BottomEdge
-        if edges:
-            self.view.windowHandle().startSystemResize(edges)
 
     @Slot(str, result=bool)
     def launch(self, name):
@@ -131,36 +102,11 @@ class Toolbox(QObject):
                                          str(home / "install.py"), *sorted(self.choices)])
 
 
-class LocalPage(QWebEnginePage):
-    def acceptNavigationRequest(self, url, kind, is_main_frame):
-        # setHtml uses a data URL. Never transfer the bridge to another document.
-        return is_main_frame and url.scheme() == "data" and self.url().isEmpty()
-
-    def createWindow(self, kind):
-        return None
-
-
-class Window(QWebEngineView):
+class Window(AppWindow):
     def __init__(self):
-        super().__init__()
-        self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
-        self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setWindowTitle("Myasec Toolbox")
-        self.setMinimumSize(740, 475)
-        self.resize(948, 614)
-        self.setContextMenuPolicy(Qt.NoContextMenu)
-        self.setAcceptDrops(False)
+        super().__init__("Myasec Toolbox")
         self.backend = Toolbox(self)
-        self.channel = QWebChannel(self)
-        self.channel.registerObject("toolbox", self.backend)
-        self.profile = QWebEngineProfile(QApplication.instance())
-        self.document = page = LocalPage(self.profile, self)
-        page.setWebChannel(self.channel)
-        page.setBackgroundColor(Qt.transparent)
-        for attribute in ("LocalContentCanAccessFileUrls", "LocalContentCanAccessRemoteUrls",
-                          "JavascriptCanOpenWindows", "LocalStorageEnabled", "PluginsEnabled"):
-            page.settings().setAttribute(getattr(QWebEngineSettings.WebAttribute, attribute), False)
-        self.setPage(page)
+        self.bind(toolbox=self.backend)
 
     def changeEvent(self, event):
         super().changeEvent(event)
@@ -170,28 +116,8 @@ class Window(QWebEngineView):
             if event.type() == QEvent.ActivationChange and self.isActiveWindow():
                 self.backend.updated.emit(self.backend.refresh())
 
-    def blur(self):
-        path = home / "blur.so"
-        if not path.exists():
-            return False
-        self.effects = ctypes.CDLL(str(path))
-        self.effects.myasecBlur.argtypes = [ctypes.c_void_p]
-        self.effects.myasecBlur.restype = ctypes.c_bool
-        return self.effects.myasecBlur(getCppPointer(self.windowHandle())[0])
-
     def populate(self, profiles=False):
-        dark = self.palette().window().color().lightnessF() < 0.5
-        blur = self.blur()
-        wallpaper = None
-        if not blur:
-            # Software-rendered Plasma cannot always blur the surface below a window.
-            name = "Eclipse" if dark else "Azur"
-            if not dark and (home.parent / "Aurore-preview.png").exists():
-                result = subprocess.run(["kreadconfig6", "--file", "kdeglobals", "--group", "General",
-                                         "--key", "ColorScheme"], capture_output=True, text=True)
-                if result.stdout.strip() == "MyasecAurore":
-                    name = "Aurore"
-            wallpaper = home.parent / (name + "-preview.png")
+        dark, blur, wallpaper = self.appearance()
         config = dict(native=True, live=live, groups=self.backend.data, dark=dark, blur=blur,
                       page="profiles" if profiles else "cyber", status=self.backend.refresh(),
                       favorites=self.backend.settings.value("favorites", [], type=list) or [],

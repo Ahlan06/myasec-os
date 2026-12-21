@@ -1,0 +1,65 @@
+/* All window, navigation, typography and list styling comes from Toolbox. */
+#side h2 { margin-top:12px }
+#side #tour { margin-top:8px!important }
+#view .field + .description,#view .rows + .description { margin-top:10px }
+#tour { flex-shrink:0 }
+#side .badge svg { width:13px;height:13px;stroke-width:2.2 }
+#mode button { font-size:12px;font-weight:550 }
+#view .row { text-align:left;justify-content:flex-start;width:100%;white-space:normal }
+#view .row:focus-visible { outline-offset:-2px }
+.copy { min-width:0 }
+.copy b,.value { overflow-wrap:anywhere }
+.value { color:var(--sub);text-align:right;max-width:60%;font-size:13px }
+#view .copy small { color:var(--sub) }
+.select { margin:0;width:17px;height:17px;border-radius:50%;border:1px solid var(--secondary);flex:none;display:grid;place-items:center }
+.select.multi { border-radius:5px }
+[aria-pressed=true] .select { color:white;border:none;background:var(--blue) }
+.select svg { width:13px;height:13px;stroke-width:2.6 }
+#view .row[aria-pressed=true] .symbol { color:var(--blue) }
+#view .row[aria-pressed=true] .copy b { color:var(--text) }
+#view .row[aria-pressed] { border-radius:6px }
+#view .row[aria-pressed]:hover { background:none }
+#view .row[aria-pressed]:hover .copy b { text-decoration:underline;text-underline-offset:3px }
+.toggle { height:21px;width:36px;border-radius:16px;background:#8888909c;display:flex;align-items:center;padding:2px;flex:none }
+.toggle:before { content:"";width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 3px #0005;transition:transform .15s }
+[aria-pressed=true] .toggle { background:var(--blue) }
+[aria-pressed=true] .toggle:before { transform:translateX(15px) }
+#view .field { font:inherit;font-size:13px;width:100%;background:var(--item);border:1px solid var(--line);border-radius:8px;padding:8px 11px }
+.field:focus { outline:2px solid var(--blue) }
+#view .field::placeholder { color:var(--sub) }
+#view .options { display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end }
+.options .open[aria-pressed=true] { color:white;background:var(--blue) }
+#view .themes { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px }
+.themes button { border-radius:12px;padding:9px;background:var(--item);border:1px solid var(--line);flex-direction:column;gap:9px }
+.themes img { width:100%;border-radius:6px }
+.themes button[aria-pressed=true] { outline:2px solid var(--blue);outline-offset:-2px }
+#view .themes+button { margin-top:12px }
+#view.compact .row { min-height:51px }
+#view #cities { margin-top:8px;max-height:140px;overflow:auto;scrollbar-width:thin;padding:4px }
+#cities button { display:flex;justify-content:flex-start;gap:6px;width:100%;height:32px;text-align:left;padding:0 10px }
+#cities button[aria-pressed=true] { background:var(--blue);color:white }
+#cities small { display:block;padding:8px;color:var(--sub) }
+footer { height:54px;gap:10px }
+footer .open,footer .primary { min-height:28px;min-width:80px }
+#session { color:var(--sub);margin-right:5px }
+#session.error { color:var(--text);font-weight:550;max-width:52% }
+#view .link { display:inline-flex;gap:6px;color:var(--sub);line-height:20px;margin-top:8px;padding:3px }
+#view .link svg { height:14px;width:14px }
+.large #view :is(.copy b,h2,.field,.value,.open,.link,.profile,.description),.large #side button { font-size:15px }
+.large #view .copy small,.large footer { font-size:14px }
+.contrast { --sub:var(--text);--secondary:var(--text);--line:#858589;--shine:#c0c0c6;--tint:var(--raised);--layer:var(--raised) }
+.reduced * { transition:none!important;animation:none!important }
+@media (max-width:720px) {
+  #frame:not(.hidden-side) #side { left:10px;top:50px;border-radius:10px;border:1px solid var(--line) }
+  #side button { flex-shrink:0 }
+  #header { z-index:2 }
+  #view .row { gap:8px }
+  footer { padding:0 14px }
+}
+@media (max-height:575px) {
+  #side h2 { margin:8px 10px 4px }
+  #side button { height:30px }
+  #view section+section { margin-top:12px }
+  #view .row { min-height:48px }
+  #view #cities { max-height:107px }
+}

@@ -299,7 +299,10 @@ with tempfile.TemporaryDirectory() as name:
                 verify("! running", "custom-closed")
             else:
                 time.sleep(9)
-                verify("""! running && grep -q '"status": "done"' "$state" && grep -Fxq 'LayoutList=fr' ~/.config/kxkbrc && grep -Fxq 'LANG=fr_FR.UTF-8' ~/.config/plasma-localerc && grep -Fxq 'LookAndFeelPackage=org.myasec.azur.desktop' ~/.config/kdeglobals""", "preferences")
+                # KConfig drops a user entry equal to the system default, such as the
+                # installer's keyboard. Read the effective value, not the user's file.
+                verify("""test "$(kreadconfig6 --file kxkbrc --group Layout --key LayoutList)" = fr""", "preferences-keyboard")
+                verify("""! running && grep -q '"status": "done"' "$state" && grep -Fxq 'LANG=fr_FR.UTF-8' ~/.config/plasma-localerc && grep -Fxq 'LookAndFeelPackage=org.myasec.azur.desktop' ~/.config/kdeglobals""", "preferences")
                 verify(r"""tr '\0' '\n' < /proc/$(pgrep -u "$UID" -xo plasmashell)/environ | grep -Fxq 'LANG=fr_FR.UTF-8'""", "french-session")
                 verify(r"""tr '\0' '\n' < /proc/$(pgrep -u "$UID" -xo plasmashell)/environ | grep -Fxq 'TZ=Europe/Paris' && grep -Fxq 'LC_TIME=fr_FR.UTF-8' ~/.config/plasma-localerc && grep -Fxq 'AnimationDurationFactor=0' ~/.config/kdeglobals""", "time-motion")
                 capture(qmp, "setup-finished")

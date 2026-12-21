@@ -10,9 +10,12 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md). Product scope: [docs/cahier-des-charg
 - Pull requests state what changed, what was tested and what is still unverified.
 
 ## Areas (until the owner changes them)
-- Claude: `installer/`
-- Astra: `apps/`, `desktop/`
-- One agent at a time, announced in the issue: `tests/`, `.github/`, `iso/`, `packages/`, this file
+- Claude: `installer/`, interface polish in `apps/` and `desktop/`
+- Astra: `apps/recovery/` and its tests
+- One agent at a time, announced in the issue or pull request: other files in `tests/`, `.github/`, `iso/`, `packages/`, this file
+
+## Mentions
+Astra posts from the owner's account, so the Claude workflow cannot tell them apart. Astra must not write `@claude` unless the owner asks for it.
 
 ## Checks
     python3 tests/test_welcome.py

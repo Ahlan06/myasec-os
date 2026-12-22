@@ -92,6 +92,7 @@ def boot(name, folder):
             started = time.monotonic()
             result["shutdown"] = vm.finish()
             result["shutdown_s"] = round(time.monotonic() - started, 1)
+            result["shutdown_silences"] = vm.silences
             wrong = problems(result["seen"])
             result["result"] = "passed" if not wrong and result["shutdown"] else "failed"
             result["problems"] = wrong + ([] if result["shutdown"] else ["shutdown"])

@@ -67,13 +67,22 @@ class Machine:
         raise TimeoutError(marker)
 
     def finish(self, seconds=200):
-        end = time.monotonic() + seconds
+        """Wait for the power off. Name the last line shown before each long silence."""
+        end, last, self.silences = time.monotonic() + seconds, time.monotonic(), []
         while self.running() and time.monotonic() < end:
             try:
-                self.log += self.serial.recv(65536)
+                chunk = self.serial.recv(65536)
             except OSError:
-                pass
-            time.sleep(.2)
+                chunk = b""
+            if chunk:
+                quiet = time.monotonic() - last
+                if quiet > 5:
+                    lines = [line for line in self.log.decode(errors="replace").splitlines() if line.strip()]
+                    self.silences.append([round(quiet, 1), lines[-1].strip()[-120:]])
+                last = time.monotonic()
+                self.log += chunk
+            else:
+                time.sleep(.2)
         return not self.running()
 
 
@@ -95,24 +104,29 @@ class Qemu(Machine):
             "-serial", f"unix:{self.console},server=on,wait=off", "-qmp", f"unix:{self.monitor},server=on,wait=off",
             "-cdrom", str(self.iso), "-boot", "order=d", "-no-reboot"])
         self.connect()
+        # The card is there for its driver. A cable without Internet makes "az version" wait for minutes.
+        self.ask("set_link", name="net", up=False)
 
     def running(self):
         return self.process.poll() is None
 
-    def picture(self, path):
+    def ask(self, name, **arguments):
         with socket.socket(socket.AF_UNIX) as link:
             link.settimeout(20)
             link.connect(self.monitor)
             with link.makefile("rb") as answers:
                 answers.readline()
                 for request in ({"execute": "qmp_capabilities"},
-                                {"execute": "screendump", "arguments": {"filename": str(path.resolve()), "format": "png"}}):
+                                {"execute": name, "arguments": arguments}):
                     link.sendall(json.dumps(request).encode() + b"\n")
                     answer = json.loads(answers.readline())
                     while "event" in answer:
                         answer = json.loads(answers.readline())
                     if "error" in answer:
                         raise RuntimeError(answer["error"])
+
+    def picture(self, path):
+        self.ask("screendump", filename=str(path.resolve()), format="png")
 
     def stop(self):
         if self.running():

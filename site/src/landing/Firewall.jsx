@@ -1,14 +1,16 @@
 import { useRef } from "react";
+import { useT } from "../i18n.jsx";
 import { motion, useInView, useReducedMotion } from "motion/react";
 
 const TRIES = [["SSH", 22], ["HTTP", 80], ["SMB", 445], ["VNC", 5900]];
 
 export default function Firewall() {
   const ref = useRef(null);
+  const t = useT();
   const visible = useInView(ref);
   const still = useReducedMotion();
   return (
-    <div className="firewall" ref={ref} role="img" aria-label="Quatre connexions entrantes arrêtées par le pare-feu">
+    <div className="firewall" ref={ref} role="img" aria-label={t("Four incoming connections stopped by the firewall", "Quatre connexions entrantes arrêtées par le pare-feu")}>
       {TRIES.map(([name, port], index) => (
         <div key={port}>
           <span>{name}<small>{port}</small></span>

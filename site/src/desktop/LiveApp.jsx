@@ -12,6 +12,7 @@ import tools from "../../../apps/toolbox/tools.json";
 import groups from "../../../packages/toolbox.json";
 import bridge from "./bridge.js?raw";
 import { THEMES } from "../data/themes.js";
+import { useLanguage } from "../i18n.jsx";
 
 // The three applications of the OS, assembled like apps/toolbox/frontend.py does.
 // bridge.js stands in for the Python side, with sample data.
@@ -20,17 +21,17 @@ const absolute = url => String(new URL(url, document.baseURI));
 const zones = () => Intl.supportedValuesOf?.("timeZone") ?? ["Europe/Paris", "Europe/London", "UTC"];
 
 const APPS = {
-  outils: () => ({
+  outils: (theme, french) => ({
     script: `${toolbox}\nuseSiteWindow();`,
     config: {
-      native: false, french: true, live: true, page: "cyber", groups, tools,
+      native: false, french, live: true, page: "cyber", groups, tools,
       status: { selected: [], complete: [], missing: [], sizes: [0, 0] }
     }
   }),
-  welcome: theme => ({
+  welcome: (theme, french) => ({
     script: welcome, style: welcomeStyle,
     config: {
-      initial: { mode: "express", page: "mode", french: true, keyboard: "fr", theme, profiles: [],
+      initial: { mode: "express", page: "mode", french, keyboard: french ? "fr" : "us", theme, profiles: [],
         large: false, contrast: false, motion: false, zone: "", region: "", remember: false },
       // Same steps as ROUTES in apps/welcome/state.py.
       routes: {
@@ -42,7 +43,7 @@ const APPS = {
       previews: Object.fromEntries(["Eclipse", "Azur", "Aurore"].map(key => [key, absolute(THEMES[key].mini)]))
     }
   }),
-  recovery: () => ({ script: recovery, style: recoveryStyle, config: { live: false, french: true } })
+  recovery: (theme, french) => ({ script: recovery, style: recoveryStyle, config: { live: false, french } })
 };
 
 // The site draws the window, its shadow and the glass. The application fills it.
@@ -53,8 +54,8 @@ html, body, #frame { background:transparent }
 @media (max-width:720px) { #frame:not(.hidden-side) #side { inset:54px auto 0 0 } }
 `;
 
-function build(id, theme) {
-  const { script, style = "", config } = APPS[id](theme);
+function build(id, theme, french) {
+  const { script, style = "", config } = APPS[id](theme, french);
   const origin = location.protocol === "file:" ? "file:" : location.origin;
   const parts = {
     "/*STYLE*/": shellStyle + style + FILL,
@@ -68,11 +69,21 @@ function build(id, theme) {
 
 export default function LiveApp({ id, title, theme, site }) {
   const ref = useRef(null);
-  const [html] = useState(() => build(id, theme));
+  const { lang } = useLanguage();
+  const [html] = useState(() => build(id, theme, lang === "fr"));
   const { dark } = THEMES[theme];
 
   const paint = () => ref.current?.contentDocument?.documentElement?.classList.toggle("light", !dark);
   useEffect(() => { paint(); }, [dark]);
+
+  // Each application has its own switch: use it, so nothing typed or chosen is lost.
+  const speak = () => {
+    const page = ref.current?.contentDocument;
+    if (!page?.getElementById("nav")?.childElementCount || page.documentElement.lang === lang) return;
+    if (id === "outils") ref.current.contentWindow.toggleLanguage();
+    else page.getElementById(lang === "fr" ? "grid" : "list").click();
+  };
+  useEffect(() => { speak(); }, [lang]);
 
   const load = () => {
     paint();

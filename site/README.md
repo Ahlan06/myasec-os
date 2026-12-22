@@ -28,3 +28,7 @@ Site de présentation en React (Vite), avec Motion (Framer Motion) et la police 
 Toolbox, Welcome et Recovery sont chargés depuis `../apps/*/web`, sans copie. `src/desktop/bridge.js` répond à la place de Python avec des données d'exemple. Une modification de ces applications change donc le site.
 
 Couleurs, verre et police reprennent `../apps/toolbox/web/style.css`. L'image de l'installeur est un aperçu hors VM (Calamares 3.3.5).
+
+## Langues
+
+Le site est en anglais par défaut, avec un choix EN / FR dans la barre du haut. Chaque texte s'écrit `t("English", "Français")`, comme dans les applications (`src/i18n.jsx`).

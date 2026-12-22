@@ -8,14 +8,16 @@ import { useWindows } from "./useWindows.js";
 import "./desktop.css";
 import { DOCS, NEWS } from "../data/content.js";
 import { THEMES } from "../data/themes.js";
+import { useLanguage } from "../i18n.jsx";
 import About from "../windows/About.jsx";
 import Install, { STEPS } from "../windows/Install.jsx";
 import { Appearance, Community, Docs, News } from "../windows/Pages.jsx";
 import Side from "../windows/Side.jsx";
 
 const TITLES = {
-  accueil: "À propos de Myasec OS", outils: "Toolbox", welcome: "Welcome", recovery: "Recovery", apparence: "Apparence",
-  obtenir: "Installer Myasec OS", actualites: "Versions", documentation: "Documentation", communaute: "Communauté"
+  accueil: ["About Myasec OS", "À propos de Myasec OS"], outils: ["Toolbox", "Toolbox"], welcome: ["Welcome", "Welcome"],
+  recovery: ["Recovery", "Recovery"], apparence: ["Appearance", "Apparence"], obtenir: ["Install Myasec OS", "Installer Myasec OS"],
+  actualites: ["Releases", "Versions"], documentation: ["Documentation", "Documentation"], communaute: ["Community", "Communauté"]
 };
 const SIZES = {
   accueil: [470, 486], outils: [928, 594], welcome: [928, 594], recovery: [928, 594], apparence: [680, 270],
@@ -23,17 +25,21 @@ const SIZES = {
 };
 const LIVE = ["outils", "welcome", "recovery"];
 const DOCK = ["accueil", "outils", "welcome", "recovery", "apparence", "obtenir", "actualites", "documentation"]
-  .map(id => [id, { accueil: "Myasec OS", obtenir: "Installer" }[id] ?? TITLES[id]]);
-const LINKS = [["obtenir", "Obtenir"], ["outils", "Outils"], ["actualites", "Actualités"], ["documentation", "Documentation"], ["communaute", "Communauté"]];
+  .map(id => [id, { accueil: ["Myasec OS", "Myasec OS"], obtenir: ["Install", "Installer"] }[id] ?? TITLES[id]]);
+const LINKS = [
+  ["obtenir", ["Get it", "Obtenir"]], ["outils", ["Tools", "Outils"]], ["actualites", ["Releases", "Versions"]],
+  ["documentation", ["Documentation", "Documentation"]], ["communaute", ["Community", "Communauté"]]
+];
 
 // "Bureau" is the address of the desktop itself.
 const route = () => (location.hash.slice(1) in TITLES ? location.hash.slice(1) : "accueil");
 
 export default function Desktop({ theme, setTheme }) {
-  const [notice, setNotice] = useState("");
+  const { t, lang } = useLanguage();
+  const [notice, setNotice] = useState(false);
   const [step, setStep] = useState(STEPS[0][0]);
   const [version, setVersion] = useState(NEWS[0].version);
-  const [group, setGroup] = useState(DOCS[0][0]);
+  const [group, setGroup] = useState(DOCS[0].id);
   const { list, front, open, close, change, move, resize } = useWindows(SIZES, route());
   const current = useRef(list);
   current.current = list;
@@ -52,14 +58,14 @@ export default function Desktop({ theme, setTheme }) {
 
   // The address follows the window in front, so a page can be shared.
   useEffect(() => {
-    document.title = !front || front === "accueil" ? "Bureau · Myasec OS" : `${TITLES[front]} · Myasec OS`;
+    document.title = !front || front === "accueil" ? `${t("Desktop", "Bureau")} · Myasec OS` : `${t(...TITLES[front])} · Myasec OS`;
     const hash = !front || front === "accueil" ? "#bureau" : `#${front}`;
     if (location.hash !== hash) history.replaceState(null, "", hash);
-  }, [front]);
+  }, [front, lang]);
 
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(""), 4000);
+    const timer = setTimeout(() => setNotice(false), 4000);
     return () => clearTimeout(timer);
   }, [notice]);
 
@@ -80,13 +86,13 @@ export default function Desktop({ theme, setTheme }) {
   }, []);
 
   const sites = useMemo(() => Object.fromEntries(LIVE.map(id => [id, {
-    action: (...args) => act(id, ...args), focus: () => open(id), open, notify: setNotice, theme: setTheme
+    action: (...args) => act(id, ...args), focus: () => open(id), open, notify: () => setNotice(true), theme: setTheme
   }])), []);
 
   const side = {
-    obtenir: <Side title="Étapes" items={STEPS} value={step} choose={setStep} />,
-    actualites: <Side items={NEWS.map(item => [item.version, item.version, item.date])} value={version} choose={setVersion} />,
-    documentation: <Side title="Guides" items={DOCS.map(([title]) => [title, title])} value={group} choose={setGroup} />
+    obtenir: <Side title={t("Steps", "Étapes")} items={STEPS.map(([key, name]) => [key, t(...name)])} value={step} choose={setStep} />,
+    actualites: <Side items={NEWS.map(item => [item.version, item.version, t(...item.date)])} value={version} choose={setVersion} />,
+    documentation: <Side title="Guides" items={DOCS.map(item => [item.id, t(...item.title)])} value={group} choose={setGroup} />
   };
   const body = {
     accueil: <About open={open} />,
@@ -107,16 +113,16 @@ export default function Desktop({ theme, setTheme }) {
         {stable.map(item => {
           const live = LIVE.includes(item.id);
           return (
-            <Window key={item.id} item={item} title={TITLES[item.id]} front={item.id === front} z={list.indexOf(item) + 1}
+            <Window key={item.id} item={item} title={t(...TITLES[item.id])} front={item.id === front} z={list.indexOf(item) + 1}
               side={side[item.id]} bar={item.id !== "accueil"} live={live} focus={() => open(item.id)}
               action={(...args) => act(item.id, ...args)}>
-              {live ? <LiveApp id={item.id} title={TITLES[item.id]} theme={theme} site={sites[item.id]} /> : body[item.id]}
+              {live ? <LiveApp id={item.id} title={t(...TITLES[item.id])} theme={theme} site={sites[item.id]} /> : body[item.id]}
             </Window>
           );
         })}
       </main>
       <Dock apps={DOCK} running={list.map(item => item.id)} open={open} />
-      <div className="notice" role="status">{notice && <p>{notice}</p>}</div>
+      <div className="notice" role="status">{notice && <p>{t("This app opens in Myasec OS.", "Cette application s’ouvre dans Myasec OS.")}</p>}</div>
     </>
   );
 }

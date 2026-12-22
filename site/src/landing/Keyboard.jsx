@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
+import { useLanguage } from "../i18n.jsx";
 import { EASE, Segments } from "./motion.jsx";
 
 const LAYOUTS = {
@@ -9,7 +10,9 @@ const LAYOUTS = {
 const MOVED = "AQZWM";
 
 export default function Keyboard() {
-  const [layout, setLayout] = useState("fr");
+  const { t, lang } = useLanguage();
+  const [chosen, setLayout] = useState(null);
+  const layout = chosen ?? (lang === "fr" ? "fr" : "us");
   return (
     <div className="keyboard">
       <div className="keys" aria-hidden="true">
@@ -25,7 +28,7 @@ export default function Keyboard() {
           </div>
         ))}
       </div>
-      <Segments id="layout" label="Disposition du clavier" items={[["fr", "Français"], ["us", "Américain"]]} value={layout} choose={setLayout} />
+      <Segments id="layout" label={t("Keyboard layout", "Disposition du clavier")} items={[["us", t("US", "Américain")], ["fr", t("French", "Français")]]} value={layout} choose={setLayout} />
     </div>
   );
 }

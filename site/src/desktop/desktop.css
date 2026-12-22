@@ -33,6 +33,9 @@ body.busy { user-select:none }
 .menubar :focus-visible { outline-color:#fff; outline-offset:-2px }
 .menubar .brand { display:flex; align-items:center; gap:8px; font-weight:700 }
 .logo { width:17px; height:17px }
+.menubar .language { margin-left:auto; margin-right:14px }
+.menubar .language button { padding:0 6px; line-height:22px; opacity:.8 }
+.menubar .language [aria-pressed=true] { background:#ffffff2e; opacity:1 }
 .menubar time { font-variant-numeric:tabular-nums; white-space:nowrap }
 .burger { display:none }
 
@@ -105,6 +108,7 @@ body.busy { user-select:none }
 .foot span { flex:1 }
 .foot button { font-size:14px; padding:4px 16px }
 .files { flex:1; overflow:auto; padding:24px 18px; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:18px 8px; align-content:start }
+.files .wide { grid-column:1 / -1; padding:0 8px }
 .files a { display:flex; flex-direction:column; align-items:center; text-align:center; padding:12px 8px; border-radius:10px; color:var(--text); text-decoration:none; height:100% }
 .files a:hover { background:var(--press) }
 .files a:hover b { text-decoration:underline }
@@ -148,6 +152,8 @@ body.busy { user-select:none }
   .menubar { height:44px; font-size:16px; padding:0 8px }
   .menubar nav { flex:1; justify-content:space-between }
   .menubar time { display:none }
+  .menubar .language { order:-1; position:absolute; right:88px; margin:0 }
+  .menubar .language button { line-height:32px; min-width:38px }
   .menubar a { line-height:36px }
   .burger { display:block; height:36px; padding:0 12px; border-radius:6px; font-weight:500 }
   .menubar ul { display:none; position:absolute; right:8px; top:48px; width:220px; padding:6px; border-radius:14px; color:var(--text); background:var(--solid); text-shadow:none; box-shadow:0 0 0 .5px #0005, 0 18px 50px #0007 }

@@ -48,8 +48,10 @@
   window.QWebChannel = function (transport, ready) {
     setTimeout(() => ready({ objects: { controls, welcome, recovery } }));
   };
-  // Toolbox has its own browser preview: only its window buttons need the site.
+  // Toolbox has its own browser preview: the site handles its window buttons and opens its tools.
   window.useSiteWindow = () => {
+    const explain = window.openTool;
+    window.openTool = name => { if (!site().tool?.(name)) explain(name); };
     window.windowCommand = controls.windowAction;
     window.bindFrame(controls);
     for (const id of ["header", "toolbar"]) {

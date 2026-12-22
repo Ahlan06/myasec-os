@@ -1,0 +1,73 @@
+/* The tools that run in the site's Toolbox. Colours come from desktop.css. */
+.main:has(> .shark, > .web, > .kate, > .term) { background:var(--layer) }
+.tools { flex:none; display:flex; align-items:center; gap:8px; padding:9px 12px; border-bottom:1px solid var(--line) }
+.field { min-width:0; height:34px; padding:0 11px; border-radius:8px; font:inherit; font-size:14px; color:var(--text); background:var(--item); border:1px solid var(--line) }
+.tools input.field { flex:1 }
+select.field { max-width:170px; padding-right:4px } select.field option { color:#1d1d1f; background:#fff }
+.dark select.field option { color:#fff; background:#2a2a2e }
+.field:focus { outline:2px solid var(--blue); outline-offset:-1px }
+.field.wrong { background:color-mix(in srgb, #e5484d 18%, var(--item)) }
+.tools .button, .tools .primary { flex:none; padding:5px 14px; font-size:14px }
+.primary:disabled, .button:disabled { opacity:.45 }
+.link { color:var(--link); text-decoration:underline; text-underline-offset:.2em; text-align:left; cursor:pointer }
+.code, .hex, .term, .kate textarea, .word { font-family:ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace }
+.after { display:flex; flex-wrap:wrap; gap:10px }
+.error { padding:8px 16px; color:#fff; background:#b3262b }
+
+.term { flex:1; min-height:0; display:flex; flex-direction:column; font-size:13.5px; line-height:1.5; color:#e8eaf0; background:#14161d; --link:#8cc6ff }
+.screen { flex:1; min-height:0; overflow:auto; padding:14px 16px; cursor:text }
+.hello { font-family:var(--system); color:#a9b0bf; max-width:62ch; margin-bottom:10px }
+.screen pre { font:inherit; white-space:pre-wrap; overflow-wrap:anywhere; padding-bottom:8px; color:#cfd4df }
+.screen .bad { color:#ffb3a7 }
+.prompt { font-weight:600; color:#7fd49a; white-space:nowrap } .prompt i { font-style:normal; color:#8cc6ff }
+.ask { display:flex; gap:8px; align-items:baseline } .ask input { flex:1; min-width:0; outline:none; caret-color:#7fd49a }
+.ask.busy { opacity:.4 }
+.try { flex:none; display:flex; gap:6px; padding:9px 12px; overflow-x:auto; border-top:1px solid #ffffff1f; scrollbar-width:none }
+.try button { flex:none; padding:4px 11px; border-radius:7px; background:#ffffff17; font-size:12.5px } .try button:hover { background:#ffffff2b } .try button:disabled { opacity:.5 }
+
+.shark { flex:1; min-height:0; display:flex; flex-direction:column }
+.case { flex:none; display:flex; align-items:center; gap:14px 24px; padding:12px 16px; border-bottom:1px solid var(--line); font-size:14.5px; line-height:1.4 }
+.case > div:first-child { flex:1; min-width:0 } .case p + p { margin-top:4px }
+.case .learn { color:var(--sub) }
+.case form { flex:none; display:grid; grid-template-columns:170px auto auto; gap:6px 8px; align-items:center } .case form span { grid-column:1 / -1; font-size:13px }
+.case .button, .case .primary { padding:5px 14px; font-size:14px }
+.packets { flex:1 1 160px; min-height:120px; overflow:auto }
+.packets table { border-collapse:collapse; width:100%; font-size:13px; line-height:23px; font-variant-numeric:tabular-nums }
+.packets th { position:sticky; top:0; text-align:left; font-weight:560; background:var(--solid); box-shadow:0 1px var(--line) }
+.packets th, .packets td { padding:0 10px; white-space:nowrap } .packets td:last-child { width:100% }
+.packets tr { --kind:transparent; background:color-mix(in srgb, var(--kind) 17%, transparent); cursor:default; outline-offset:-2px }
+.packets [data-kind=ARP] { --kind:#d79b21 } .packets [data-kind=DNS] { --kind:#2f8fe8 } .packets [data-kind=HTTP] { --kind:#3fae55 } .packets [data-kind=TCP] { --kind:#8a7fe0 } .packets [data-kind=TLS] { --kind:#8a7fe0 } .packets [data-kind=RST] { --kind:#e5484d }
+.packets tbody tr:hover { background:color-mix(in srgb, var(--kind) 30%, transparent) }
+.packets tbody tr[aria-selected=true] { background:var(--act); color:#fff }
+.none { padding:26px 16px; color:var(--sub) }
+.detail { flex:1 1 150px; min-height:130px; display:grid; grid-template-columns:1fr auto; border-top:1px solid var(--line); font-size:13px }
+.layers, .hex { overflow:auto; padding:8px 14px } .hex { border-left:1px solid var(--line); font-size:12px; line-height:1.55 }
+.layers summary { font-weight:560; padding:2px 0 } .layers button { display:block; width:100%; text-align:left; padding:1px 0 1px 16px; border-radius:5px; overflow-wrap:anywhere }
+.layers button span { white-space:pre-wrap; color:var(--sub) } .layers button:hover { background:var(--press) } .layers button[aria-pressed=true] { background:color-mix(in srgb, var(--blue) 26%, transparent) }
+.hex div { display:flex; gap:14px } .hex i { font-style:normal; color:var(--sub) } .hex b { display:inline-block; width:2.7ch; text-align:center; font-weight:400 } .hex .ascii b { width:1ch } .hex span { white-space:pre } .hex > div > span:nth-child(2) { width:43.2ch }
+.hex .on { background:var(--act); color:#fff }
+.foot .note { flex:none }
+
+.web { flex:1; min-height:0; display:flex; flex-direction:column } .web iframe { flex:1; min-height:0; height:auto; background:#fff; color-scheme:light }
+.arrows { display:flex } .arrows button { width:32px; height:32px; display:grid; place-items:center; border-radius:7px } .arrows button:hover:enabled { background:var(--press) } .arrows button:disabled { opacity:.35 } .arrows svg { width:18px; height:18px }
+.start ul { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 }
+.results ol { display:grid; gap:16px; margin-top:16px } .results li button { font-size:17px; font-weight:560 } .results li p { color:var(--sub); max-width:70ch; margin-top:2px }
+
+.word { display:block; min-height:60px; padding:16px 18px; border-radius:10px; font-size:19px; line-height:27px; overflow-wrap:anywhere; background:var(--item); border:1px solid var(--line); user-select:all }
+.keys { display:grid; gap:18px; align-content:start } .line { display:flex; align-items:center; gap:14px } .line meter, .line input { flex:1; accent-color:var(--act) } .line b { min-width:2ch; font-variant-numeric:tabular-nums }
+.sets { display:flex; flex-wrap:wrap; gap:8px 22px } .sets input { accent-color:var(--act) }
+.drop { padding:26px; border-radius:12px; border:1.5px dashed color-mix(in srgb, var(--text) 28%, transparent) } .drop.over { background:var(--press); border-color:var(--blue) } .drop h2 { overflow-wrap:anywhere } .drop p { max-width:46ch; margin-bottom:16px }
+.found { font-size:16px } .meta .rows { margin-top:14px } .meta dd { text-align:right; overflow-wrap:anywhere; min-width:0 } .meta dt { flex:none }
+.kate { flex:1; min-height:0; display:flex; flex-direction:column } .kate textarea { flex:1; min-height:0; resize:none; border:0; outline:none; padding:16px 18px; font-size:14px; line-height:1.6; color:var(--text); background:none; tab-size:2 }
+
+.night { background:linear-gradient(#3a3f4d, #14161d) } .shore { background:linear-gradient(#42b8e8, #1267b8) } .globe { background:linear-gradient(#5b8cff, #3a3fd1) }
+
+@media (max-width:760px) {
+  .field, .ask input, .kate textarea { font-size:16px }
+  .tools { flex-wrap:wrap } .tools input.field { flex:1 1 160px } .shark .tools input.field { flex-basis:calc(100% - 90px) } .shark .tools select { flex:1 1 40%; max-width:none }
+  .web .tools { flex-wrap:nowrap } .web .tools .button { font-size:0; width:36px; padding:0; height:34px; display:grid; place-items:center } .web .tools .button::before { content:"↗"; font-size:18px }
+  .case { flex-direction:column; align-items:stretch } .case form { grid-template-columns:1fr auto auto }
+  .detail { grid-template-columns:1fr } .hex { display:none } .foot .note { display:none }
+  .packets th:nth-child(2), .packets td:nth-child(2), .packets th:nth-child(6), .packets td:nth-child(6) { display:none }
+  .drop { padding:20px 18px }
+}

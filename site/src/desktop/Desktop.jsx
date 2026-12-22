@@ -13,18 +13,27 @@ import About from "../windows/About.jsx";
 import Install, { STEPS } from "../windows/Install.jsx";
 import { Appearance, Community, Docs, News } from "../windows/Pages.jsx";
 import Side from "../windows/Side.jsx";
+import Internet from "../lab/Internet.jsx";
+import { Kate, Metadata, Passwords } from "../lab/Small.jsx";
+import Terminal from "../lab/Terminal.jsx";
+import Wireshark from "../lab/Wireshark.jsx";
+import { send, TOOLS } from "../lab/tools.js";
+import "../lab/lab.css";
 
 const TITLES = {
   accueil: ["About Myasec OS", "À propos de Myasec OS"], outils: ["Toolbox", "Toolbox"], welcome: ["Welcome", "Welcome"],
   recovery: ["Recovery", "Recovery"], apparence: ["Appearance", "Apparence"], obtenir: ["Install Myasec OS", "Installer Myasec OS"],
-  actualites: ["Releases", "Versions"], documentation: ["Documentation", "Documentation"], communaute: ["Community", "Communauté"]
+  actualites: ["Releases", "Versions"], documentation: ["Documentation", "Documentation"], communaute: ["Community", "Communauté"],
+  terminal: ["Terminal", "Terminal"], internet: ["Internet", "Internet"], wireshark: ["Wireshark", "Wireshark"],
+  exiftool: ["File metadata", "Métadonnées"], keepassxc: ["Password generator", "Générateur de mots de passe"], kate: ["Kate", "Kate"]
 };
 const SIZES = {
   accueil: [470, 486], outils: [928, 594], welcome: [928, 594], recovery: [928, 594], apparence: [680, 270],
-  obtenir: [820, 580], actualites: [800, 440], documentation: [800, 470], communaute: [540, 380]
+  obtenir: [820, 580], actualites: [800, 440], documentation: [800, 470], communaute: [540, 380],
+  terminal: [820, 500], internet: [1000, 640], wireshark: [1060, 660], exiftool: [640, 600], keepassxc: [520, 470], kate: [760, 520]
 };
 const LIVE = ["outils", "welcome", "recovery"];
-const DOCK = ["accueil", "outils", "welcome", "recovery", "apparence", "obtenir", "actualites", "documentation"]
+const DOCK = ["accueil", "outils", "terminal", "internet", "wireshark", "welcome", "recovery", "apparence", "obtenir", "actualites", "documentation"]
   .map(id => [id, { accueil: ["Myasec OS", "Myasec OS"], obtenir: ["Install", "Installer"] }[id] ?? TITLES[id]]);
 const LINKS = [
   ["obtenir", ["Get it", "Obtenir"]], ["outils", ["Tools", "Outils"]], ["actualites", ["Releases", "Versions"]],
@@ -84,8 +93,12 @@ export default function Desktop({ theme, setTheme }) {
       () => document.body.classList.remove("busy"));
   }, []);
 
+  // Open a window with something to do in it.
+  const run = useCallback((id, what) => { if (what) send(id, what); open(id); }, []);
+  const tool = useCallback(name => { if (Object.hasOwn(TOOLS, name)) run(...TOOLS[name]); return Object.hasOwn(TOOLS, name); }, []);
+
   const sites = useMemo(() => Object.fromEntries(LIVE.map(id => [id, {
-    action: (...args) => act(id, ...args), focus: () => open(id), open, notify: () => setNotice(true), theme: setTheme
+    action: (...args) => act(id, ...args), focus: () => open(id), open, tool, notify: () => setNotice(true), theme: setTheme
   }])), []);
 
   const side = {
@@ -99,7 +112,13 @@ export default function Desktop({ theme, setTheme }) {
     obtenir: <Install step={step} choose={setStep} />,
     actualites: <News version={version} />,
     documentation: <Docs group={group} />,
-    communaute: <Community />
+    communaute: <Community />,
+    terminal: <Terminal run={run} close={() => close("terminal")} />,
+    internet: <Internet />,
+    wireshark: <Wireshark run={run} />,
+    exiftool: <Metadata run={run} />,
+    keepassxc: <Passwords />,
+    kate: <Kate />
   };
   // Keep the DOM order stable: moving a frame in the page would reload it.
   const stable = [...list].sort((a, b) => (a.id < b.id ? -1 : 1));

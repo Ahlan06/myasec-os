@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'astra/**']
-    paths: ['iso/**', 'desktop/**', 'apps/**', 'packages/**', 'installer/**', 'tests/*.py', '.github/workflows/alpha.yml']
+    paths: ['iso/**', 'desktop/**', 'apps/**', 'packages/**', 'installer/**', 'tests/*.py', 'tests/prepare-*.sh', '.github/workflows/alpha.yml']
 permissions:
   contents: read
 jobs:
@@ -16,9 +16,7 @@ jobs:
           persist-credentials: false
       - name: Validate offline packages and combined profiles
         run: |
-          python3 tests/test_recovery.py
-          python3 tests/test_welcome.py
-          python3 tests/test_toolbox.py
+          python3 -m unittest discover -s tests -p 'test_*.py'
           python3 apps/toolbox/frontend.py out/Myasec-Toolbox.html
       - uses: actions/cache/restore@v4
         id: calcache
@@ -69,13 +67,14 @@ jobs:
           (cd out && sha256sum -c SHA256SUMS)
           if test -c /dev/kvm; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
 
-      - name: Prepare signed Arch LTS kernel on separate read-only test media
+      - name: Prepare signed Arch kernels and update repositories on read-only test media
         run: |
           mkdir -p build/a08
-          docker run --rm -v "$PWD/tests:/tests:ro" -v "$PWD/build/a08:/fixture" -w /fixture archlinux:base bash -ec '
+          docker run --rm -v "$PWD/tests:/tests:ro" -v "$PWD/build/a08:/fixture" \
+            -v "$PWD/out/packages.txt:/iso-packages:ro" -w /fixture archlinux:base bash -ec '
             pacman -Syu --noconfirm archlinux-keyring libisoburn
             bash /tests/prepare-recovery-kernel.sh'
-      - name: Verify Calamares, both Welcome routes and kernel rollback on a disposable QEMU disk
+      - name: Verify Calamares, Welcome, kernel rollback and Pacman guards on a disposable QEMU disk
         run: python3 tests/install.py
       - name: Verify Myasec Tour, Toolbox, three themes and two offline Plasma boots
         run: python3 tests/boot.py

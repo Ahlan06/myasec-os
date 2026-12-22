@@ -145,6 +145,11 @@
 .land .versions a { color:var(--ink); font-weight:500 }
 .land .last { padding-bottom:160px }
 .land .last h2 { margin-bottom:32px; max-width:13em; font-size:clamp(40px, 5.6vw, 80px) }
+/* Drops pass behind the words. "difference" turns each letter to the opposite colour where a drop is. */
+.land .fluid { position:relative; isolation:isolate; margin-top:150px; min-height:min(720px, 84vh); padding-block:60px; display:flex; flex-direction:column; justify-content:center; background:var(--paper); touch-action:pan-y; user-select:none }
+.land .fluid canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-1 }
+.land .fluid h2, .land .fluid .actions a:not(.cta) { color:#fff; mix-blend-mode:difference }
+.land .fluid .dim { color:inherit }
 .land footer { background:var(--fog); padding:32px var(--edge) 44px; font-size:14px; color:var(--text) }
 .land footer p { max-width:52em } .land footer p + p { margin-top:10px }
 .land footer a { display:inline-block; margin-right:24px; font-size:15px; line-height:36px }
@@ -186,5 +191,6 @@
   .land .versions li { grid-template-columns:1fr auto; gap:2px 16px }
   .land .versions li a { grid-column:1 / -1; grid-row:2 }
   .land .last { padding-bottom:110px }
+  .land .fluid { margin-top:100px; padding-block:60px; min-height:560px }
 }
 @media (prefers-reduced-transparency:reduce) { .land .top.scrolled { background:var(--paper); backdrop-filter:none } }

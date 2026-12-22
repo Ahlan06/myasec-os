@@ -29,6 +29,10 @@ Toolbox, Welcome et Recovery sont chargés depuis `../apps/*/web`, sans copie. `
 
 Couleurs, verre et police reprennent `../apps/toolbox/web/style.css`. L'image de l'installeur est un aperçu hors VM (Calamares 3.3.5).
 
+## La section fluide
+
+`src/fluid/` : des gouttes qui fusionnent, derrière la fin de la page d'accueil. WebGL sans bibliothèque. L'image devient moins fine si l'ordinateur ralentit, s'arrête hors de l'écran et reste fixe si le système demande moins d'animations.
+
 ## La page Télécharger
 
 Adresse `#telecharger`, dans `src/download/`. Pour une nouvelle version, modifier seulement `src/data/release.js` : adresse, taille et empreinte du fichier. Les réglages par ordinateur sont dans `src/data/computers.js` ; n'y écrire comme testé que ce qui l'a été.

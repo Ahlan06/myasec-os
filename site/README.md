@@ -29,6 +29,10 @@ Toolbox, Welcome et Recovery sont chargés depuis `../apps/*/web`, sans copie. `
 
 Couleurs, verre et police reprennent `../apps/toolbox/web/style.css`. L'image de l'installeur est un aperçu hors VM (Calamares 3.3.5).
 
+## Le fond
+
+`src/veil/` : un voile de lumière très lent derrière l'accueil et la page Télécharger, dessiné au tiers de la définition et 30 fois par seconde. Fixe si le système demande moins d'animations.
+
 ## La section fluide
 
 `src/fluid/` : des gouttes qui fusionnent, derrière la fin de la page d'accueil. WebGL sans bibliothèque. L'image devient moins fine si l'ordinateur ralentit, s'arrête hors de l'écran et reste fixe si le système demande moins d'animations.

@@ -25,9 +25,9 @@ function kind(key) {
 }
 function explain(code) {
   const errors = {
-    disk:t("Attach a single Myasec 0.6 virtual disk, then refresh.","Connectez un seul disque virtuel Myasec 0.6, puis actualisez."),
+    disk:t("Attach a single Myasec OS virtual disk, then refresh.","Connectez un seul disque virtuel Myasec OS, puis actualisez."),
     mounted:t("Eject mounted disk partitions in Dolphin, then refresh.","Démontez les partitions du disque dans Dolphin, puis actualisez."),
-    layout:t("A Myasec 0.6 installation with separate home and recovery volumes is required.","Une installation Myasec 0.6 avec des volumes distincts pour les fichiers personnels et la restauration est nécessaire."),
+    layout:t("A Myasec OS installation with separate home and recovery volumes is required.","Une installation Myasec OS avec des volumes distincts pour les fichiers personnels et la restauration est nécessaire."),
     space:t("Free at least 2 GiB and try again.","Libérez au moins 2 Gio avant de réessayer."),
     authorization:t("Administrator approval is required.","Une autorisation administrateur est nécessaire."),
     kernel:live ? t("No matching kernel and module index in this point. Choose another point.","Ce point ne contient pas de noyau avec un index de modules correspondant. Choisissez un autre point.") :
@@ -41,7 +41,7 @@ function explain(code) {
 }
 function instructions() {
   return group(t("Restore from the live ISO","Restaurer depuis l’ISO Live"),
-    row("disk",t("Boot the Myasec 0.6 ISO","Démarrer sur l’ISO Myasec 0.6"),t("Leave only the installed virtual disk attached.","Gardez uniquement le disque virtuel installé."))+
+    row("disk",t("Boot the Myasec OS live ISO","Démarrer sur l’ISO Live de Myasec OS"),t("Leave only the installed virtual disk attached.","Gardez uniquement le disque virtuel installé."))+
     row("history",t("Open Myasec Recovery","Ouvrir Myasec Recovery"),t("Select a point and confirm the system restore.","Sélectionnez un point et confirmez la restauration."))+
     row("repeat",t("Boot from disk","Démarrer sur le disque"),t("Shut down, remove the ISO and start the VM again.","Éteignez la VM, retirez l’ISO et rallumez la VM.")))+
     group(t("What changes","Ce qui change"),
@@ -83,7 +83,7 @@ function render() {
   $("searchbar").hidden=page!=="points"||Boolean(data.restored);
   $("query").placeholder=t("Search","Rechercher");
   $("view").innerHTML=page==="guide"?instructions():history();
-  $("session").textContent="Myasec OS · 0.6 Alpha";
+  $("session").textContent="Myasec OS · 0.6.1 Alpha";
   $("count").textContent=live?t("Live ISO","ISO Live"):t("Installed system","Système installé");
   $("sidebar-toggle").title=t("Toggle sidebar","Afficher ou masquer la barre latérale");
   document.querySelectorAll("[data-window]").forEach((el,i)=>el.title=fr?["Fermer","Réduire","Agrandir"][i]:["Close","Minimize","Maximize"][i]);

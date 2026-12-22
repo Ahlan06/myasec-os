@@ -46,9 +46,8 @@ export default function Desktop({ theme, setTheme }) {
 
   useEffect(() => {
     document.documentElement.classList.add("desktop");
-    return () => document.documentElement.classList.remove("desktop", "dark");
+    return () => document.documentElement.classList.remove("desktop");
   }, []);
-  useEffect(() => { document.documentElement.classList.toggle("dark", THEMES[theme].dark); }, [theme]);
 
   useEffect(() => {
     const change = () => location.hash.slice(1) in TITLES && open(route());

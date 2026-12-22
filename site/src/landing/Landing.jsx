@@ -5,6 +5,7 @@ import { THEMES } from "../data/themes.js";
 import map from "../assets/carte.webp";
 import { Logo } from "../desktop/icons.jsx";
 import { LanguageSwitch, useT } from "../i18n.jsx";
+import { ThemeToggle } from "../theme.jsx";
 import Firewall from "./Firewall.jsx";
 import Keyboard from "./Keyboard.jsx";
 import { EASE, Parallax, Reveal, Segments } from "./motion.jsx";
@@ -32,10 +33,21 @@ function Header() {
       <nav aria-label={t("Main navigation", "Navigation principale")}>
         <a className="name" href="#presentation" onClick={go("presentation")}><Logo />Myasec OS</a>
         <ul>{SECTIONS.map(([id, label]) => <li key={id}><a href={`#${id}`} onClick={go(id)}>{t(...label)}</a></li>)}</ul>
-        <LanguageSwitch />
-        <a className="cta small" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a>
+        <div className="prefs"><LanguageSwitch /><ThemeToggle /></div>
+        <a className="cta small" href="#outils"><span>{t("Try ", "Tester le ")}</span>Toolbox</a>
       </nav>
     </header>
+  );
+}
+
+// Wallpapers fade into each other.
+function Wall({ theme }) {
+  return (
+    <AnimatePresence initial={false}>
+      <motion.div key={theme} className="layer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0.99 }} transition={{ duration: 0.7, ease: EASE }}>
+        <Parallax by={46} className="wall" style={{ backgroundImage: `url("${THEMES[theme].wallpaper}")` }} />
+      </motion.div>
+    </AnimatePresence>
   );
 }
 
@@ -53,8 +65,8 @@ export default function Landing({ theme, setTheme }) {
               <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#obtenir">{t("Install in a VM", "Installer en VM")}</a></p>
             </Reveal>
             <Reveal className="stage" delay={0.16}>
-              <Parallax by={46} className="wall" style={{ backgroundImage: `url("${THEMES.Azur.wallpaper}")` }} />
-              <Preview id="outils" title={t("Toolbox and its cybersecurity tools", "Toolbox, avec ses outils de cybersécurité")} theme="Azur" />
+              <Wall theme={theme} />
+              <Preview id="outils" title={t("Toolbox and its cybersecurity tools", "Toolbox, avec ses outils de cybersécurité")} theme={theme} />
               <a className="cover" href="#outils"><span>{t("Open Toolbox", "Ouvrir le Toolbox")}</span></a>
             </Reveal>
           </section>
@@ -93,11 +105,7 @@ export default function Landing({ theme, setTheme }) {
               <Segments id="theme" label={t("Desktop theme", "Thème du bureau")} items={Object.entries(THEMES).map(([key, item]) => [key, item.name])} value={theme} choose={setTheme} />
             </div>
             <Reveal className="stage low">
-              <AnimatePresence initial={false}>
-                <motion.div key={theme} className="layer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0.99 }} transition={{ duration: 0.7, ease: EASE }}>
-                  <Parallax by={46} className="wall" style={{ backgroundImage: `url("${THEMES[theme].wallpaper}")` }} />
-                </motion.div>
-              </AnimatePresence>
+              <Wall theme={theme} />
               <Preview id="recovery" title={t("Recovery and its list of restore points", "Recovery, avec sa liste de points de restauration")} theme={theme} />
             </Reveal>
           </section>

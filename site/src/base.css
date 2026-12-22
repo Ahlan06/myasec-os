@@ -11,3 +11,9 @@ p { text-wrap:pretty }
 .language button { min-width:34px; padding:3px 6px; border-radius:7px; font-size:14px; line-height:20px; font-weight:500; opacity:.62; cursor:pointer }
 .language button:hover { opacity:1 }
 .language button[aria-pressed=true] { opacity:1; font-weight:650; background:color-mix(in srgb, currentColor 11%, transparent) }
+.prefs { display:flex; flex:none; align-items:center; gap:6px }
+.mode { width:34px; height:30px; display:grid; place-items:center; border-radius:7px; cursor:pointer }
+.mode:hover { background:color-mix(in srgb, currentColor 11%, transparent) }
+.mode svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; animation:turn .4s cubic-bezier(.22, 1, .36, 1) }
+@keyframes turn { from { rotate:-60deg; opacity:0 } }
+@media (prefers-reduced-motion:reduce) { .mode svg { animation:none } }

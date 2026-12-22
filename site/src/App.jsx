@@ -1,23 +1,16 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { THEMES } from "./data/themes.js";
 import Landing from "./landing/Landing.jsx";
+import { useTheme } from "./theme.jsx";
 
 const Desktop = lazy(() => import("./desktop/Desktop.jsx"));
 const DESKTOP = ["bureau", "accueil", "outils", "welcome", "recovery", "apparence", "obtenir", "actualites", "documentation", "communaute"];
 
 const onDesktop = () => DESKTOP.includes(location.hash.slice(1));
-const savedTheme = () => {
-  try { return THEMES[localStorage.getItem("theme")] ? localStorage.getItem("theme") : "Azur"; } catch { return "Azur"; }
-};
 
 export default function App() {
   const [desktop, setDesktop] = useState(onDesktop);
-  const [theme, setTheme] = useState(savedTheme);
+  const { theme, setTheme } = useTheme();
   const scroll = useRef(0);
-
-  useEffect(() => {
-    try { localStorage.setItem("theme", theme); } catch { /* Private browsing: the choice lasts for this visit. */ }
-  }, [theme]);
 
   useEffect(() => {
     const keep = () => { if (!onDesktop()) scroll.current = scrollY; };

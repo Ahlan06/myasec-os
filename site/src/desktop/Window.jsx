@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
+import { useT } from "../i18n.jsx";
 import { Icon } from "./icons.jsx";
 
-const LIGHTS = [["close", "Fermer"], ["minimize", "Réduire"], ["maximize", "Agrandir"]];
+const LIGHTS = [["close", "Close", "Fermer"], ["minimize", "Minimize", "Réduire"], ["maximize", "Zoom", "Agrandir"]];
 const EDGES = [[0, -1, "n"], [1, 0, "e"], [0, 1, "s"], [-1, 0, "w"], [1, -1, "ne"], [1, 1, "se"], [-1, 1, "sw"], [-1, -1, "nw"]];
 
 export default function Window({ item, title, front, z, action, focus, side, bar = true, live, children }) {
   const ref = useRef(null);
+  const t = useT();
   useEffect(() => { if (front && !live) ref.current.focus({ preventScroll: true }); }, [front]);
 
   const free = event => event.button === 0 && !event.target.closest("button, a, input");
@@ -15,8 +17,8 @@ export default function Window({ item, title, front, z, action, focus, side, bar
   };
   const lights = (
     <div className="lights">
-      {LIGHTS.map(([command, label]) => (
-        <button key={command} className={command} title={label} aria-label={label} onClick={() => action(command)}><Icon name={command} /></button>
+      {LIGHTS.map(([command, ...label]) => (
+        <button key={command} className={command} title={t(...label)} aria-label={t(...label)} onClick={() => action(command)}><Icon name={command} /></button>
       ))}
     </div>
   );

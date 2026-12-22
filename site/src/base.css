@@ -6,3 +6,8 @@ ul, ol { list-style:none }
 img, svg, iframe { display:block }
 h1, h2, h3 { text-wrap:balance }
 p { text-wrap:pretty }
+
+.language { display:flex; flex:none; gap:2px }
+.language button { min-width:34px; padding:3px 6px; border-radius:7px; font-size:14px; line-height:20px; font-weight:500; opacity:.62; cursor:pointer }
+.language button:hover { opacity:1 }
+.language button[aria-pressed=true] { opacity:1; font-weight:650; background:color-mix(in srgb, currentColor 11%, transparent) }

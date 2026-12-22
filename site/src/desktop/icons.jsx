@@ -1,5 +1,6 @@
 import source from "../../../apps/toolbox/web/icons.js?raw";
 import { THEMES } from "../data/themes.js";
+import { useT } from "../i18n.jsx";
 
 // The stroke icons drawn for the OS, read from its own file.
 const paths = Object.fromEntries([...source.matchAll(/(\w+):\s*"([^"]+)"/g)].map(m => [m[1], m[2]]));
@@ -40,10 +41,12 @@ const Thirds = () => (
   </span>
 );
 
+const Hello = () => <b>{useT()("Hello", "Salut")}</b>;
+
 export const APP_ICONS = {
   accueil: <span className="tile ink"><Logo /></span>,
   outils: <span className="tile blue"><Icon name="workspace" /></span>,
-  welcome: <span className="tile sky"><b>Salut</b></span>,
+  welcome: <span className="tile sky"><Hello /></span>,
   recovery: <span className="tile green"><Clock /></span>,
   apparence: <span className="tile"><Thirds /></span>,
   obtenir: <span className="tile steel"><Drive /></span>,

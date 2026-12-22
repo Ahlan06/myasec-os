@@ -26,7 +26,7 @@
     },
     launch: (key, done) => {
       if (key === "profiles") site().open("outils");
-      else site().notify("Cette application s’ouvre dans Myasec OS.");
+      else site().notify();
       done(true);
     }
   };

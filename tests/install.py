@@ -13,7 +13,7 @@ import network
 import recovery
 import security
 import updates
-from boot import capture, firmware, iso, kvm_available, out
+from boot import capture, firmware, iso, kvm_available, live_console, out
 
 
 def azerty(key):
@@ -173,7 +173,7 @@ with tempfile.TemporaryDirectory() as name:
         disk.truncate(40 * 1024**3)
     password = secrets.token_hex(10)
     with guest(tmp, True) as (send, wait, keys, qmp):
-        wait(b"0.6 Alpha | Live console", 450)
+        wait(live_console, 450)
         send(b"until busctl --user status org.kde.plasmashell >/dev/null 2>&1; do sleep 2; done; printf 'GUI:%s\\n' ready\n")
         wait(b"GUI:ready", 300)
         time.sleep(6)

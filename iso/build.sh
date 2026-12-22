@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 [[ $EUID == 0 && $(uname -m) == x86_64 ]] || exit 1
+version=$(cat "$(dirname "$0")/VERSION")
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+title="Myasec OS $version Alpha"
 stage=$(mktemp -d)
 p=$stage/profile
 mkdir -p out
@@ -8,22 +11,24 @@ cp -a /usr/share/archiso/configs/baseline "$p"
 root=$p/airootfs
 rm -rf "$root/etc/systemd" "$root/etc/ssh"
 cp "$(dirname "$0")/packages.x86_64" "$p/packages.x86_64"
-cat >> "$p/profiledef.sh" <<'PROFILE'
+cat >> "$p/profiledef.sh" <<PROFILE
 
 file_permissions["/etc/gshadow"]="0:0:400"
 file_permissions["/usr/lib/myasec-recovery"]="0:0:755"
 file_permissions["/usr/bin/calamares"]="0:0:755"
 file_permissions["/etc/sudoers.d/10-myasec-live"]="0:0:440"
 iso_name=myasec-os
-iso_version=0.6-alpha
-iso_label=MYASEC_060
-iso_application="Myasec OS 0.6 Alpha"
+iso_version=$version-alpha
+iso_label=MYASEC_${version//./}
+iso_application="$title"
 iso_publisher="Myasec OS <https://github.com/Ahlan06/myasec-os>"
 bootmodes=('uefi.systemd-boot')
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=(-comp zstd -Xcompression-level 5)
 PROFILE
-sed -i 's/^title .*/title Myasec OS 0.6 Alpha (x86_64, UEFI)/; /^options /s/$/ copytoram=n console=tty0 console=ttyS0,115200n8/' "$p/efiboot/loader/entries/01-archiso-linux.conf"
+sed -i -e "s/^title .*/title $title (x86_64, UEFI)/" \
+  -e '/^options /s/$/ copytoram=n console=tty0 console=ttyS0,115200n8/' \
+  "$p/efiboot/loader/entries/01-archiso-linux.conf"
 echo myasec-live > "$root/etc/hostname"
 cat > "$root/etc/passwd" <<'USERS'
 root:x:0:0:root:/root:/bin/bash
@@ -50,7 +55,7 @@ cat > "$units/serial-getty@ttyS0.service.d/live.conf" <<'UNIT'
 ExecStart=
 ExecStart=-/usr/bin/agetty --autologin live --noclear %I 115200 linux
 UNIT
-echo "echo 'Myasec OS 0.6 Alpha | Live console'" > "$root/etc/profile.d/myasec.sh"
+echo "echo '$title | Live console'" > "$root/etc/profile.d/myasec.sh"
 bash /src/installer/overlay.sh "$root"
 # Live privilege is restricted to the recovery request parser. The existing
 # live-only sudoers file is removed by Calamares on the installed system.
@@ -84,4 +89,4 @@ pacman -Q --root "$fs" > out/packages.txt
 chroot "$fs" /usr/bin/bash -ec 'for tool in wireshark aws az gcloud; do command -v "$tool"; done'
 grep '^plasma-desktop 6\.' out/packages.txt
 cd out
-sha256sum myasec-os-0.6-alpha-x86_64.iso > SHA256SUMS
+sha256sum "myasec-os-$version-alpha-x86_64.iso" > SHA256SUMS

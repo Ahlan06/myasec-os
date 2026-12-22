@@ -52,7 +52,7 @@ Le [catalogue](../profiles/catalog.md) fixe la sélection fonctionnelle. Les out
 ## 5. Sécurité et restauration
 
 - Aucune télémétrie ni collecte par défaut. Les journaux de diagnostic restent locaux et les secrets sont masqués avant export.
-- Pare-feu actif, connexions entrantes non sollicitées bloquées et serveur SSH arrêté. Activer AppArmor avec des profils testés. Ne pas ajouter automatiquement un utilisateur à un groupe donnant un accès équivalent à root.
+- Pare-feu actif, connexions entrantes non sollicitées bloquées et serveur SSH arrêté. Activer AppArmor avec des profils testés. En 0.6.1, le système installé charge les profils du paquet Arch. Les applications Myasec n’ont pas encore de profil propre. Ne pas ajouter automatiquement un utilisateur à un groupe donnant un accès équivalent à root.
 - Vérifier les signatures des paquets. Avant une mise à jour système, créer un instantané Btrfs et contrôler l’espace disponible. En cas d’échec, suspendre l’opération et proposer une action compréhensible.
 - Permettre de restaurer un état cohérent du système, du noyau et de ses modules même si le bureau ne démarre plus. Isoler les données personnelles du retour arrière. Les instantanés ne remplacent pas une sauvegarde externe.
 - Publier chaque ISO distribuée avec sa somme SHA-256, sa signature, l’empreinte de la clé de vérification et les limites connues. Garder les clés privées hors du dépôt et des images.

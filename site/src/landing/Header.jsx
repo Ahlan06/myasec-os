@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
-import { Logo } from "../desktop/icons.jsx";
 import { LanguageSwitch, useT } from "../i18n.jsx";
+import { Mark } from "../logo/Mark.jsx";
 import { ThemeToggle } from "../theme.jsx";
 
 const SECTIONS = [["outils-inclus", ["Tools", "Outils"]], ["protection", ["Protection", "Protection"]], ["themes", ["Themes", "Thèmes"]]];
@@ -23,7 +23,7 @@ export default function Header({ download = false }) {
   return (
     <header className={scrolled ? "top scrolled" : "top"}>
       <nav aria-label={t("Main navigation", "Navigation principale")}>
-        <a className="name" href="#presentation" onClick={go("presentation")}><Logo />Myasec OS</a>
+        <a className="name" href="#presentation" onClick={go("presentation")}><Mark />Myasec OS</a>
         <ul>
           {SECTIONS.map(([id, label]) => <li key={id}><a href="#presentation" onClick={go(id)}>{t(...label)}</a></li>)}
           <li><a href="#telecharger" aria-current={download ? "page" : undefined}>{t("Download", "Télécharger")}</a></li>

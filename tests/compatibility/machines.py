@@ -146,7 +146,15 @@ class VirtualBox(Machine):
         self.connect()
 
     def running(self):
-        state = manage("showvminfo", self.name, "--machinereadable")
+        for _ in range(20):
+            try:
+                state = manage("showvminfo", self.name, "--machinereadable")
+                break
+            except subprocess.CalledProcessError:
+                # The machine cannot be read while VirtualBox closes it.
+                time.sleep(1)
+        else:
+            raise RuntimeError("VirtualBox no longer answers")
         return any(f'VMState="{word}"' in state for word in ("running", "starting", "stopping"))
 
     def picture(self, path):

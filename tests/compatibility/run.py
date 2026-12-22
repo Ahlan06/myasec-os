@@ -96,7 +96,7 @@ def boot(name, folder):
             result["result"] = "passed" if not wrong and result["shutdown"] else "failed"
             result["problems"] = wrong + ([] if result["shutdown"] else ["shutdown"])
             if result["problems"]:
-                print(vm.log[-6000:].decode(errors="replace"))
+                print(vm.log[-40000:].decode(errors="replace"))
         except Exception as error:
             result.update(result="failed", problems=[f"{type(error).__name__}: {error}"])
             try:

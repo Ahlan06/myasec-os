@@ -193,6 +193,52 @@ class KernelChecks(unittest.TestCase):
                 self.assertIn(clue, fr)
 
 
+class ManualAuthorization(unittest.TestCase):
+    def test_guest_checks_fit_the_console(self):
+        for check in (recovery.FOCUS, recovery.EMPTY, recovery.MANUAL):
+            subprocess.run(["bash", "-n"], input=check, text=True, check=True)
+            sent = []
+            recovery.check_session(sent.append, lambda *args: None, check, "dry-run")
+            self.assertLess(len(sent[0]), 4096)
+
+    def simulate(self, failure=None):
+        calls, commands = [], []
+        def wait(marker, timeout):
+            if marker == failure:
+                raise RuntimeError("guest check failed")
+
+        def keys(*seq):
+            calls.append((seq, recovery.AUTH_IN_PROGRESS))
+
+        def capture(_, name):
+            self.assertFalse(recovery.AUTH_IN_PROGRESS)
+            calls.append(name)
+
+        with patch.object(recovery, "capture", capture), patch.object(recovery.time, "sleep"), \
+                patch.object(recovery, "AUTH_IN_PROGRESS", False):
+            if failure:
+                with self.assertRaises(RuntimeError):
+                    recovery.manual_point(commands.append, wait, keys, "f17a", None)
+                self.assertEqual(recovery.AUTH_IN_PROGRESS, failure == b"A08:manual-readonly")
+            else:
+                recovery.manual_point(commands.append, wait, keys, "f17a", None)
+            self.assertNotIn(b"f17a", b"".join(commands))
+        return calls
+
+    def test_cancel_then_authenticate(self):
+        self.assertEqual(self.simulate(), [
+            (("ctrl-n",), False), "recovery-authorization", (("esc",), False),
+            (("ctrl-n",), False), (("f", "1", "7", "a", "ret"), True), "recovery-manual"])
+
+    def test_no_password_without_focus_or_successful_cancellation(self):
+        for marker in (b"A08:cancel-dialog", b"A08:cancelled", b"A08:empty-after-cancel",
+                       b"A08:password-dialog"):
+            self.assertNotIn((("f", "1", "7", "a", "ret"), True), self.simulate(marker))
+
+    def test_screenshots_stay_disabled_on_failed_authorization(self):
+        self.assertNotIn("recovery-manual", self.simulate(b"A08:manual-readonly"))
+
+
 class KernelRollback(unittest.TestCase):
     def test_release_from_serial(self):
         self.assertEqual(recovery.kernel_release(

@@ -4,7 +4,7 @@ Sur une VM x86-64 UEFI, une installation neuve de la 0.6 crée les trois sous-vo
 
 ## Utilisation sur un système compatible
 
-- Depuis Plasma, lance **Myasec Recovery** avec **Alt + Espace**. Le bouton **Créer un point** demande une autorisation administrateur. Les dates sont affichées en UTC.
+- Depuis Plasma, lance **Myasec Recovery** avec **Alt + Espace**. Clique sur **Créer un point** ou appuie sur **Ctrl + N** dans la liste des points. KDE demande une autorisation administrateur. Si tu annules, la liste se réaffiche sans créer de point. Les dates sont affichées en UTC.
 - Avant une mise à jour ou un retrait de paquets, le crochet Pacman crée un point en lecture seule. La transaction est arrêtée si le point ne peut pas être créé ou si moins de 2 Gio sont disponibles. Ce seuil est une réserve minimale et ne garantit pas la place pour la transaction complète.
 - Pour restaurer, éteins la VM, démarre sur l’ISO 0.6 et laisse le disque installé démonté. Ouvre **Myasec Recovery**, sélectionne un point et vérifie la date et la partition. **Annuler** est le choix par défaut.
 - Après confirmation, éteins la VM, éjecte l’ISO et redémarre sur le disque. Les fichiers de ton dossier personnel restent à leur état actuel. L’ancien système est conservé comme point supplémentaire.

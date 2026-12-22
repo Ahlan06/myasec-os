@@ -8,6 +8,8 @@ import time
 from boot import capture, out
 
 KERNEL_CD = Path("build/a08/kernel.iso")
+# The outer VM failure handler must also suppress screenshots after a failed keypress.
+AUTH_IN_PROGRESS = False
 
 # The native layout must already exist. Never build a substitute during the test.
 # /home survives root rollback and keeps independent evidence across disk boots.
@@ -46,10 +48,6 @@ lts=${packages[0]}
 pacman-key --verify "$lts.sig" "$lts"
 test "$(pacman -Qp "$lts" | cut -d' ' -f1)" = linux-lts
 
-/usr/lib/myasec-recovery manual
-manual=(/.snapshots/*-manual/system)
-test "${#manual[@]}" = 1
-test "$(btrfs property get -ts "${manual[0]}" ro)" = ro=true
 sleep 2
 cd "$(mktemp -d)"
 mkdir -p usr/share/myasec
@@ -163,8 +161,8 @@ def plasma(send, wait):
     time.sleep(6)
 
 
-def event(send, wait, word):
-    expected = "loaded 2" if word == "loaded" else word
+def event(send, wait, word, count=2):
+    expected = f"loaded {count}" if word == "loaded" else word
     command = ("for i in {1..45}; do grep -q 'Recovery " + expected +
                "' /tmp/recovery-test.log 2>/dev/null && break; "
                "grep -q 'Recovery error' /tmp/recovery-test.log 2>/dev/null && break; "
@@ -176,9 +174,88 @@ def event(send, wait, word):
     time.sleep(2)
 
 
-def open_recovery(send, wait):
-    send(b"systemd-run --user /usr/bin/bash -c 'exec python -u /usr/share/myasec/recovery/main.py --fr > /tmp/recovery-test.log 2>&1' || printf 'A08_%s\\n' FAIL\n")
-    event(send, wait, "loaded")
+def open_recovery(send, wait, count=2):
+    send(b"systemd-run --user --unit=a08-recovery /usr/bin/bash -c 'exec python -u /usr/share/myasec/recovery/main.py --fr > /tmp/recovery-test.log 2>&1' || printf 'A08_%s\\n' FAIL\n")
+    event(send, wait, "loaded", count)
+
+
+# Observe the compositor's active *process*, not a translated title or pixels.
+# The transient script only reports a PID. It never simulates or redirects input.
+FOCUS = r"""
+set -euo pipefail
+trap 'echo "KDE authorization check failed at line $LINENO"' ERR
+app=$(systemctl --user show -p MainPID --value a08-recovery.service)
+[[ $app =~ ^[1-9][0-9]*$ ]]
+probe=$(mktemp --suffix=.js)
+name="A08Focus${RANDOM}${RANDOM}"
+scripting() { busctl --user call org.kde.KWin /Scripting org.kde.kwin.Scripting "$@"; }
+trap 'scripting unloadScript s "$name" >/dev/null || true; rm -f "$probe"' EXIT
+for i in {1..30}; do
+    if pgrep -x -P "$app" pkexec >/dev/null; then break; fi
+    sleep 1
+done
+pgrep -x -P "$app" pkexec >/dev/null
+sleep 2
+echo "console.warn('$name=' + (workspace.activeWindow ? workspace.activeWindow.pid : 0));" > "$probe"
+id=$(scripting loadScript ss "$probe" "$name")
+[[ $id =~ ^i\ [0-9]+$ ]]
+busctl --user call org.kde.KWin "/Scripting/Script${id#i }" org.kde.kwin.Script run
+for i in {1..20}; do
+    pid=$(sudo -n journalctl -b -n 250 --no-pager -o cat | sed -n "s/.*$name=\([0-9]*\)$/\1/p")
+    if [[ $pid =~ ^[1-9][0-9]*$ ]]; then break; fi
+    sleep .1
+done
+[[ $pid =~ ^[1-9][0-9]*$ ]]
+exe=$(sudo -n readlink "/proc/$pid/exe")
+test "${exe##*/}" = polkit-kde-authentication-agent-1
+pgrep -x -P "$app" pkexec >/dev/null
+"""
+
+EMPTY = r"""
+set -euo pipefail
+test "$(findmnt -rn -o FSROOT -M /.snapshots)" = /@snapshots
+shopt -s nullglob
+points=(/.snapshots/*)
+test "${#points[@]}" = 0
+"""
+
+MANUAL = r"""
+set -euo pipefail
+shopt -s nullglob
+points=(/.snapshots/*)
+test "${#points[@]}" = 1
+[[ ${points[0]} = *-manual ]]
+test "$(sudo -n btrfs property get -ts "${points[0]}/system" ro)" = ro=true
+"""
+
+
+def check_session(send, wait, body, marker):
+    # Stay in the desktop user's D-Bus session. Never send a password over this channel.
+    encoded = base64.b64encode(gzip.compress(body.encode())).decode()
+    send(("echo " + encoded + " | base64 -d | gzip -d | bash -e && "
+          + "printf 'A08:%s\\n' " + marker + " || printf 'A08_%s\\n' FAIL\n").encode())
+    wait(("A08:" + marker).encode(), 50)
+
+
+def manual_point(send, wait, keys, password, qmp):
+    global AUTH_IN_PROGRESS
+    check_session(send, wait, EMPTY, "empty")
+    open_recovery(send, wait, count=0)
+    keys("ctrl-n")
+    check_session(send, wait, FOCUS, "cancel-dialog")
+    capture(qmp, "recovery-authorization")
+    keys("esc")
+    event(send, wait, "cancelled")
+    check_session(send, wait, EMPTY, "empty-after-cancel")
+    keys("ctrl-n")
+    check_session(send, wait, FOCUS, "password-dialog")
+    AUTH_IN_PROGRESS = True
+    # guest.keys already maps QEMU scancodes for Welcome's French keyboard.
+    keys(*password, "ret")
+    event(send, wait, "loaded", count=1)
+    check_session(send, wait, MANUAL, "manual-readonly")
+    AUTH_IN_PROGRESS = False
+    capture(qmp, "recovery-manual")
 
 
 def screen_sample(qmp, name):
@@ -193,6 +270,7 @@ def screen_sample(qmp, name):
 def exercise(guest, tmp, password):
     with guest(tmp, False, kernel_cd=True) as (send, wait, keys, qmp):
         login(send, wait, keys, password)
+        manual_point(send, wait, keys, password, qmp)
         original = script(send, wait, UPDATE, "updated")
         send(b"sudo -n systemctl poweroff\n")
     with guest(tmp, False) as (send, wait, keys, qmp):
@@ -239,6 +317,7 @@ def exercise(guest, tmp, password):
         "A08 QEMU passed on a new Calamares installation with native Btrfs subvolumes.\n"
         f"Running kernels (uname -r): {original} -> {lts} -> {restored}.\n"
         "Signed linux-lts on a test CD, boot files replaced only in the disposable VM.\n"
-        "Manual and automatic points. Offline local package 1 -> 2 -> 1.\n"
+        "KDE polkit cancelled (zero points), then authorized (one read-only manual point).\n"
+        "Automatic point before offline local package 1 -> 2 -> 1.\n"
         "Restored from live ISO. Disk-only boots, Plasma, boot checksums, modules, Pacman database, "
         "new personal file and preserved previous root verified.\n")

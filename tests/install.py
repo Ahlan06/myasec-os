@@ -144,7 +144,7 @@ printf '\\nWELCOME_%s\\n' END
             if vm.wait(timeout=10) != 0:
                 raise RuntimeError("VM shutdown failed")
         except Exception:
-            if vm.poll() is None and Path(monitor).exists():
+            if vm.poll() is None and Path(monitor).exists() and not recovery.AUTH_IN_PROGRESS:
                 capture(monitor, stage + "-failure")
             raise
         finally:

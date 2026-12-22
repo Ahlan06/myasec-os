@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import time
 
-from boot import capture, out
+from boot import capture, live_console, out
 
 KERNEL_CD = Path("build/a08/kernel.iso")
 # The outer VM failure handler must also suppress screenshots after a failed keypress.
@@ -282,7 +282,7 @@ def exercise(guest, tmp, password):
             raise RuntimeError("The installed Recovery window never appeared")
         send(b"sudo -n systemctl poweroff\n")
     with guest(tmp, True) as (send, wait, keys, qmp):
-        wait(b"0.6 Alpha | Live console", 450)
+        wait(live_console, 450)
         plasma(send, wait)
         # Exercise the fixed sudo path independently from the Qt process.
         send(b"""echo '{"action":"list"}' | sudo -n /usr/lib/myasec-recovery live && printf 'A08:%s\\n' scanned || printf 'A08_%s\\n' FAIL\n""")

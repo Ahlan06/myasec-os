@@ -1,6 +1,6 @@
 # Acceptance matrix
 
-A01, the software-rendered desktop checks and A03 run in GitHub Actions. A08 requires the native Btrfs layout installed by A03. Accelerated 3D and other scenarios remain pending. Record the Git revision, ISO SHA-256, firmware, hypervisor or hardware, RAM, CPU, graphics, network state, locale, observed result and evidence for each run. Mark pass, fail or blocked. Use disposable disks and synthetic data.
+GitHub Actions runs A01, the software-rendered desktop checks, A03, A08, the update and free-space checks, and the isolated portion of A09. A08 requires the native Btrfs layout installed by A03. Accelerated 3D and other scenarios remain pending. Record the Git revision, ISO SHA-256, firmware, hypervisor or hardware, RAM, CPU, graphics, network state, locale, observed result and evidence for each run. Mark pass, fail or blocked. Use disposable disks and synthetic data.
 
 | ID | Setup and action | Pass condition |
 | --- | --- | --- |
@@ -12,11 +12,11 @@ A01, the software-rendered desktop checks and A03 run in GitHub Actions. A08 req
 | A06 | Install with LUKS and test wrong and correct passphrases | Wrong phrase denies access. Correct phrase unlocks the target and boots |
 | A07 | Select overlapping profiles offline, reconnect and interrupt download | Base remains usable. Retry completes without duplicates |
 | A08 | Update, create a personal file, then restore from rescue media | Previous kernel and modules boot together. Personal file survives |
-| A09 | Inspect the installed system on an isolated network, listeners, firewall, AppArmor and outbound traffic | No telemetry, incoming SSH or unrequested heavy services. Network checks are partial. AppArmor must be active, enforce profiles and block a probe |
+| A09 | Inspect listeners, firewall and outbound traffic on an isolated VM. Test AppArmor on the installed system | Detect both temporary loopback ports. Reject SSH, unexpected listeners and unrequested heavy services. AppArmor must enforce profiles and block a probe. Traffic observation is partial |
 | A10 | Repeat standard install in French and English | No terminal needed, correct keyboard and locale persist |
 | A11 | Verify release signature and digest, then change a copy of the image | Authentic artifact passes, altered copy fails |
 
-## Myasec Welcome in 0.6 Alpha
+## Myasec Welcome
 
 Run `python3 tests/test_welcome.py` for journal validation, 0.5 draft migration, mode isolation, regional settings and Wi-Fi parsing. With PySide6, run `python3 tests/ui/welcome.py` for both routes, English and French, compact live preview and standard installed windows. Inspect the images in `out/welcome`. Run `python3 tests/ui/welcome_backend.py` for isolated live, defer, error, retry and Toolbox settings checks. The simulated theme failure is expected.
 
@@ -39,7 +39,7 @@ The guest reserves extents on its separate home subvolume, requires 512 MiB to l
 
 Run `python3 tests/test_updates.py` for the non-privileged tests. Never execute the embedded guest shell code on a host. This tests low space, not disk exhaustion or an interruption during a write.
 
-## Desktop acceptance for 0.6
+## Desktop acceptance
 
 The first live boot switches through Azur, Aurore and Éclipse. Check the theme IDs in the serial log and inspect the three desktop captures plus both GTK selector variants in alpha-evidence. The test queries the effective GTK 3 and GTK 4 settings and verifies the configured Kvantum style. Inspect Dolphin over Konsole for sidebar readability. Verify that a single top panel and a centered dock remain available, the wallpaper follows the selection and no missing widget is visible. The second boot checks the standard VGA fallback. The disk-only test exercises a newly installed user. Memory observations in the serial log are diagnostics, not comparative benchmarks.
 
@@ -48,6 +48,8 @@ The first live boot switches through Azur, Aurore and Éclipse. Check the theme 
 Run `python3 tests/test_network.py` for the non-privileged checks. After A03, the VM runner boots an installed disk overlay with one restricted QEMU user network, no host or Internet routing and no port forwards. A03 and A08 still have no NIC. The overlay is discarded before A08.
 
 The guest must acquire its virtual DHCP lease. After login and 15 idle seconds, check UFW's default incoming deny policy, inactive and disabled SSH and heavy services, and TCP/UDP listeners. Allow loopback except SSH and non-loopback UDP DHCP client ports 68 and 546 only.
+
+The guest binds temporary TCP and UDP sockets on `127.0.0.1` with ports assigned by the kernel. A single `ss -H -lntu` sample must contain both exact endpoints. Both sockets close after sampling. Empty, incomplete or duplicate control results fail A09. The report excludes the controls from service counts. An empty service count is valid only after both controls pass.
 
 The runner requires an observed DHCP request as a positive control. It counts outbound frames from boot to shutdown, without contacting any external service. A temporary capture of up to 58 bytes per frame is outside the artifact directory and removed even on failure. Only aggregated counts go to `alpha-evidence/network.txt`. Traffic counts do not identify telemetry, inspect contents or prove how services behave with Internet access.
 
@@ -75,7 +77,7 @@ The live QEMU test opens Myasec Tour on Éclipse, sends Ctrl+L, navigates throug
 
 The first live boot requires the web channel to initialize for both the main view and the profiles view. The VM switches the language, selects the cloud category and searches for Wireshark across categories. Compare the toolbox, toolbox-fr, toolbox-cloud, toolbox-search and profiles screenshots. Check the real Plasma bar height, the sidebar and the integrated traffic lights. The web preview in alpha-evidence has no native channel. The standalone preview and installed app share the same icons, stylesheet and catalog.
 
-## A08 · Kernel rollback in 0.6 Alpha
+## A08 · Kernel rollback
 
 Run `python3 tests/test_recovery.py` for the non-privileged checks. To run A03 and A08 locally, use a disposable Linux runner with the same ISO, QEMU, OVMF and Docker setup as the [alpha workflow](../.github/workflows/alpha.yml). Run its **Prepare signed Arch kernels and update repositories** step before `python3 tests/install.py`. The preparation container downloads the official Arch package, checks its SHA-256 and signature, then creates `build/a08/kernel.iso` outside the ISO and artifact directories. The guest has no network interface.
 
@@ -84,4 +86,4 @@ Run `python3 tests/test_recovery.py` for the non-privileged checks. To run A03 a
 3. **Only inside the disposable VM**, copy the LTS kernel and initramfs over the normal boot paths. Detach the CD, boot from disk and check the running release and module owner. This exercises a kernel change while keeping GRUB and the EFI partition intact.
 4. Cancel once in the live Recovery app, then restore the automatic point. Boot again without the ISO. Check the original release, boot hashes, modules, Pacman state, personal file and preserved LTS root. Compare the three releases in `alpha-evidence/recovery.txt`.
 
-A temporary KWin script reads the active process ID before each polkit interaction. The test stops unless the KDE authentication agent has focus. QEMU sends the password using the installed French keyboard layout. Failure screenshots are suppressed during authentication, including on error. The KDE agent ends a cancelled request without saying so: pkexec then exits with 127 and `Not authorized`, not 126. `python3 tests/ui/recovery.py` replays both answers without privileges. Never run the guest shell fragments on a host. This test does not exercise a same-package linux upgrade.
+A temporary KWin script reads the active process ID before each polkit interaction. The test stops unless the KDE authentication agent has focus. QEMU sends the password using the installed French keyboard layout. Failure screenshots are suppressed during authentication, including on error. The KDE agent ends a cancelled request without saying so: pkexec then exits with 127 and `Not authorized`, not 126. `python3 tests/ui/recovery.py` replays both answers without privileges. Never run the guest shell fragments on a host. The [separate update test](#061--update-and-free-space-checks) upgrades the linux package itself.

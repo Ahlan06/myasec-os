@@ -1,11 +1,13 @@
 """Non-privileged A09 tests with synthetic headers only."""
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
+from io import StringIO
 from pathlib import Path
 import struct
 import subprocess
 import tempfile
 import unittest
 
+import listeners
 import network
 
 
@@ -27,7 +29,17 @@ def frame(src=68, dest=67, proto=17, ipv6=False, outgoing=True):
 
 
 HEADER = struct.pack("<IHHIIII", 0xa1b2c3d4, 2, 4, 0, 0, network.SNAPLEN, 1)
-OK = b"A09_UFW\r\nA09_UNITS\r\nA09_LEASE\r\nA09_CHECKED\r\n"
+PREFIX = b"A09_UFW\r\nA09_UNITS\r\nA09_LEASE\r\n"
+TCP = "tcp LISTEN 0 1 127.0.0.1:41234 0.0.0.0:*"
+UDP = "udp UNCONN 0 0 127.0.0.1:45678 0.0.0.0:*"
+
+
+def sample(*rows):
+    output = StringIO()
+    with redirect_stdout(output):
+        listeners.report(rows, 41234, 45678)
+        print("A09_CHECKED", len(rows))
+    return PREFIX + output.getvalue().replace("\n", "\r\n").encode()
 
 
 class Network(unittest.TestCase):
@@ -37,16 +49,36 @@ class Network(unittest.TestCase):
         self.assertIn("user,id=a09,restrict=on", args)
         self.assertNotIn("fwd", " ".join(args))
 
+    def test_control_ports(self):
+        self.assertEqual(network.check_sockets(sample(TCP, UDP)), {})
+        for rows in ((), (TCP,), (UDP,), (TCP, TCP, UDP), (TCP, UDP, UDP),
+                     (TCP.replace("41234", "41235"), UDP),
+                     (TCP, UDP.replace("127.0.0.1", "127.0.0.2"))):
+            with self.subTest(rows=rows), self.assertRaisesRegex(RuntimeError, "loopback control"):
+                network.check_sockets(sample(*rows))
+
     def test_listeners(self):
-        self.assertEqual(network.check_sockets(OK + b"A09_SOCKET udp bound 68\r\n"
-                                               b"A09_SOCKET tcp local 631\r\n"),
-                         {"bound": 1, "local": 1})
-        for raw in (OK.replace(b"A09_UFW", b""), OK.replace(b"A09_UNITS", b""),
-                    OK.replace(b"A09_LEASE", b""), OK + b"A09_SOCKET tcp bound 80\r\n",
-                    OK + b"A09_SOCKET truncated",
-                    OK + b"A09_SOCKET tcp local 22\n", OK + b"A09_SOCKET udp bound 9999\n"):
+        output = sample(TCP, UDP, "udp UNCONN 0 0 0.0.0.0%eth0:68 0.0.0.0:*",
+                        "tcp LISTEN 0 1 [::1]:631 [::]:*", "udp UNCONN 0 0 [::]:546 [::]:*")
+        self.assertNotIn(b"127.0.0.1", output)
+        self.assertNotIn(b"eth0", output)
+        self.assertEqual(network.check_sockets(output), {"bound": 2, "local": 1})
+        for row in ("tcp LISTEN 0 1 *:80 *:*", "tcp LISTEN 0 1 127.0.0.1:22 0.0.0.0:*",
+                    "udp UNCONN 0 0 [::]:9999 [::]:*", TCP.replace("127.0.0.1", "0.0.0.0")):
+            with self.subTest(row=row), self.assertRaisesRegex(RuntimeError, "Unexpected A09"):
+                network.check_sockets(sample(TCP, UDP, row))
+
+    def test_incomplete_report(self):
+        valid = sample(TCP, UDP)
+        for marker in (b"A09_UFW", b"A09_UNITS", b"A09_LEASE", b"A09_CHECKED"):
             with self.assertRaises(RuntimeError):
+                network.check_sockets(valid.replace(marker, b""))
+        for raw in (valid + b"A09_SOCKET truncated", valid.replace(b"CHECKED 2", b"CHECKED 3")):
+            with self.assertRaisesRegex(RuntimeError, "Incomplete"):
                 network.check_sockets(raw)
+        for row in ("tcp LISTEN", TCP.replace("41234", "65536"), UDP.replace("udp", "other")):
+            with self.assertRaises(ValueError):
+                sample(row)
 
     def test_passive_capture(self):
         with tempfile.TemporaryDirectory() as name:

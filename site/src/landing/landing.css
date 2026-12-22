@@ -30,14 +30,21 @@
 .land h1 { font-size:clamp(44px, 5.5vw, 78px); margin-left:-.04em }
 .land h2 { font-size:clamp(36px, 4.6vw, 64px); max-width:15em; margin-bottom:44px }
 .land h3 { font-size:clamp(24px, 2.15vw, 30px); line-height:1.14; letter-spacing:-.03em; font-weight:600 }
-.land h1 span, .land h2 span, .land h3 span { display:block; color:var(--dim) }
+.land .dim, .land h3 span { display:block; color:var(--dim) }
+/* The mask is a little larger than the word: accents, descenders and tight tracking stay whole. */
+.land .word { display:inline-block; overflow:hidden; vertical-align:top; padding:.14em .06em .2em; margin:-.14em -.06em -.2em }
+.land .word > span { display:inline-block; will-change:transform }
 .land section.hero { padding-top:128px }
 .land .offer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:20px 48px; margin:30px 0 44px }
 .land .offer > p:first-child { max-width:27em; font-size:20px; line-height:1.42; letter-spacing:-.01em; color:var(--text) }
 
 .land .stage { position:relative; height:min(700px, 78vh); min-height:560px; border-radius:var(--r); overflow:hidden; isolation:isolate; background:#17486b }
 .land .stage.low { height:660px }
-.land .layer, .land .wall { position:absolute; inset:0 }
+.land .stage.open { --shut:calc(1 - var(--open, 0)); margin:0 calc(-1 * var(--edge)); border-radius:0; clip-path:inset(0 calc(var(--edge) * var(--shut)) round calc(var(--r) * var(--shut))) }
+.land .stage.open .cover { inset:0 var(--edge) }
+.land .stage.open .preview { width:min(928px, 100% - 2 * var(--edge) - 96px); margin-left:calc(min(928px, 100% - 2 * var(--edge) - 96px) / -2) }
+.land .walls { isolation:isolate }
+.land .walls, .land .layer, .land .wall { position:absolute; inset:0 }
 .land .wall .drift { position:absolute; inset:-50px 0; background:center / cover }
 .land .preview { position:absolute; left:50%; top:64px; width:min(928px, 100% - 96px); height:594px; margin-left:calc(min(928px, 100% - 96px) / -2); border-radius:16px; overflow:hidden;
   background:var(--glass); backdrop-filter:var(--blur); box-shadow:0 0 0 .5px #0006, 0 34px 80px -8px #0009; transition:background-color .5s }
@@ -66,7 +73,8 @@
 .land .domains button { font-size:clamp(24px, 2.5vw, 34px); line-height:1.2; padding:8px 0; letter-spacing:-.035em; font-weight:600; color:var(--dim); transition:color .25s }
 .land .domains button[aria-pressed=true], .land .domains button:hover { color:var(--ink) }
 .land .tools ul { columns:3; column-gap:24px; align-self:start; padding-top:8px }
-.land .tools li { line-height:44px; break-inside:avoid; letter-spacing:-.01em }
+.land .tools li span { display:block }
+.land .tools li { overflow:hidden; line-height:44px; break-inside:avoid; letter-spacing:-.01em }
 
 .land .timeline { margin-top:auto; padding-top:36px }
 .land .dates { display:grid; grid-template-columns:repeat(4, 1fr) }
@@ -156,6 +164,7 @@
   .land .map { padding:0 }
   .land .stage, .land .stage.low { height:600px; min-height:0 }
   .land .preview { top:28px; width:calc(100% - 28px); margin-left:calc((100% - 28px) / -2); height:640px }
+  .land .stage.open .preview { width:calc(100% - 2 * var(--edge) - 28px); margin-left:calc((100% - 2 * var(--edge) - 28px) / -2) }
   .land .tools { grid-template-columns:minmax(0, 1fr); gap:18px }
   .land .domains { flex-direction:row; flex-wrap:wrap; gap:0 18px }
   .land .domains button { font-size:21px; padding:7px 0 }

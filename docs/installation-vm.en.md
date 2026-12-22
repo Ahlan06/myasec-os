@@ -1,16 +1,20 @@
 [Français](installation-vm.md) · **English**
 
-# Myasec OS 0.6 Alpha: installing in a VM
+# Myasec OS 0.6.1 Alpha — installing in a VM
 
 This experimental version installs KDE Plasma 6 offline on a **new virtual disk**. Data stays after you remove the ISO. The live session remains temporary.
 
-On a new virtual disk, the 0.6 installer keeps the system, personal files and [Btrfs recovery points](recovery.en.md) apart. Keep the ISO so you can restore the system. Older installations are not converted automatically.
+On a new virtual disk, the installer keeps the system, personal files and [Btrfs recovery points](recovery.en.md) apart. Keep the ISO so you can restore the system. Older installations are not converted automatically.
+
+## Verify the image
+
+Download `myasec-os-0.6.1-alpha-x86_64` from a successful [ISO build](https://github.com/Ahlan06/myasec-os/actions/workflows/alpha.yml) and extract the ZIP. Keep `myasec-os-0.6.1-alpha-x86_64.iso` and `SHA256SUMS` together. In that folder, run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Stop if the check fails. The checksum detects damaged files. The alpha has no publisher signature.
 
 ## Prepare an isolated VM
 
 1. Create a **new** VM. On an Apple Silicon Mac, choose **Emulate → Linux** in UTM, then **x86_64** and Q35.
 2. Turn UEFI on and Secure Boot off for this VM. Give it at least 4 GiB of memory and 2 cores. Use a VirtIO display without 3D acceleration.
-3. Add **a single empty 48 GiB VirtIO disk**, then mount the 0.6 ISO in a CD/DVD drive. Put that drive first in the boot order.
+3. Add **a single empty 48 GiB VirtIO disk**, then mount the verified ISO in a CD/DVD drive. Put that drive first in the boot order.
 4. Leave the network, shared folders and USB devices disconnected. Never attach a physical disk, an old VM or a file that holds data.
 
 ## Install

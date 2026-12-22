@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useT } from "./i18n.jsx";
+import { jump } from "./landing/Header.jsx";
 import Landing from "./landing/Landing.jsx";
 import { useTheme } from "./theme.jsx";
 
@@ -6,28 +8,36 @@ const Desktop = lazy(() => import("./desktop/Desktop.jsx"));
 const DESKTOP = ["bureau", "accueil", "outils", "welcome", "recovery", "apparence", "obtenir", "actualites", "documentation", "communaute",
   "terminal", "internet", "wireshark", "exiftool", "keepassxc", "kate"];
 
-const onDesktop = () => DESKTOP.includes(location.hash.slice(1));
+const Download = lazy(() => import("./download/Download.jsx"));
+
+const which = () => (DESKTOP.includes(location.hash.slice(1)) ? "desktop" : location.hash === "#telecharger" ? "download" : "landing");
 
 export default function App() {
-  const [desktop, setDesktop] = useState(onDesktop);
+  const [page, setPage] = useState(which);
   const { theme, setTheme } = useTheme();
+  const t = useT();
   const scroll = useRef(0);
 
   useEffect(() => {
-    const keep = () => { if (!onDesktop()) scroll.current = scrollY; };
-    const change = () => setDesktop(onDesktop());
+    const keep = () => { if (which() === "landing") scroll.current = scrollY; };
+    const change = () => setPage(which());
     addEventListener("scroll", keep, { passive: true });
     addEventListener("hashchange", change);
     return () => { removeEventListener("scroll", keep); removeEventListener("hashchange", change); };
   }, []);
 
-  // Leaving the desktop brings the reader back where they were.
+  // The presentation page opens where the reader left it, or at the part chosen in the menu.
   useEffect(() => {
-    if (desktop) return;
-    document.title = "Myasec OS";
-    scrollTo({ top: scroll.current, behavior: "instant" });
-  }, [desktop]);
+    if (page === "desktop") return;
+    document.title = page === "download" ? t("Download Myasec OS", "Télécharger Myasec OS") : "Myasec OS";
+  }, [page, t]);
+  useEffect(() => {
+    if (page === "desktop") return;
+    const part = page === "landing" && jump.to && document.getElementById(jump.to);
+    jump.to = null;
+    if (part) part.scrollIntoView({ behavior: "instant" }); else scrollTo({ top: page === "landing" ? scroll.current : 0, behavior: "instant" });
+  }, [page]);
 
-  if (!desktop) return <Landing theme={theme} setTheme={setTheme} />;
-  return <Suspense><Desktop theme={theme} setTheme={setTheme} /></Suspense>;
+  if (page === "landing") return <Landing theme={theme} setTheme={setTheme} />;
+  return <Suspense>{page === "desktop" ? <Desktop theme={theme} setTheme={setTheme} /> : <Download theme={theme} />}</Suspense>;
 }

@@ -1,7 +1,9 @@
+import { useRef } from "react";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { NEWS, inEnglish } from "../data/content.js";
 import { THEMES } from "../data/themes.js";
 import { useT } from "../i18n.jsx";
+import LivingLogo from "../logo/LivingLogo.jsx";
 import Firewall from "./Firewall.jsx";
 import Footer from "./Footer.jsx";
 import Header from "./Header.jsx";
@@ -31,9 +33,10 @@ function Wall({ theme }) {
 // The card opens to the edges of the screen as the page scrolls. Only its outline is animated.
 function Stage({ children }) {
   const still = useReducedMotion();
-  const { scrollY } = useScroll();
-  const open = useTransform(scrollY, [0, 420], still ? [0, 0] : [0, 1]);
-  return <motion.div className="stage open" style={{ "--open": open }}>{children}</motion.div>;
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.8", "start 0.15"] });
+  const open = useTransform(scrollYProgress, [0, 1], still ? [0, 0] : [0, 1]);
+  return <motion.div ref={ref} className="stage open" style={{ "--open": open }}>{children}</motion.div>;
 }
 
 export default function Landing({ theme, setTheme }) {
@@ -44,11 +47,17 @@ export default function Landing({ theme, setTheme }) {
         <Header />
         <main>
           <section className="hero" id="presentation">
-            <Title as="h1" lead="Myasec OS." rest={t("The Linux desktop for security, DevOps and cloud.", "Le bureau Linux pour la sécurité, le\u00a0DevOps et le cloud.")} />
-            <Late className="offer" wait={0.55}>
-              <p>{t("Arch Linux and KDE Plasma, with 71 packages already installed. Version 0.6.1 alpha, for virtual machines.", "Arch Linux et KDE Plasma, avec 71 paquets déjà installés. Version 0.6.1 alpha, pour machine virtuelle.")}</p>
-              <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#telecharger">{t("Download the ISO", "Télécharger l’ISO")}</a></p>
-            </Late>
+            <LivingLogo dark={THEMES[theme].dark} label={t("The Myasec OS logo, an M in a circle", "Le logo de Myasec OS, un M dans un cercle")} />
+            <div className="opening">
+              <Title as="h1" lead="Myasec OS." rest={t("The Linux desktop for security, DevOps and cloud.", "Le bureau Linux pour la sécurité, le\u00a0DevOps et le cloud.")} />
+              <Late className="offer" wait={0.55}>
+                <p>{t("Arch Linux and KDE Plasma, with 71 packages already installed. Version 0.6.1 alpha, for virtual machines.", "Arch Linux et KDE Plasma, avec 71 paquets déjà installés. Version 0.6.1 alpha, pour machine virtuelle.")}</p>
+                <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#telecharger">{t("Download the ISO", "Télécharger l’ISO")}</a></p>
+              </Late>
+            </div>
+          </section>
+
+          <section className="show">
             <Stage>
               <Wall theme={theme} />
               <Preview id="outils" title={t("Toolbox and its cybersecurity tools", "Toolbox, avec ses outils de cybersécurité")} theme={theme} />

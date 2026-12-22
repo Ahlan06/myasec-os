@@ -29,6 +29,12 @@ Toolbox, Welcome et Recovery sont chargés depuis `../apps/*/web`, sans copie. `
 
 Couleurs, verre et police reprennent `../apps/toolbox/web/style.css`. L'image de l'installeur est un aperçu hors VM (Calamares 3.3.5).
 
+## Le logo vivant
+
+`src/logo/` : le M dans un cercle, en React et WebGL, sans bibliothèque ajoutée. `shape.js` contient la forme et le mouvement, `LivingLogo.jsx` l'affichage, `Mark.jsx` la version fixe pour les petites tailles.
+
+Il s'arrête hors de l'écran, reste immobile si le système demande moins d'animations, et laisse place à la version fixe sans WebGL.
+
 ## La page Télécharger
 
 Adresse `#telecharger`, dans `src/download/`. Pour une nouvelle version, modifier seulement `src/data/release.js` : adresse, taille et empreinte du fichier. Les réglages par ordinateur sont dans `src/data/computers.js` ; n'y écrire comme testé que ce qui l'a été.

@@ -29,9 +29,11 @@ Terminal=false
 DESKTOP
 brand=$(find "$r/usr" "$r/etc" -path '*/branding/default/branding.desc' -print -quit)
 test -n "$brand"
-sed -i -E 's/^( +)(productName|shortProductName|bootloaderEntryName):.*/\1\2: Myasec OS/;s/^( +)(versionedName|shortVersionedName):.*/\1\2: Myasec OS 0.6 Alpha/;s/^( +)(version|shortVersion):.*/\1\2: 0.6 Alpha/' "$brand"
+version="$(cat /src/iso/VERSION) Alpha"
+sed -i -E 's/^( +)(productName|shortProductName|bootloaderEntryName):.*/\1\2: Myasec OS/;s/^( +)(versionedName|shortVersionedName):.*/\1\2: Myasec OS '"$version"'/;s/^( +)(version|shortVersion):.*/\1\2: '"$version"'/' "$brand"
 dir=$(dirname "$brand")
 cp show.qml stylesheet.qss "$dir/"
+sed -i "s/@VERSION@/$version/" "$dir/show.qml"
 cp /src/desktop/art/Eclipse-preview.png "$dir/eclipse.png"
 sed -i -E '
   s/"squid.png"/"mark.svg"/g

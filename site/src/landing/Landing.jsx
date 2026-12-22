@@ -72,7 +72,7 @@ export default function Landing({ theme, setTheme }) {
           <section className="hero" id="presentation">
             <Title as="h1" lead="Myasec OS." rest={t("The Linux desktop for security, DevOps and cloud.", "Le bureau Linux pour la sécurité, le\u00a0DevOps et le cloud.")} />
             <Late className="offer" wait={0.55}>
-              <p>{t("Arch Linux and KDE Plasma, with 71 packages already installed. Version 0.6 alpha, for virtual machines.", "Arch Linux et KDE Plasma, avec 71 paquets déjà installés. Version 0.6 alpha, pour machine virtuelle.")}</p>
+              <p>{t("Arch Linux and KDE Plasma, with 71 packages already installed. Version 0.6.1 alpha, for virtual machines.", "Arch Linux et KDE Plasma, avec 71 paquets déjà installés. Version 0.6.1 alpha, pour machine virtuelle.")}</p>
               <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#obtenir">{t("Install in a VM", "Installer en VM")}</a></p>
             </Late>
             <Stage>

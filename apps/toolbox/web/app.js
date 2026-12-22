@@ -273,7 +273,7 @@ function menuBar() {
     const cmd=e.target.closest("button")?.dataset.cmd;
     if (!cmd) return;
     menu.querySelector("details").open=false;
-    if (cmd==="about") explain("Myasec Toolbox",t("Web preview · 0.6 Alpha","Aperçu web · 0.6 Alpha"));
+    if (cmd==="about") explain("Myasec Toolbox",t("Web preview","Aperçu web"));
     else menuCommand(cmd);
   };
   clock();

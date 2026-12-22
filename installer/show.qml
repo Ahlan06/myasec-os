@@ -18,7 +18,7 @@ Presentation {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "0.6 Alpha   ·   KDE Plasma 6"; color: "#b1b1ba"
+                    text: "@VERSION@   ·   KDE Plasma 6"; color: "#b1b1ba"
                     font.family: "Inter"; font.pixelSize: Math.min(16, parent.parent.height * 0.05)
                 }
             }

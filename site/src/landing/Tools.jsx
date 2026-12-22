@@ -21,8 +21,10 @@ export default function Tools() {
         ))}
       </div>
       <AnimatePresence mode="popLayout" initial={false}>
-        <motion.ul key={field} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: EASE }}>
-          {catalog.base[field].map(name => <li key={name}>{name}</li>)}
+        <motion.ul key={field} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+          {catalog.base[field].map((name, index) => (
+            <li key={name}><motion.span initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.6, delay: index * 0.018, ease: EASE }}>{name}</motion.span></li>
+          ))}
         </motion.ul>
       </AnimatePresence>
     </div>

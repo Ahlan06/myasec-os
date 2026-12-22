@@ -63,6 +63,7 @@ Sur une installation UEFI neuve, [Myasec Recovery](recovery.md) sépare le syst�
 
 | Situation | Résultat attendu |
 | --- | --- |
+| Création graphique sur le système installé | Le bouton **Créer un point** et **Ctrl + N** ouvrent la même demande d’autorisation KDE. Une annulation laisse la liste intacte. Une confirmation crée un seul point manuel en lecture seule. |
 | Création manuelle, mise à niveau ou retrait de paquets | Vérifier les montages, les fichiers de démarrage, le noyau et au moins 2 Gio libres avant de créer le point en lecture seule. En cas d’échec, bloquer la transaction Pacman et indiquer la marche à suivre en français et en anglais. |
 | Plusieurs noyaux installés | Le fichier `/boot/vmlinuz-linux` doit être identique au fichier `vmlinuz` d’une version sous `/usr/lib/modules`. Cette même version doit avoir un index `modules.dep` non vide. Ignorer les liens symboliques lors de la recherche. |
 | Point sans noyau et index correspondants | Depuis l’ISO, refuser ce point avant tout montage en écriture et inviter à en choisir un autre. Le noyau de l’ISO ne sert pas de référence. |

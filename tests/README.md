@@ -12,7 +12,7 @@ A01, the software-rendered desktop checks and A03 run in GitHub Actions. A08 req
 | A06 | Install with LUKS and test wrong and correct passphrases | Wrong phrase denies access. Correct phrase unlocks the target and boots |
 | A07 | Select overlapping profiles offline, reconnect and interrupt download | Base remains usable. Retry completes without duplicates |
 | A08 | Update, create a personal file, then restore from rescue media | Previous kernel and modules boot together. Personal file survives |
-| A09 | Inspect fresh boot, active listeners, firewall, AppArmor and outbound traffic | No telemetry, incoming SSH or unrequested heavy services. Security policy enforced |
+| A09 | Inspect the installed system on an isolated network, listeners, firewall, AppArmor and outbound traffic | No telemetry, incoming SSH or unrequested heavy services. Network checks are partial. AppArmor is separate. |
 | A10 | Repeat standard install in French and English | No terminal needed, correct keyboard and locale persist |
 | A11 | Verify release signature and digest, then change a copy of the image | Authentic artifact passes, altered copy fails |
 
@@ -29,9 +29,27 @@ A03 installs once and removes the ISO. All sign-ins use an offline VM.
 
 Inspect `desktop-setup-*.ppm` and `installation.txt` in the evidence. Both live boots check that the Welcome launcher exists and its autostart entry is absent.
 
+## 0.6.1 · Update and free-space checks
+
+Use the alpha workflow's Arch container and test CD. The preparation step also needs the ISO package manifest mounted read-only at `/iso-packages`. The shipped image and its mirror list remain unchanged. The VM has no network interface.
+
+After A08 the same disposable installation receives the signed `linux` package from 14 December 2026 in the [Arch Linux Archive](https://archive.archlinux.org/repos/2026/12/14/core/os/x86_64/). The older package and its detached signature have pinned SHA-256 digests. Refresh them together when the baseline is no longer compatible with current Arch. The full current core and extra databases, packages differing from the ISO manifest, kernel and a small removable utility live on the read-only CD. Pacman requires trusted package signatures. Missing dependencies fail the test and must never be skipped.
+
+The guest reserves extents on its separate home subvolume, requires 512 MiB to less than 2 GiB free, then runs a full `pacman -Syu`. The Recovery hook must reject the transaction with English and French guidance. Check the installed package list, boot hashes, snapshot list and lock, release the allocation and retry. Require a newer kernel package, no pending upgrades, and a read-only point preceding both the upgrade and the removal of the temporary utility. Reboot without either CD and verify the actual kernel image, modules and personal file. Only selected evidence is exported to `updates.txt`.
+
+Run `python3 tests/test_updates.py` for the non-privileged tests. Never execute the embedded guest shell code on a host. This tests low space, not disk exhaustion or an interruption during a write.
+
 ## Desktop acceptance for 0.6
 
 The first live boot switches through Azur, Aurore and Éclipse. Check the theme IDs in the serial log and inspect the three desktop captures plus both GTK selector variants in alpha-evidence. The test queries the effective GTK 3 and GTK 4 settings and verifies the configured Kvantum style. Inspect Dolphin over Konsole for sidebar readability. Verify that a single top panel and a centered dock remain available, the wallpaper follows the selection and no missing widget is visible. The second boot checks the standard VGA fallback. The disk-only test exercises a newly installed user. Memory observations in the serial log are diagnostics, not comparative benchmarks.
+
+## A09 · Isolated network checks
+
+Run `python3 tests/test_network.py` for the non-privileged checks. After A03, the VM runner boots an installed disk overlay with one restricted QEMU user network, no host or Internet routing and no port forwards. A03 and A08 still have no NIC. The overlay is discarded before A08.
+
+The guest must acquire its virtual DHCP lease. After login and 15 idle seconds, check UFW's default incoming deny policy, inactive and disabled SSH and heavy services, and TCP/UDP listeners. Allow loopback except SSH and non-loopback UDP DHCP client ports 68 and 546 only.
+
+The runner requires an observed DHCP request as a positive control. It counts outbound frames from boot to shutdown, without contacting any external service. A temporary capture of up to 58 bytes per frame is outside the artifact directory and removed even on failure. Only aggregated counts go to `alpha-evidence/network.txt`. Traffic counts do not identify telemetry, inspect contents or prove how services behave with Internet access. AppArmor still needs its own validation.
 
 ## Control Center and login
 
@@ -55,11 +73,11 @@ The first live boot requires the web channel to initialize for both the main vie
 
 ## A08 · Kernel rollback in 0.6 Alpha
 
-Run `python3 tests/test_recovery.py` for the non-privileged checks. To run A03 and A08 locally, use a disposable Linux runner with the same ISO, QEMU, OVMF and Docker setup as the [alpha workflow](../.github/workflows/alpha.yml). Run its **Prepare signed Arch LTS kernel** step before `python3 tests/install.py`. The preparation container downloads the official Arch package, checks its SHA-256 and signature, then creates `build/a08/kernel.iso` outside the ISO and artifact directories. The guest has no network interface.
+Run `python3 tests/test_recovery.py` for the non-privileged checks. To run A03 and A08 locally, use a disposable Linux runner with the same ISO, QEMU, OVMF and Docker setup as the [alpha workflow](../.github/workflows/alpha.yml). Run its **Prepare signed Arch kernels and update repositories** step before `python3 tests/install.py`. The preparation container downloads the official Arch package, checks its SHA-256 and signature, then creates `build/a08/kernel.iso` outside the ISO and artifact directories. The guest has no network interface.
 
 1. Boot the installed disk with the test CD attached. Require the [native layout](../docs/recovery.md) and record the original running kernel, modules index, boot files and Pacman version on the separate home volume. Verify the CD contents and package signature again inside the VM.
-2. Create a manual point via the helper. Install a local test package, then upgrade it and install linux-lts in one Pacman transaction. Verify the automatic read-only point predates both changes.
+2. In Recovery, press Ctrl+N, cancel the KDE authorization prompt and verify that no point exists. Retry and authorize with the temporary VM account. Require one read-only manual point before installing the local test package. Upgrade it and install linux-lts in one Pacman transaction. Verify the automatic read-only point predates both changes.
 3. **Only inside the disposable VM**, copy the LTS kernel and initramfs over the normal boot paths. Detach the CD, boot from disk and check the running release and module owner. This exercises a kernel change while keeping GRUB and the EFI partition intact.
 4. Cancel once in the live Recovery app, then restore the automatic point. Boot again without the ISO. Check the original release, boot hashes, modules, Pacman state, personal file and preserved LTS root. Compare the three releases in `alpha-evidence/recovery.txt`.
 
-Never run the guest shell fragments on a host. This test does not exercise a same-package linux upgrade or the installed polkit password dialog.
+A temporary KWin script reads the active process ID before each polkit interaction. The test stops unless the KDE authentication agent has focus. QEMU sends the password using the installed French keyboard layout. Failure screenshots are suppressed during authentication, including on error. The KDE agent ends a cancelled request without saying so: pkexec then exits with 127 and `Not authorized`, not 126. `python3 tests/ui/recovery.py` replays both answers without privileges. Never run the guest shell fragments on a host. This test does not exercise a same-package linux upgrade.

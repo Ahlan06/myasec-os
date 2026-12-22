@@ -61,7 +61,7 @@ function history() {
     '<button class="open" data-action="refresh">'+t("Refresh","Actualiser")+'</button>'));
   const free = (data.free/1073741824).toLocaleString(fr?"fr-FR":"en-GB",{maximumFractionDigits:1})+t(" GiB free"," Gio libres");
   const target = live ? data.device : t("Startup disk","Disque de démarrage");
-  const create = live ? "" : '<button id="create" class="primary" data-action="create">'+t("Create a point","Créer un point")+'</button>';
+  const create = live ? "" : '<button id="create" aria-keyshortcuts="Control+N" title="Ctrl+N" class="primary" data-action="create">'+t("Create a point","Créer un point")+'</button>';
   const list = (data.points||[]).filter(key=>[stamp(key),kind(key)].join(" ").toLowerCase().includes($("query").value.trim().toLowerCase()));
   const restore = key => live ? '<button class="open" data-point="'+escapeText(key)+'">'+t("Restore…","Restaurer…")+'</button>' : "";
   return group(t("Myasec OS","Myasec OS"),row("disk",target,"Btrfs · "+free,create)+
@@ -128,6 +128,10 @@ new QWebChannel(qt.webChannelTransport,channel=>{
   document.addEventListener("keydown",event=>{
     if(dialog.open)return;
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="l"){event.preventDefault();fr=!fr;render()}
+    if(event.ctrlKey&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==="n"&&$("create")){
+      event.preventDefault();
+      if(!busy&&!event.repeat)$("create").click();
+    }
     if(event.key==="Escape"){if($("query").value){$("query").value="";render()}else if(!busy)controls.windowAction("close")}
     if(event.key==="Enter"&&event.target===document.body&&live&&!busy){
       const button=$("view").querySelector("[data-point]");

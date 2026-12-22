@@ -24,4 +24,5 @@ else
     curl -fsSL --proto '=https' --retry 3 "https://geo.mirror.pkgbuild.com/core/os/x86_64/$package.sig" -o "$package.sig"
 fi
 pacman-key --verify "$package.sig" "$package"
+bash /tests/prepare-updates.sh
 xorriso -as mkisofs -quiet -R -V MYASEC_A08 -o "$dest/kernel.iso" .

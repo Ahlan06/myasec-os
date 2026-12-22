@@ -6,6 +6,11 @@ export const inEnglish = link => link.replace(/(docs\/(?:installation-vm|welcome
 // Every text is [English, French]. Read it with t(...pair).
 // Dates taken from the commit history of the repository.
 export const NEWS = [
+  { version: "0.6.1 Alpha", date: ["December 22, 2026", "22 décembre 2026"],
+    title: ["AppArmor, a fallback kernel and safer updates", "AppArmor, un noyau de secours et des mises à jour plus sûres"],
+    text: ["Security profiles active on the installed system, a long-term kernel in the boot menu, and package updates that stop when disk space runs low.",
+      "Profils de sécurité actifs sur le système installé, un noyau à support long dans le menu de démarrage, et des mises à jour qui s’arrêtent quand la place manque."],
+    link: `${REPO}/blob/main/docs/recovery.md` },
   { version: "0.6 Alpha", date: ["December 21, 2026", "21 décembre 2026"],
     title: ["Recovery, firewall and a new top bar", "Recovery, pare-feu et nouvelle barre du haut"],
     text: ["Restore points before package changes, Btrfs subvolumes at install time, a firewall active on the installed system and a reworked top bar.",

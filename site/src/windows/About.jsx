@@ -7,7 +7,7 @@ const total = Object.values(catalog.base).flat().length;
 export default function About({ open }) {
   const t = useT();
   const facts = [
-    ["Version", "0.6 alpha"],
+    ["Version", "0.6.1 alpha"],
     [t("System", "Système"), "Arch Linux, KDE Plasma 6"],
     [t("Software", "Logiciels"), t(`${total} packages included`, `${total} paquets inclus`)],
     [t("Hardware", "Matériel"), t("UEFI virtual machine", "Machine virtuelle UEFI")]

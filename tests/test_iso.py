@@ -22,6 +22,13 @@ class IsoRelease(unittest.TestCase):
         recovery = (ROOT / "apps/recovery/web/recovery.js").read_text()
         self.assertIn(f"Myasec OS · {boot.version} Alpha", recovery)
 
+    def test_installer_has_no_version_of_its_own(self):
+        # overlay.sh fills these files from iso/VERSION when the image is built.
+        for name in ("overlay.sh", "build.sh", "show.qml"):
+            with self.subTest(name=name):
+                self.assertNotRegex((ROOT / "installer" / name).read_text(), r"[0-9.]+ Alpha")
+        self.assertIn("@VERSION@", (ROOT / "installer/show.qml").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()

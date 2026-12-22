@@ -31,7 +31,7 @@ Couleurs, verre et police reprennent `../apps/toolbox/web/style.css`. L'image de
 
 ## Le fond
 
-`src/veil/` : un voile de lumière très lent derrière l'accueil et la page Télécharger, dessiné au tiers de la définition et 30 fois par seconde. Fixe si le système demande moins d'animations.
+`src/veil/` : un fond très lent derrière l'accueil et la page Télécharger : des voiles de lumière en thème sombre, une soie blanche en thème clair. Il est dessiné au tiers de la définition et 30 fois par seconde. Fixe si le système demande moins d'animations.
 
 ## La section fluide
 

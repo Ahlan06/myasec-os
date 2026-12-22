@@ -1,16 +1,20 @@
 **Français** · [English](installation-vm.en.md)
 
-# Myasec OS 0.6 Alpha — installation en VM
+# Myasec OS 0.6.1 Alpha — installation en VM
 
 Cette version expérimentale installe KDE Plasma 6 hors ligne sur un **disque virtuel neuf**. Les données persistent après le retrait de l’ISO. La session Live reste temporaire.
 
-Sur un disque virtuel neuf, l’installateur 0.6 sépare le système, les dossiers personnels et les points de [restauration Btrfs](recovery.md). Garde l’ISO pour pouvoir restaurer le système. Les anciennes installations ne sont pas converties automatiquement.
+Sur un disque virtuel neuf, l’installateur sépare le système, les dossiers personnels et les points de [restauration Btrfs](recovery.md). Garde l’ISO pour pouvoir restaurer le système. Les anciennes installations ne sont pas converties automatiquement.
+
+## Vérifier l’image
+
+Télécharge l’archive `myasec-os-0.6.1-alpha-x86_64` depuis une [compilation réussie](https://github.com/Ahlan06/myasec-os/actions/workflows/alpha.yml) et décompresse-la. Garde `myasec-os-0.6.1-alpha-x86_64.iso` et `SHA256SUMS` dans le même dossier. Dans ce dossier, lance `shasum -a 256 -c SHA256SUMS` sous macOS ou `sha256sum -c SHA256SUMS` sous Linux. En cas d’échec, ne démarre pas l’image. Ce contrôle détecte une copie endommagée. L’alpha ne porte pas de signature de l’éditeur.
 
 ## Préparer une VM isolée
 
 1. Crée une **nouvelle** VM. Sur un Mac Apple Silicon, choisis **Émuler → Linux** dans UTM, puis **x86_64** et Q35.
 2. Active UEFI et désactive Secure Boot pour cette VM. Alloue au moins 4 Gio de mémoire et 2 cœurs. Utilise un écran VirtIO sans accélération 3D.
-3. Ajoute **un seul disque VirtIO vierge de 48 Gio**, puis monte l’ISO 0.6 dans un lecteur CD/DVD. Place ce lecteur en premier dans l’ordre de démarrage.
+3. Ajoute **un seul disque VirtIO vierge de 48 Gio**, puis monte l’ISO vérifiée dans un lecteur CD/DVD. Place ce lecteur en premier dans l’ordre de démarrage.
 4. Laisse le réseau, les dossiers partagés et les périphériques USB déconnectés. N’attache jamais un disque physique, une ancienne VM ou un fichier contenant des données.
 
 ## Installer

@@ -1,12 +1,28 @@
 # Myasec OS
 
-An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built for students and professionals who want a ready-to-use KDE desktop in a VM or on an SSD.
+An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built for students and professionals who want a ready-to-use KDE Plasma 6 desktop.
 
-**0.6 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.en.md) with Calamares.
+**0.6.1 Alpha** · [Get and verify the ISO](iso/README.md) · [Install in a VM](docs/installation-vm.en.md) · [Guide en français](docs/installation-vm.md)
 
-## 0.6 Alpha development
+Use a new, isolated x86-64 UEFI VM with Secure Boot off. Calamares erases the entire selected disk. This experimental build targets disposable virtual disks only.
 
-[Myasec Recovery](docs/recovery.en.md) uses the same window as Welcome and Toolbox. New 0.6 installations in a UEFI VM keep the system, personal files and recovery points on separate Btrfs subvolumes. Boot the live ISO to restore the system. Older layouts are not migrated automatically.
+## 0.6.1 Alpha checks
+
+| What to check | Evidence in the same run’s `alpha-evidence` archive |
+| --- | --- |
+| ISO filename and checksum | `revision.txt` and `SHA256SUMS` identify the source and image. Verify the extracted ISO before booting. |
+| First sign-in | `installation.txt` records offline installation, disk-only boot and both Welcome paths. |
+| Network and AppArmor | `network.txt` reports UFW, listener counts and outbound traffic in isolation. `apparmor.txt` records active profiles and the access denial test. |
+| Recovery | `recovery.txt` records the running kernels before the change, after it and after restoration. |
+| Updates | `updates.txt` records the low-space refusal, signed offline upgrade and final disk-only boot. |
+
+[ISO build and VM run](https://github.com/Ahlan06/myasec-os/actions/runs/51065483126) · [TCP and UDP control run](https://github.com/Ahlan06/myasec-os/actions/runs/51065542853) · [Test conditions and limits](tests/README.md)
+
+The ISO build checks the 0.6.1 filename and boot banner. The network run uses the earlier 0.6 image and checks the new TCP and UDP controls. Use the same revision and checksum when comparing results. CI artifacts expire and the ISO has no production signature.
+
+## Recovery
+
+[Myasec Recovery](docs/recovery.en.md) uses the same window as Welcome and Toolbox. New installations in a UEFI VM keep the system, personal files and recovery points on separate Btrfs subvolumes. Boot the live ISO to restore the system. Older layouts are not migrated automatically.
 
 Before creating a point or restoring one, Recovery looks for an exact copy of `/boot/vmlinuz-linux` and a nonempty `modules.dep` in the same version directory under `/usr/lib/modules`. If this check fails, choose another point on the live ISO. On the installed system, check the kernel files before retrying the blocked package transaction. Keep the Pacman hook enabled.
 
@@ -14,7 +30,7 @@ Before creating a point or restoring one, Recovery looks for an exact copy of `/
 
 ![Myasec Welcome on the first disk-only login](docs/screens/welcome-en.png)
 
-[0.6 Alpha build and QEMU screenshots](https://github.com/Ahlan06/myasec-os/actions/runs/50833026461) · [Optional profiles](https://github.com/Ahlan06/myasec-os/actions/runs/50779953800)
+[Earlier 0.6 Alpha build and QEMU screenshots](https://github.com/Ahlan06/myasec-os/actions/runs/50833026461) · [Optional profiles](https://github.com/Ahlan06/myasec-os/actions/runs/50779953800)
 
 [Myasec Welcome](apps/welcome/main.py) opens after installation. Press **Ctrl + L** to switch between English and French. Both routes work offline.
 

@@ -24,10 +24,11 @@ class AppArmor(unittest.TestCase):
                 'profile="%s" pid=9 comm="x" capability=1  capname="%s"')
         lines = [line % pair for pair in (("fusermount3", "dac_override"), ("fusermount3", "setuid"),
                                           ("fusermount3", "sys_ptrace"), ("lsof", "setuid"))]
-        lines.append('apparmor="DENIED" operation="mount" class="mount" profile="fusermount3" name="/x/"')
+        mount = 'apparmor="DENIED" operation="mount" class="mount" profile="%s" name="%s" pid=9 comm="x"'
+        lines += [mount % pair for pair in (("fusermount3", "/x/"), ("lsof", "/"), ("fusermount3", "/"))]
         functions = security.CHECKS[security.CHECKS.index("denials() {"):security.CHECKS.index("before=")]
         fake = "set -euo pipefail\njournalctl() { printf '%s\\n' \"$LINES_\"; }\n"
-        for given, count in ((lines, "3"), (lines[:2], "0")):
+        for given, count in ((lines, "4"), (lines[:2] + lines[-1:], "0")):
             result = subprocess.run(["bash", "-c", fake + functions + "denied"], capture_output=True,
                                     text=True, check=True, env={"PATH": "/usr/bin:/bin", "LINES_": "\n".join(given)})
             self.assertEqual(result.stdout.split()[-1], count)

@@ -16,9 +16,11 @@ systemctl is-active --quiet apparmor.service
 aa-enabled --quiet
 echo "ARMOR_ENFORCED=$(aa-status --enforced)"
 # The fusermount3 profile withholds these two capabilities on purpose (LP: #2122161), and logs it
-# at each mount. Accept them only if the document portal can still unmount and mount its folder.
+# at each mount. It also refuses the private copy of "/" in which the helper looks for a mount
+# left by a crashed program, so that one is not cleaned up automatically.
+# Accept these only if the document portal can still unmount and mount its folder.
 doc=/run/user/$(id -u tester)/doc
-trap 'journalctl -b --no-pager -o cat _COMM=xdg-document-portal | tail -5; findmnt -rno TARGET,FSTYPE | grep fuse' ERR
+trap 'journalctl -b --no-pager -o cat _COMM=xdg-document-po | tail -5; findmnt -rno TARGET,FSTYPE | grep fuse' ERR
 systemctl --user -M tester@ restart xdg-document-portal.service
 # The service counts as started before its mount. This call only answers after it.
 busctl --user -M tester@ --timeout=20 call org.freedesktop.portal.Documents \
@@ -30,7 +32,8 @@ echo ARMOR_FUSE
 sleep 1
 denials() {
     journalctl -b -k --no-pager -o cat | grep 'apparmor="DENIED"' |
-        grep -vE 'operation="capable" .*profile="fusermount3" .*capname="(dac_override|setuid)"' || true
+        grep -vE 'operation="capable" .*profile="fusermount3" .*capname="(dac_override|setuid)"' |
+        grep -vE 'operation="mount" .*profile="fusermount3" name="/" ' || true
 }
 # Denials during the setup, the desktop session and the offline tools checked before.
 denied() { denials | wc -l; }
@@ -82,7 +85,8 @@ def summary(output):
     if b"ARMOR_BLOCKED" not in output:
         raise RuntimeError("AppArmor did not block the probe")
     return (f"AppArmor active, {values[b'ENFORCED']} profiles enforced, no unexpected denial during the session.\n"
-            "fusermount3 is refused two capabilities by design. The document portal still mounts.\n"
+            "The fusermount3 profile refuses two capabilities and the cleanup of mounts left by a crash.\n"
+            "The document portal still unmounts and mounts.\n"
             "A probe was allowed, then blocked by its profile. No Myasec application has its own profile.\n")
 
 

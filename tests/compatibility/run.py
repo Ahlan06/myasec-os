@@ -90,6 +90,10 @@ def boot(name, folder):
             result["ready_s"] = round(time.monotonic() - start, 1)
             time.sleep(5)
             vm.picture(out / f"{name}.png")
+            # Diagnosis: how long each suspect takes to stop, one after the other.
+            vm.send("for unit in plasma-kded6 plasma-plasmashell plasma-kwin_wayland; do s=$(date +%s%N); systemctl --user stop $unit.service; "
+                    "echo \"STOP_$unit=$(( ($(date +%s%N)-s)/1000000 ))ms $(systemctl --user show -p Result --value $unit.service)\"; done; printf 'STOPPED:%s\\n' units\n")
+            result["stops"] = re.findall(r"STOP_(plasma\S+=\d+ms \S+)", vm.wait("STOPPED:units", 200).decode(errors="replace"))
             # Units that systemd had to kill, with their time since the start of the machine.
             vm.send("(journalctl --user -f -n0 -o short-monotonic | grep --line-buffered -E 'timed out|Stopping|Stopped|Killing' > /dev/ttyS0 &) 2>/dev/null\n")
             time.sleep(2)

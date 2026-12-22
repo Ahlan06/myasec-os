@@ -2,6 +2,7 @@ import { AnimatePresence, motion, MotionConfig, useReducedMotion, useScroll, use
 import { NEWS, inEnglish } from "../data/content.js";
 import { THEMES } from "../data/themes.js";
 import { useT } from "../i18n.jsx";
+import Fluid from "../fluid/Fluid.jsx";
 import Firewall from "./Firewall.jsx";
 import Footer from "./Footer.jsx";
 import Header from "./Header.jsx";
@@ -125,8 +126,11 @@ export default function Landing({ theme, setTheme }) {
           </section>
 
           <section className="last">
-            <Title lead={t("Best to try it.", "Le mieux, c’est d’essayer.")} rest={t("The desktop opens in this page. Nothing gets installed.", "Le bureau s’ouvre dans cette page, rien ne s’installe.")} />
-            <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#bureau">{t("Open the whole desktop", "Ouvrir tout le bureau")}</a></p>
+            <div className="fluid">
+              <Fluid dark={THEMES[theme].dark} />
+              <Title lead={t("Best to try it.", "Le mieux, c’est d’essayer.")} rest={t("The desktop opens in this page. Nothing gets installed.", "Le bureau s’ouvre dans cette page, rien ne s’installe.")} />
+              <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#bureau">{t("Open the whole desktop", "Ouvrir tout le bureau")}</a></p>
+            </div>
           </section>
         </main>
         <Footer />

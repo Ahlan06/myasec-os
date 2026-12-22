@@ -29,9 +29,9 @@ Toolbox, Welcome et Recovery sont chargés depuis `../apps/*/web`, sans copie. `
 
 Couleurs, verre et police reprennent `../apps/toolbox/web/style.css`. L'image de l'installeur est un aperçu hors VM (Calamares 3.3.5).
 
-## Les gouttes de la souris
+## La section fluide
 
-`src/trail/` : quelques petites gouttes suivent la souris quand elle bouge, sur l'accueil et la page Télécharger. Rien n'est dessiné à l'arrêt, sur écran tactile, ni si le système demande moins d'animations.
+`src/fluid/` : des gouttes qui fusionnent, derrière la fin de la page d'accueil. WebGL sans bibliothèque. L'image devient moins fine si l'ordinateur ralentit, s'arrête hors de l'écran et reste fixe si le système demande moins d'animations.
 
 ## La page Télécharger
 

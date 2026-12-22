@@ -3,7 +3,6 @@ import { useT } from "./i18n.jsx";
 import { jump } from "./landing/Header.jsx";
 import Landing from "./landing/Landing.jsx";
 import { useTheme } from "./theme.jsx";
-import Trail from "./trail/Trail.jsx";
 
 const Desktop = lazy(() => import("./desktop/Desktop.jsx"));
 const DESKTOP = ["bureau", "accueil", "outils", "welcome", "recovery", "apparence", "obtenir", "actualites", "documentation", "communaute",
@@ -39,6 +38,6 @@ export default function App() {
     if (part) part.scrollIntoView({ behavior: "instant" }); else scrollTo({ top: page === "landing" ? scroll.current : 0, behavior: "instant" });
   }, [page]);
 
-  if (page === "desktop") return <Suspense><Desktop theme={theme} setTheme={setTheme} /></Suspense>;
-  return <>{page === "landing" ? <Landing theme={theme} setTheme={setTheme} /> : <Suspense><Download theme={theme} /></Suspense>}<Trail /></>;
+  if (page === "landing") return <Landing theme={theme} setTheme={setTheme} />;
+  return <Suspense>{page === "desktop" ? <Desktop theme={theme} setTheme={setTheme} /> : <Download theme={theme} />}</Suspense>;
 }

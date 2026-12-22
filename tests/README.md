@@ -12,7 +12,7 @@ A01, the software-rendered desktop checks and A03 run in GitHub Actions. A08 req
 | A06 | Install with LUKS and test wrong and correct passphrases | Wrong phrase denies access. Correct phrase unlocks the target and boots |
 | A07 | Select overlapping profiles offline, reconnect and interrupt download | Base remains usable. Retry completes without duplicates |
 | A08 | Update, create a personal file, then restore from rescue media | Previous kernel and modules boot together. Personal file survives |
-| A09 | Inspect fresh boot, active listeners, firewall, AppArmor and outbound traffic | No telemetry, incoming SSH or unrequested heavy services. Security policy enforced |
+| A09 | Inspect the installed system on an isolated network, listeners, firewall, AppArmor and outbound traffic | No telemetry, incoming SSH or unrequested heavy services. Network checks are partial. AppArmor is separate. |
 | A10 | Repeat standard install in French and English | No terminal needed, correct keyboard and locale persist |
 | A11 | Verify release signature and digest, then change a copy of the image | Authentic artifact passes, altered copy fails |
 
@@ -32,6 +32,14 @@ Inspect `desktop-setup-*.ppm` and `installation.txt` in the evidence. Both live 
 ## Desktop acceptance for 0.6
 
 The first live boot switches through Azur, Aurore and Éclipse. Check the theme IDs in the serial log and inspect the three desktop captures plus both GTK selector variants in alpha-evidence. The test queries the effective GTK 3 and GTK 4 settings and verifies the configured Kvantum style. Inspect Dolphin over Konsole for sidebar readability. Verify that a single top panel and a centered dock remain available, the wallpaper follows the selection and no missing widget is visible. The second boot checks the standard VGA fallback. The disk-only test exercises a newly installed user. Memory observations in the serial log are diagnostics, not comparative benchmarks.
+
+## A09 · Isolated network checks
+
+Run `python3 tests/test_network.py` for the non-privileged checks. After A03, the VM runner boots an installed disk overlay with one restricted QEMU user network, no host or Internet routing and no port forwards. A03 and A08 still have no NIC. The overlay is discarded before A08.
+
+The guest must acquire its virtual DHCP lease. After login and 15 idle seconds, check UFW's default incoming deny policy, inactive and disabled SSH and heavy services, and TCP/UDP listeners. Allow loopback except SSH and non-loopback UDP DHCP client ports 68 and 546 only.
+
+The runner requires an observed DHCP request as a positive control. It counts outbound frames from boot to shutdown, without contacting any external service. A temporary capture of up to 58 bytes per frame is outside the artifact directory and removed even on failure. Only aggregated counts go to `alpha-evidence/network.txt`. Traffic counts do not identify telemetry, inspect contents or prove how services behave with Internet access. AppArmor still needs its own validation.
 
 ## Control Center and login
 

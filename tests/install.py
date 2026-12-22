@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import time
 
+import network
 import recovery
 from boot import capture, firmware, iso, kvm_available, out
 
@@ -23,20 +24,26 @@ def azerty(key):
 
 
 @contextmanager
-def guest(tmp, installing, snapshot=False, kernel_cd=False):
+def guest(tmp, installing, snapshot=False, kernel_cd=False, audit=False):
     kvm = kvm_available()
     stage = "install" if installing else "installed"
     serial = str(tmp / "serial")
     monitor = str(tmp / "qmp")
     nvram = shutil.copy(firmware / "OVMF_VARS_4M.fd", tmp / stage)
     cmd = ["qemu-system-x86_64", "-machine", "q35", "-accel", "kvm" if kvm else "tcg",
-           "-cpu", "host" if kvm else "max", "-smp", "2", "-m", "4096", "-nic", "none",
+           "-cpu", "host" if kvm else "max", "-smp", "2", "-m", "4096",
            "-display", "none", "-vga", "virtio", "-no-reboot",
            "-serial", f"unix:{serial},server=on,wait=on",
            "-qmp", f"unix:{monitor},server=on,wait=off",
            "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}/OVMF_CODE_4M.fd",
            "-drive", f"if=pflash,format=raw,file={nvram}",
            "-drive", f"if=virtio,format=raw,file={tmp}/disk" + (",snapshot=on" if snapshot else "")]
+    if audit:
+        if installing or not snapshot or kernel_cd:
+            raise ValueError("A09 needs an installed disk overlay without media")
+        cmd += network.isolated_nic(tmp)
+    else:
+        cmd += ["-nic", "none"]
     if kernel_cd:
         if installing or snapshot:
             raise ValueError("The kernel CD is only for the installed A08 disk")
@@ -311,4 +318,5 @@ with tempfile.TemporaryDirectory() as name:
         "A03 passed: offline Calamares, location and French keyboard chosen in Calamares, UEFI disk-only boots, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n"
         f"Express passed in a disposable overlay. Scripted input to confirmation took {elapsed} s, including screenshot delays.\n"
         "Custom passed: offline setup, interruption, second login resume, French, AZERTY settings, Europe/Paris, reduced motion, Azur and deferred Cloud + DevOps. Third login without Welcome.\n")
+    network.exercise(guest, tmp, password)
     recovery.exercise(guest, tmp, password)

@@ -41,13 +41,13 @@ def subvolume(path):
     run("btrfs", "subvolume", "show", path)
 
 
-def checked_path(base, name, directory=False):
+def checked_path(base, name, directory=False, error="layout"):
     # Reject symlinks in every component, including the lock-file parent.
     path = base
     for part in Path(name).parts:
         path = path / part
-        require(not path.is_symlink())
-    require(path.is_dir() if directory else path.is_file())
+        require(not path.is_symlink(), error)
+    require(path.is_dir() if directory else path.is_file(), error)
     return path
 
 
@@ -56,12 +56,42 @@ def marker(base, file, uuid):
     require(path.stat().st_size <= 64 and path.read_text().strip() == uuid)
 
 
+def same_kernel(boot, image):
+    if boot.stat().st_size != image.stat().st_size:
+        return False
+    # Compare in bounded chunks without caching results across mount changes.
+    with boot.open("rb") as left, image.open("rb") as right:
+        while chunk := left.read(1024 * 1024):
+            if chunk != right.read(len(chunk)):
+                return False
+        return not right.read(1)
+
+
+def verify_kernel(root):
+    # The running kernel may belong to the live ISO or predate an upgrade.
+    boot = checked_path(root, "boot/vmlinuz-linux", error="kernel")
+    require(boot.stat().st_size > 0, "kernel")
+    modules = checked_path(root, "usr/lib/modules", True, "kernel")
+    for release in modules.iterdir():
+        if release.is_symlink() or not release.is_dir():
+            continue
+        image, index = release / "vmlinuz", release / "modules.dep"
+        if image.is_symlink() or not image.is_file():
+            continue
+        if index.is_symlink() or not index.is_file() or not index.stat().st_size:
+            continue
+        if same_kernel(boot, image):
+            return
+    raise Refused("kernel")
+
+
 def verify_system(root, uuid):
     marker(root, "etc/myasec-layout", uuid)
-    for name in ("etc/fstab", "boot/vmlinuz-linux", "boot/initramfs-linux.img", "boot/grub/grub.cfg"):
-        require(checked_path(root, name).stat().st_size > 0, "incomplete")
-    for folder in ("var/lib/pacman/local", "usr/lib/modules", "home", ".snapshots"):
+    for name in ("etc/fstab", "boot/initramfs-linux.img", "boot/grub/grub.cfg"):
+        require(checked_path(root, name, error="incomplete").stat().st_size > 0, "incomplete")
+    for folder in ("var/lib/pacman/local", "home", ".snapshots"):
         checked_path(root, folder, True)
+    verify_kernel(root)
 
 
 def new_point(store, kind):
@@ -227,11 +257,33 @@ def main():
         return live_request(request) if mode == "live" else snapshot(mode)
 
 
+def update_error(reason):
+    actions = {
+        "kernel": ("Check /boot/vmlinuz-linux and the matching vmlinuz and modules.dep in /usr/lib/modules.",
+                   "Vérifiez /boot/vmlinuz-linux et les fichiers vmlinuz et modules.dep correspondants dans /usr/lib/modules."),
+        "space": ("Make at least 2 GiB available on the system volume, then retry.",
+                  "Libérez de l’espace sur le volume système pour disposer de 2 Gio, puis réessayez."),
+        "busy": ("Wait for Recovery to finish, then retry.",
+                 "Attendez la fin de la restauration ou de la sauvegarde, puis réessayez."),
+        "incomplete": ("Check the boot files and /etc/fstab.",
+                       "Vérifiez les fichiers de démarrage et /etc/fstab."),
+        "layout": ("Check the Btrfs mounts for /, /home and /.snapshots.",
+                   "Vérifiez les montages Btrfs de /, /home et /.snapshots."),
+    }
+    en, fr = actions.get(reason, ("Check the disk in Myasec Recovery before retrying.",
+                                  "Vérifiez le disque dans Myasec Recovery avant de réessayer."))
+    return (f"Myasec Recovery: Package changes blocked. {en}\n"
+            f"Myasec Recovery : modification des paquets bloquée. {fr}")
+
+
 if __name__ == "__main__":
     try:
         print(json.dumps(main()))
     except (Refused, OSError, ValueError, subprocess.SubprocessError) as error:
         reason = str(error) if isinstance(error, Refused) else "failed"
-        print(json.dumps({"error": reason}))
-        print("Myasec Recovery:", type(error).__name__, error, file=sys.stderr)
+        if sys.argv[1:] == ["update"]:
+            print(update_error(reason), file=sys.stderr)
+        else:
+            print(json.dumps({"error": reason}))
+            print("Myasec Recovery:", type(error).__name__, error, file=sys.stderr)
         sys.exit(1)

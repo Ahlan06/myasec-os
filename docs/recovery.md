@@ -11,6 +11,14 @@ Sur une VM x86-64 UEFI, une installation neuve de la 0.6 crée les trois sous-vo
 
 Les points se trouvent sur le même disque. Garde une sauvegarde externe. Il n’y a pas encore de purge automatique. La restauration couvre le système et le contenu de /boot hors partition EFI. Elle ne répare ni un disque endommagé ni le chargeur EFI. N’utilise que tes propres disques de test et des points de confiance.
 
+## Si Recovery bloque une opération
+
+Avant de créer un point, Recovery compare le noyau de démarrage au fichier `vmlinuz` de chaque version installée sous `/usr/lib/modules`. Le dossier qui correspond doit aussi contenir un fichier `modules.dep` non vide. Recovery répète ce contrôle sur le point sélectionné depuis l’ISO, puis sur la copie qui deviendra la nouvelle racine.
+
+- **Depuis l’ISO**, si le noyau ou son index manque, actualise la liste et choisis un autre point de confiance. La première vérification se fait en lecture seule.
+- **Sur le système installé**, si Pacman signale une incohérence, vérifie les fichiers indiqués avant de relancer la transaction. Si tu ne peux pas rétablir les fichiers du noyau, sauvegarde tes données et utilise un point antérieur depuis l’ISO. Garde le crochet Pacman actif.
+- **Si le volume est plein**, libère de l’espace jusqu’à disposer d’au moins 2 Gio, puis prévois aussi la place nécessaire aux paquets. Si une autre opération est en cours, attends sa fin avant de réessayer.
+
 ## Contrat avec l’installation
 
 Sur un disque virtuel GPT, la première partition est EFI et la seconde Btrfs. Les trois sous-volumes ci-dessous doivent avoir des noms stables et des propriétaires root. Le démarrage et le montage doivent utiliser le nom de la racine, sans identifiant numérique figé.

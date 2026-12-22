@@ -57,6 +57,19 @@ Le [catalogue](../profiles/catalog.md) fixe la sélection fonctionnelle. Les out
 - Permettre de restaurer un état cohérent du système, du noyau et de ses modules même si le bureau ne démarre plus. Isoler les données personnelles du retour arrière. Les instantanés ne remplacent pas une sauvegarde externe.
 - Publier chaque ISO distribuée avec sa somme SHA-256, sa signature, l’empreinte de la clé de vérification et les limites connues. Garder les clés privées hors du dépôt et des images.
 
+### 5.1. Critères de restauration en VM — 0.6 Alpha
+
+Sur une installation UEFI neuve, [Myasec Recovery](recovery.md) sépare le système, les dossiers personnels et les points de restauration sur trois sous-volumes Btrfs. Les installations plus anciennes ne sont pas migrées automatiquement.
+
+| Situation | Résultat attendu |
+| --- | --- |
+| Création manuelle, mise à niveau ou retrait de paquets | Vérifier les montages, les fichiers de démarrage, le noyau et au moins 2 Gio libres avant de créer le point en lecture seule. En cas d’échec, bloquer la transaction Pacman et indiquer la marche à suivre en français et en anglais. |
+| Plusieurs noyaux installés | Le fichier `/boot/vmlinuz-linux` doit être identique au fichier `vmlinuz` d’une version sous `/usr/lib/modules`. Cette même version doit avoir un index `modules.dep` non vide. Ignorer les liens symboliques lors de la recherche. |
+| Point sans noyau et index correspondants | Depuis l’ISO, refuser ce point avant tout montage en écriture et inviter à en choisir un autre. Le noyau de l’ISO ne sert pas de référence. |
+| Restauration confirmée | Vérifier à nouveau le point et la nouvelle racine avant de l’activer. Conserver la racine précédente et les fichiers personnels récents. |
+
+Le [scénario A08](../tests/README.md#a08--kernel-rollback-in-06-alpha) doit démontrer un démarrage sur un second noyau puis un retour au noyau d’origine sans ISO. La présence de l’index ne prouve pas que tous les modules sont intacts. Le contrôle automatisé des fichiers ne suffit donc pas à valider le jalon.
+
 ## 6. Applications et identité
 
 La V1 comprend Welcome, Center, Store, Update, Recovery et Toolbox. Leurs [responsabilités](../apps/README.md) peuvent être regroupées dans une interface commune. La V2 prévoit AI, Lab et Connect. L’assistant sera facultatif, local avec Ollama ou connecté à une API sur consentement explicite. Aucun secret ni fichier ne sera envoyé implicitement.

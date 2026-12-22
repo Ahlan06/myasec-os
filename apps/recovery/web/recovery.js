@@ -30,7 +30,10 @@ function explain(code) {
     layout:t("A Myasec 0.6 installation with separate home and recovery volumes is required.","Une installation Myasec 0.6 avec des volumes distincts pour les fichiers personnels et la restauration est nécessaire."),
     space:t("Free at least 2 GiB and try again.","Libérez au moins 2 Gio avant de réessayer."),
     authorization:t("Administrator approval is required.","Une autorisation administrateur est nécessaire."),
-    incomplete:t("This point is missing boot files. Choose another point.","Ce point est incomplet. Choisissez un autre point."),
+    kernel:live ? t("No matching kernel and module index in this point. Choose another point.","Ce point ne contient pas de noyau avec un index de modules correspondant. Choisissez un autre point.") :
+      t("Check /boot/vmlinuz-linux and its module files in /usr/lib/modules before trying again.","Vérifiez /boot/vmlinuz-linux et ses modules dans /usr/lib/modules avant de réessayer."),
+    incomplete:live ? t("This point is missing boot files. Choose another point.","Ce point est incomplet. Choisissez un autre point.") :
+      t("Check the boot files and /etc/fstab before trying again.","Vérifiez les fichiers de démarrage et /etc/fstab avant de réessayer."),
     busy:t("An installation or update is in progress.","Une installation ou une mise à jour est en cours."),
     activated:t("System restored. The previous state could not be archived. Shut down and remove the ISO.","Système restauré. L’état précédent n’a pas pu être archivé. Éteignez la VM et retirez l’ISO.")
   };

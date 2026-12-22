@@ -87,6 +87,112 @@ class Recovery(unittest.TestCase):
                 agent.target()
 
 
+class KernelChecks(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.top = Path(tmp.name)
+        self.uuid = "12345678-0000-0000-0000-123456789012"
+        self.point = agent.new_point(self.top / "@snapshots", "update")
+        self.point.mkdir(mode=0o700, parents=True)
+        self.root = self.point / "system"
+        for folder in ("etc", "boot/grub", "var/lib/pacman/local", "home", ".snapshots"):
+            (self.root / folder).mkdir(parents=True)
+        (self.root / "etc/myasec-layout").write_text(self.uuid + "\n")
+        for file in ("etc/fstab", "boot/initramfs-linux.img", "boot/grub/grub.cfg"):
+            (self.root / file).write_text("fixture")
+        self.boot = self.root / "boot/vmlinuz-linux"
+        self.boot.write_bytes(b"kernel-A")
+        self.modules = self.root / "usr/lib/modules"
+        self.release = self.modules / "6.18-arch"
+        self.release.mkdir(parents=True)
+        self.image = self.release / "vmlinuz"
+        self.index = self.release / "modules.dep"
+        self.image.write_bytes(self.boot.read_bytes())
+        self.index.write_text("kernel/example.ko:\n")
+
+    def test_multiple_kernels_require_a_pair_in_one_directory(self):
+        other = self.modules / "6.18-lts"
+        other.mkdir()
+        (other / "vmlinuz").write_bytes(b"kernel-B")
+        (other / "modules.dep").write_text("kernel/other.ko:\n")
+        agent.verify_system(self.root, self.uuid)
+        self.index.write_bytes(b"")
+        with self.assertRaisesRegex(agent.Refused, "kernel"):
+            agent.verify_system(self.root, self.uuid)
+        self.index.unlink()
+        with self.assertRaisesRegex(agent.Refused, "kernel"):
+            agent.verify_system(self.root, self.uuid)
+        self.boot.write_bytes(b"kernel-B")
+        agent.verify_system(self.root, self.uuid)
+
+    def test_empty_missing_or_different_kernel(self):
+        for contents in (b"", b"kernel", b"kernel-B", None):
+            with self.subTest(contents=contents):
+                if contents is None:
+                    self.image.unlink()
+                else:
+                    self.image.write_bytes(contents)
+                with self.assertRaisesRegex(agent.Refused, "kernel"):
+                    agent.verify_system(self.root, self.uuid)
+        self.image.write_bytes(b"")
+        self.boot.write_bytes(b"")
+        with self.assertRaisesRegex(agent.Refused, "kernel"):
+            agent.verify_system(self.root, self.uuid)
+
+    def test_comparison_reaches_last_chunk(self):
+        prefix = b"x" * (1024 * 1024)
+        self.boot.write_bytes(prefix + b"A")
+        self.image.write_bytes(prefix + b"B")
+        with self.assertRaisesRegex(agent.Refused, "kernel"):
+            agent.verify_system(self.root, self.uuid)
+
+    def test_no_links_out_of_snapshot(self):
+        for path in (self.boot, self.image, self.index, self.release, self.modules):
+            with self.subTest(path=path):
+                outside = path.rename(self.top / "outside")
+                path.symlink_to(outside)
+                with self.assertRaisesRegex(agent.Refused, "kernel"):
+                    agent.verify_system(self.root, self.uuid)
+                path.unlink()
+                outside.rename(path)
+
+    def test_bad_point_refused_on_read_only_mount(self):
+        device = dict(device="/dev/vda2", uuid=self.uuid, serial="1")
+        self.image.write_bytes(b"kernel-B")
+        with patch.object(agent, "target", return_value=device), \
+                patch.object(agent, "volume") as volume, patch.object(agent, "subvolume"), \
+                patch.object(agent, "run", return_value="ro=true"), patch.object(agent, "restore") as restore:
+            volume.return_value.__enter__.return_value = self.top
+            with self.assertRaisesRegex(agent.Refused, "kernel"):
+                agent.live_request(dict(action="restore", target=device, confirm=True, point=self.point.name))
+            volume.assert_called_once_with(device, False)
+            restore.assert_not_called()
+
+    def test_bad_kernel_stops_package_hook_before_snapshot(self):
+        self.index.unlink()
+        mounts = [self.uuid] + [f"btrfs {self.uuid} /{name}" for name in ("@", "@home", "@snapshots")]
+        with patch.object(agent, "LIVE", self.top / "not-live"), \
+                patch.object(agent, "STORE", self.root / ".snapshots"), \
+                patch.object(agent, "run", side_effect=mounts), \
+                patch.object(agent, "Path", side_effect=lambda p: self.root if p == "/" else Path(p)), \
+                patch.object(agent, "new_point") as new_point:
+            (self.root / ".snapshots/.myasec-v1").write_text(self.uuid)
+            with self.assertRaisesRegex(agent.Refused, "kernel"):
+                agent.snapshot("update")
+            new_point.assert_not_called()
+
+    def test_hook_guidance(self):
+        for reason, clue in (("kernel", "modules.dep"), ("space", "2 Gi"), ("layout", "/.snapshots"),
+                             ("incomplete", "/etc/fstab"), ("busy", "Recovery"), ("failed", "Recovery")):
+            with self.subTest(reason=reason):
+                en, fr = agent.update_error(reason).splitlines()
+                self.assertIn("blocked", en)
+                self.assertIn("bloquée", fr)
+                self.assertIn(clue, en)
+                self.assertIn(clue, fr)
+
+
 class KernelRollback(unittest.TestCase):
     def test_release_from_serial(self):
         self.assertEqual(recovery.kernel_release(

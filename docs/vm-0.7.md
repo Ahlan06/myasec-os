@@ -35,7 +35,7 @@ Démarrage de l'ISO jusqu'au bureau, vérification des outils hors ligne, détec
 | VirtualBox 7.2 | EFI, écran VMSVGA, disque SATA | Réussi, extinction lente |
 | VirtualBox 7.2 | EFI, écran VBoxSVGA, disque SATA | Réussi, plus lent |
 
-**Sous VirtualBox, choisis VMSVGA.** Le bureau et les outils sont prêts en 53 secondes, contre 111 avec VBoxSVGA. L'extinction peut durer plus d'une minute, parce que le bureau Plasma ne répond pas à la demande d'arrêt.
+**Sous VirtualBox, choisis VMSVGA.** Le bureau et les outils sont prêts en 53 secondes, contre 111 avec VBoxSVGA. L'extinction peut durer plus d'une minute, car un composant du bureau Plasma tarde à s'arrêter. La cause exacte est à l'étude.
 
 ## Limites
 

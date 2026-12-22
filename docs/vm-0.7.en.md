@@ -35,7 +35,7 @@ Booting the ISO to the desktop, checking the offline tools, detecting a 48 GiB d
 | VirtualBox 7.2 | EFI, VMSVGA display, SATA disk | Passed, slow shutdown |
 | VirtualBox 7.2 | EFI, VBoxSVGA display, SATA disk | Passed, slower |
 
-**In VirtualBox, choose VMSVGA.** The desktop and tools are ready in 53 seconds, against 111 with VBoxSVGA. Shutting down can take more than a minute, because the Plasma desktop does not answer the request to stop.
+**In VirtualBox, choose VMSVGA.** The desktop and tools are ready in 53 seconds, against 111 with VBoxSVGA. Shutting down can take more than a minute, because a component of the Plasma desktop is slow to stop. The exact cause is under study.
 
 ## Limits
 

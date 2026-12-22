@@ -22,7 +22,7 @@ jobs:
         id: calcache
         with:
           path: cache
-          key: calamares-3.4.2-${{ hashFiles('installer/build.sh') }}
+          key: calamares-3.4.2-${{ hashFiles('installer/build.sh', 'installer/timezones.py') }}
       - name: Compile Calamares 3.4.2
         run: |
           mkdir -p out cache

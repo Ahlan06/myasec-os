@@ -17,6 +17,16 @@ from shell import AppWindow, WindowActions
 agent = "/usr/lib/myasec-recovery"
 
 
+def declined(status, errors):
+    """The user closed the authorization dialog, or did not pass it.
+
+    pkexec has a dedicated status for a dismissed dialog, but the KDE agent ends
+    the request without reporting a cancellation. pkexec then exits with 127,
+    like for a missing agent. Only its untranslated message tells them apart.
+    """
+    return status == 126 or (status == 127 and b": Not authorized" in errors)
+
+
 class Recovery(QObject):
     changed = Signal("QVariantMap")
 
@@ -24,7 +34,8 @@ class Recovery(QObject):
         super().__init__()
         self.live = live
         self.process = QProcess(self)
-        self.process.setProcessChannelMode(QProcess.ForwardedErrorChannel)
+        # On the installed system, pkexec explains on stderr why it refused.
+        self.process.setProcessChannelMode(QProcess.ForwardedErrorChannel if live else QProcess.SeparateChannels)
         self.process.finished.connect(self.finished)
         self.process.errorOccurred.connect(self.error)
         self.target = None
@@ -78,8 +89,10 @@ class Recovery(QObject):
             self.changed.emit({"error": "selection"})
 
     def finished(self, status, reason):
-        # pkexec returns 126 when the user dismisses the authorization dialog.
-        if not self.live and status == 126 and reason == QProcess.NormalExit:
+        errors = bytes(self.process.readAllStandardError())
+        if errors:
+            print(errors.decode(errors="replace").strip(), file=sys.stderr, flush=True)
+        if not self.live and reason == QProcess.NormalExit and declined(status, errors):
             self.process.readAllStandardOutput()
             print("Recovery cancelled", flush=True)
             self.refresh()

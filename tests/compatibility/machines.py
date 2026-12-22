@@ -110,14 +110,14 @@ class Qemu(Machine):
     def running(self):
         return self.process.poll() is None
 
-    def ask(self, name, **arguments):
+    def ask(self, command, **arguments):
         with socket.socket(socket.AF_UNIX) as link:
             link.settimeout(20)
             link.connect(self.monitor)
             with link.makefile("rb") as answers:
                 answers.readline()
                 for request in ({"execute": "qmp_capabilities"},
-                                {"execute": name, "arguments": arguments}):
+                                {"execute": command, "arguments": arguments}):
                     link.sendall(json.dumps(request).encode() + b"\n")
                     answer = json.loads(answers.readline())
                     while "event" in answer:

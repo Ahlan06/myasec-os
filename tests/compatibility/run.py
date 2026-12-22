@@ -38,11 +38,13 @@ lsblk -dnbo NAME,TYPE,SIZE | awk '$2=="disk" && $3>40000000000 {print $1, $3; ex
 interface=$(ls /sys/class/net | grep -v '^lo$' | head -n1)
 test -n "$interface" && say network "$(basename "$(readlink -f "/sys/class/net/$interface/device/driver")")" || say network none
 say failed "$(systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd, | head -c 200)"
-if tools=$(python /usr/share/myasec/toolbox/verify.py 2>&1); then say tools yes; else say tools no; tail -n 12 <<< "$tools"; fi
+# Each tool has 45 seconds. A slow virtual disk may need a second try, once the files are in memory.
+check() { tools=$(python /usr/share/myasec/toolbox/verify.py 2>&1); }
+if check; then say tools yes; elif check; then say tools yes; say tools_retry yes; else say tools no; tail -n 12 <<< "$tools"; fi
 printf 'SEEN:%s\n' done
 """
 KEYS = ("desktop", "uefi", "kernel", "virtualization", "processors", "memory", "display", "resolution",
-        "disk", "disk_gib", "network", "failed", "tools")
+        "disk", "disk_gib", "network", "failed", "tools", "tools_retry")
 
 
 def read(output):
@@ -88,11 +90,18 @@ def boot(name, folder):
             result["ready_s"] = round(time.monotonic() - start, 1)
             time.sleep(5)
             vm.picture(out / f"{name}.png")
+            # Units that systemd had to kill, with their time since the start of the machine.
+            vm.send("(journalctl --user -f -n0 -o short-monotonic | grep --line-buffered -E 'timed out|Stopping|Stopped|Killing' > /dev/ttyS0 &) 2>/dev/null\n")
+            time.sleep(2)
             vm.send("systemctl --no-ask-password poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
             started = time.monotonic()
             result["shutdown"] = vm.finish()
             result["shutdown_s"] = round(time.monotonic() - started, 1)
             result["shutdown_silences"] = vm.silences
+            result["shutdown_killed"] = sorted(set(re.findall(r"([\w@.-]+\.(?:service|scope)): State '[\w-]+' timed out",
+                                                              vm.log.decode(errors="replace"))))
+            print(*[line.strip()[-170:] for line in vm.log.decode(errors="replace").splitlines()
+                    if re.match(r"\s*\[ *\d+\.\d+\] myasec-live systemd", line)], sep="\n")
             wrong = problems(result["seen"])
             result["result"] = "passed" if not wrong and result["shutdown"] else "failed"
             result["problems"] = wrong + ([] if result["shutdown"] else ["shutdown"])

@@ -1,3 +1,5 @@
+**Français** · [English](welcome.en.md)
+
 # Myasec Welcome · 0.5.1 Alpha
 
 ![Choix de la configuration personnalisée au premier démarrage sur disque dans QEMU](screens/welcome-fr.png)

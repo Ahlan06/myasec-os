@@ -1,4 +1,4 @@
-import { DOCS, NEWS, REPO } from "../data/content.js";
+import { DOCS, NEWS, REPO, inEnglish } from "../data/content.js";
 import { THEMES } from "../data/themes.js";
 import { useT } from "../i18n.jsx";
 
@@ -10,7 +10,7 @@ export function News({ version }) {
       <time>{t(...item.date)}</time>
       <h2>{t(...item.title)}</h2>
       <p>{t(...item.text)}</p>
-      <p><a href={item.link}>{t("View on GitHub", "Voir sur GitHub")}</a></p>
+      <p><a href={t(inEnglish(item.link), item.link)}>{t("View on GitHub", "Voir sur GitHub")}</a></p>
     </article>
   );
 }
@@ -28,9 +28,9 @@ export function Docs({ group }) {
   return (
     <ul className="files">
       {DOCS.find(item => item.id === group).files.map(([path, name, text]) => (
-        <li key={path}><a href={`${REPO}/blob/main/${path}`}><Sheet /><b>{t(...name)}</b><span>{t(...text)}</span></a></li>
+        <li key={path}><a href={`${REPO}/blob/main/${t(inEnglish(path), path)}`}><Sheet /><b>{t(...name)}</b><span>{t(...text)}</span></a></li>
       ))}
-      {t(<li className="small wide">Most guides are written in French for now.</li>, null)}
+      {t(<li className="small wide">The specification is written in French.</li>, null)}
     </ul>
   );
 }

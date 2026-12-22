@@ -244,6 +244,8 @@ metadata(control, "Plasma/Applet", "org.myasec.control", "Myasec Control Center"
 for asset in (source / "control").iterdir():
     if asset.suffix in (".qml", ".svg"):
         copy(asset, control / "contents/ui" / asset.name)
+# Measured under VirtualBox: the shell takes 12 s or more to quit, 0.2 s elsewhere. Do not hold the shutdown.
+write(root / "usr/lib/systemd/user/plasma-plasmashell.service.d/10-myasec.conf", "[Service]\nTimeoutStopSec=5s\n")
 write(root / "etc/xdg/krunnerrc", "[General]\nFreeFloating=true\nRetainPriorSearch=false\n")
 copy("control/radios.py", share / "myasec/radios.py")
 shutil.copytree(source / "credits", share / "licenses/myasec-desktop")

@@ -16,7 +16,8 @@ from machines import DISK, QEMU, VIRTUALBOX, machine
 
 # Drivers in use, not only present. No serial number, address or host name is reported.
 PROBE = r"""
-export LC_ALL=C XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+# Ansible refuses to start without UTF-8.
+export LC_ALL=C.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 say() { printf 'SEEN_%s=%s\n' "$1" "$2"; }
 for i in {1..150}; do
     if busctl --user status org.kde.plasmashell && busctl --user status org.kde.KWin; then break; fi >/dev/null 2>&1
@@ -37,7 +38,7 @@ lsblk -dnbo NAME,TYPE,SIZE | awk '$2=="disk" && $3>40000000000 {print $1, $3; ex
 interface=$(ls /sys/class/net | grep -v '^lo$' | head -n1)
 test -n "$interface" && say network "$(basename "$(readlink -f "/sys/class/net/$interface/device/driver")")" || say network none
 say failed "$(systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd, | head -c 200)"
-python /usr/share/myasec/toolbox/verify.py >/dev/null 2>&1 && say tools yes || say tools no
+if tools=$(python /usr/share/myasec/toolbox/verify.py 2>&1); then say tools yes; else say tools no; tail -n 12 <<< "$tools"; fi
 printf 'SEEN:%s\n' done
 """
 KEYS = ("desktop", "uefi", "kernel", "virtualization", "processors", "memory", "display", "resolution",
@@ -88,10 +89,14 @@ def boot(name, folder):
             time.sleep(5)
             vm.picture(out / f"{name}.png")
             vm.send("systemctl --no-ask-password poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
+            started = time.monotonic()
             result["shutdown"] = vm.finish()
+            result["shutdown_s"] = round(time.monotonic() - started, 1)
             wrong = problems(result["seen"])
             result["result"] = "passed" if not wrong and result["shutdown"] else "failed"
             result["problems"] = wrong + ([] if result["shutdown"] else ["shutdown"])
+            if result["problems"]:
+                print(vm.log[-6000:].decode(errors="replace"))
         except Exception as error:
             result.update(result="failed", problems=[f"{type(error).__name__}: {error}"])
             try:

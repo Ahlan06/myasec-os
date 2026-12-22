@@ -39,7 +39,7 @@ jobs:
         configuration:
           - q35-virtio-minimum
           - q35-vga-sata
-          - q35-vmware-svga-nvme
+          - q35-vga-nvme
           - i440fx-vga-ide
           - virtualbox-vmsvga-sata
           - virtualbox-vboxsvga-sata
@@ -63,7 +63,7 @@ jobs:
       - name: Install VirtualBox from Oracle's signed repository
         if: startsWith(matrix.configuration, 'virtualbox')
         run: |
-          curl -fsSL --proto '=https' https://www.virtualbox.org/download/oracle_vbox_2016.asc -o oracle.asc
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --proto '=https' https://www.virtualbox.org/download/oracle_vbox_2016.asc -o oracle.asc
           # Fingerprint published on virtualbox.org/wiki/Linux_Downloads.
           gpg --show-keys --with-colons oracle.asc | awk -F: '$1=="fpr" {print $10; exit}' | grep -Fx B9F8D658297AF3EFC18D5CDFA2F683C52980AECF
           sudo gpg --yes --output /usr/share/keyrings/oracle.gpg --dearmor oracle.asc

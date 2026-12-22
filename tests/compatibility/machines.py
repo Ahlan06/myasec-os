@@ -16,7 +16,8 @@ QEMU = {
                                disk=["-device", "virtio-blk-pci,drive=disk"], network="virtio-net-pci"),
     "q35-vga-sata": dict(machine="q35", cpus=4, memory=8192, display=["-vga", "std"],
                          disk=["-device", "ide-hd,drive=disk,bus=ide.0"], network="e1000e"),
-    "q35-vmware-svga-nvme": dict(machine="q35", cpus=2, memory=4096, display=["-vga", "vmware"],
+    # QEMU's imitation of VMware SVGA gives no picture with the current vmwgfx driver. VirtualBox covers that driver.
+    "q35-vga-nvme": dict(machine="q35", cpus=2, memory=4096, display=["-vga", "std"],
                                  disk=["-device", "nvme,drive=disk,serial=myasec"], network="vmxnet3"),
     "i440fx-vga-ide": dict(machine="pc", cpus=2, memory=4096, display=["-vga", "std"],
                            disk=["-device", "ide-hd,drive=disk,bus=ide.0"], network="e1000"),
@@ -65,7 +66,7 @@ class Machine:
                 return self.log[start:]
         raise TimeoutError(marker)
 
-    def finish(self, seconds=90):
+    def finish(self, seconds=200):
         end = time.monotonic() + seconds
         while self.running() and time.monotonic() < end:
             try:

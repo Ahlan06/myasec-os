@@ -2,10 +2,10 @@
    Direction given by the owner: one radius, three surfaces, two-tone titles, tight tracking.
    Inner radius = 28px - padding. */
 .land { --ink:#1d1d1f; --dim:#86868b; --text:#626267; --fog:#f5f5f7; --hair:rgb(0 0 0 / 6%); --r:28px; --act:#0071e3; --link:#0066cc;
-  --paper:#fff; --bar:rgb(255 255 255 / 70%); --raised:#fff; --focal:#1d1d1f; --well:#e8e8ed; --hover:#f0f6ff; --mark:#1d1d1f; --on-mark:#fff; --grid:#0000000f; --edge:max(24px, (100vw - 1240px) / 2);
+  --paper:#fff; --bar:rgb(255 255 255 / 70%); --raised:#fff; --focal:#1d1d1f; --well:#e8e8ed; --hover:#f0f6ff; --mark:#1d1d1f; --on-mark:#fff; --grid:#0000000f; --dot:#c6c6cd; --edge:max(24px, (100vw - 1240px) / 2);
   font:400 18px/1.5 Geist, "Helvetica Neue", Arial, sans-serif; color:var(--ink); background:var(--paper); overflow-x:clip; transition:background-color .4s, color .4s }
 .dark .land { --ink:#f5f5f7; --dim:#86868b; --text:#a1a1a6; --fog:#1c1c1e; --hair:rgb(255 255 255 / 13%); --link:#4aa3ff;
-  --paper:#000; --bar:rgb(0 0 0 / 66%); --raised:#4a4a4e; --focal:#2c2c2f; --well:#2c2c2f; --hover:#2b3440; --mark:#f5f5f7; --on-mark:#1d1d1f; --grid:#ffffff1c }
+  --paper:#000; --bar:rgb(0 0 0 / 66%); --raised:#4a4a4e; --focal:#2c2c2f; --well:#2c2c2f; --hover:#2b3440; --mark:#f5f5f7; --on-mark:#1d1d1f; --grid:#ffffff1c; --dot:#4b4b50 }
 .land a { color:var(--link); text-decoration:none }
 .land a:hover { text-decoration:underline; text-underline-offset:.2em }
 .land :focus-visible { outline:3px solid #0071e3; outline-offset:3px }
@@ -124,13 +124,15 @@
 .land .packets .on:not(.on + .on) { border-radius:6px 0 0 6px }
 .land .packets .on:not(:has(+ .on)) { border-radius:0 6px 6px 0 }
 
-.land .map { padding:0; background:#95a9cb; justify-content:space-between }
-.land .world { flex:1; overflow:hidden; display:flex; align-items:center }
-.land .world .drift { width:100% }
-.dark .land .map { background:#7a8ba6 }
-.dark .land .world img { filter:brightness(.82) }
-.land .world img { width:100%; height:auto; scale:1.02 }
-.land .map h3 { background:var(--fog); padding:26px 32px 30px }
+.land .map { padding:0; justify-content:space-between }
+.land .map h3 { padding:0 32px 30px }
+.land .world { position:relative; margin:30px 32px 26px; cursor:crosshair; touch-action:manipulation; border-radius:12px }
+.land .world svg { display:block; width:100%; height:auto; overflow:visible }
+.land .world path { fill:none; stroke:var(--dot); stroke-width:5.6; stroke-linecap:round; transition:stroke .45s }
+.land .world .on { stroke:var(--act); transition-duration:.12s }
+.land .pin { position:absolute; width:14px; height:14px; margin:-7px; border-radius:50%; background:var(--paper); box-shadow:0 0 0 4px var(--ink), 0 4px 14px 2px #0006; pointer-events:none }
+.land .here { position:absolute; bottom:24px; display:flex; gap:10px; padding:8px 14px; border-radius:999px; background:var(--ink); color:var(--paper); font-size:15px; line-height:20px; font-weight:500; white-space:nowrap; font-variant-numeric:tabular-nums }
+.land .here span { opacity:.7 }
 .land dl { margin:20px 0 auto }
 .land dl div { display:flex; justify-content:space-between; padding:11px 0; border-top:1px solid var(--hair) }
 .land dl div:first-child { border-top:0 }
@@ -177,7 +179,10 @@
   .land .timeline, .land .firewall, .land .packets { padding-top:28px }
   .land .reading { grid-template-columns:minmax(0, 1fr) }
   .land .packets code { font-size:12px }
-  .land .map h3 { padding:22px 24px 26px }
+  .land .map h3 { padding:0 24px 26px }
+  .land .world { margin:44px 16px 24px }
+  .land .here { font-size:14px; padding:6px 12px; bottom:18px }
+  .land .pin { width:9px; height:9px; margin:-4.5px; box-shadow:0 0 0 3px var(--ink) }
   .land .versions li { grid-template-columns:1fr auto; gap:2px 16px }
   .land .versions li a { grid-column:1 / -1; grid-row:2 }
   .land .last { padding-bottom:110px }

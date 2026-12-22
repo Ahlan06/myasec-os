@@ -17,8 +17,15 @@ aa-enabled --quiet
 echo "ARMOR_ENFORCED=$(aa-status --enforced)"
 # The fusermount3 profile withholds these two capabilities on purpose (LP: #2122161), and logs it
 # at each mount. Accept them only if the document portal can still unmount and mount its folder.
+doc=/run/user/$(id -u tester)/doc
+trap 'journalctl -b --no-pager -o cat _COMM=xdg-document-portal | tail -5; findmnt -rno TARGET,FSTYPE | grep fuse' ERR
 systemctl --user -M tester@ restart xdg-document-portal.service
-findmnt -rno TARGET -t fuse.portal | grep -qx "/run/user/$(id -u tester)/doc"
+# The service counts as started before its mount. This call only answers after it.
+busctl --user -M tester@ --timeout=20 call org.freedesktop.portal.Documents \
+    /org/freedesktop/portal/documents org.freedesktop.portal.Documents GetMountPoint > /dev/null
+findmnt -rno TARGET -t fuse.portal | grep -qx "$doc"
+runuser -u tester -- test -d "$doc/by-app"
+trap 'echo "AppArmor check failed at line $LINENO"' ERR
 echo ARMOR_FUSE
 sleep 1
 denials() {

@@ -94,13 +94,23 @@ finish)
         "$layout" "$(option XkbVariant)" "$(option XkbOptions)" > "$target/etc/xdg/kxkbrc"
     cp /run/archiso/bootmnt/arch/boot/x86_64/vmlinuz-linux "$target/boot/vmlinuz-linux"
     chroot "$target" mkinitcpio -k "$(uname -r)" -g /boot/initramfs-linux.img
+    # The LTS kernel is only a fallback. Its package is in the image, its boot files are not.
+    lts=$(grep -lx linux-lts "$target"/usr/lib/modules/*/pkgbase)
+    lts=$(basename "$(dirname "$lts")")
+    test -s "$target/usr/lib/modules/$lts/modules.dep"
+    install -m644 "$target/usr/lib/modules/$lts/vmlinuz" "$target/boot/vmlinuz-linux-lts"
+    chroot "$target" mkinitcpio -k "$lts" -g /boot/initramfs-linux-lts.img
     chroot "$target" grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram
     echo 'GRUB_CMDLINE_LINUX_DEFAULT="console=tty0 console=ttyS0,115200n8"' >> "$target/etc/default/grub"
     # Arch builds AppArmor into its kernels without selecting it. This variable also covers the
     # recovery entries, and stays in the root subvolume with the kernel it applies to.
     echo 'GRUB_CMDLINE_LINUX="lsm=landlock,lockdown,yama,integrity,apparmor,bpf"' >> "$target/etc/default/grub"
+    # GRUB would sort linux-lts first and boot it by default. Keep the fallback in the first menu.
+    printf '%s\n' 'GRUB_TOP_LEVEL="/boot/vmlinuz-linux"' 'GRUB_DISABLE_SUBMENU=true' >> "$target/etc/default/grub"
     chroot "$target" grub-mkconfig -o /boot/grub/grub.cfg
-    grep -q vmlinuz-linux "$target/boot/grub/grub.cfg"
+    [[ $(awk '$1=="linux" {print $2; exit}' "$target/boot/grub/grub.cfg") == */boot/vmlinuz-linux ]]
+    grep -q '/boot/vmlinuz-linux-lts ' "$target/boot/grub/grub.cfg"
+    grep -q '/boot/initramfs-linux-lts.img' "$target/boot/grub/grub.cfg"
     grep -q 'rootflags=subvol=@' "$target/boot/grub/grub.cfg"
     # Every Linux entry, not only the default one.
     if grep -vq 'lsm=[a-z,]*apparmor' < <(grep '^[[:space:]]*linux[[:space:]]' "$target/boot/grub/grub.cfg"); then exit 1; fi

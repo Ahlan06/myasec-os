@@ -126,6 +126,33 @@ class KernelChecks(unittest.TestCase):
         self.boot.write_bytes(b"kernel-B")
         agent.verify_system(self.root, self.uuid)
 
+    def test_fallback_kernel_is_optional_but_never_partial(self):
+        agent.verify_system(self.root, self.uuid)
+        lts = self.modules / "6.18-lts"
+        lts.mkdir()
+        (lts / "vmlinuz").write_bytes(b"kernel-L")
+        (lts / "modules.dep").write_text("kernel/lts.ko:\n")
+        boot, initramfs = self.root / "boot/vmlinuz-linux-lts", self.root / "boot/initramfs-linux-lts.img"
+        def refused():
+            with self.assertRaisesRegex(agent.Refused, "kernel"):
+                agent.verify_system(self.root, self.uuid)
+        boot.write_bytes(b"kernel-L")
+        refused()
+        initramfs.write_bytes(b"")
+        refused()
+        initramfs.write_text("fixture")
+        agent.verify_system(self.root, self.uuid)
+        (lts / "modules.dep").write_bytes(b"")
+        refused()
+        (lts / "modules.dep").write_text("kernel/lts.ko:\n")
+        boot.unlink()
+        refused()
+        boot.symlink_to(lts / "vmlinuz")
+        refused()
+        boot.unlink()
+        initramfs.unlink()
+        agent.verify_system(self.root, self.uuid)
+
     def test_empty_missing_or_different_kernel(self):
         for contents in (b"", b"kernel", b"kernel-B", None):
             with self.subTest(contents=contents):

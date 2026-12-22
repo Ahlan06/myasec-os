@@ -67,9 +67,9 @@ def same_kernel(boot, image):
         return not right.read(1)
 
 
-def verify_kernel(root):
+def verify_kernel(root, name="linux"):
     # The running kernel may belong to the live ISO or predate an upgrade.
-    boot = checked_path(root, "boot/vmlinuz-linux", error="kernel")
+    boot = checked_path(root, "boot/vmlinuz-" + name, error="kernel")
     require(boot.stat().st_size > 0, "kernel")
     modules = checked_path(root, "usr/lib/modules", True, "kernel")
     for release in modules.iterdir():
@@ -92,6 +92,11 @@ def verify_system(root, uuid):
     for folder in ("var/lib/pacman/local", "home", ".snapshots"):
         checked_path(root, folder, True)
     verify_kernel(root)
+    # Older installations and points have no fallback kernel. A partial one is refused.
+    fallback = [root / "boot" / name for name in ("vmlinuz-linux-lts", "initramfs-linux-lts.img")]
+    if any(os.path.lexists(path) for path in fallback):
+        require(checked_path(root, "boot/initramfs-linux-lts.img", error="kernel").stat().st_size > 0, "kernel")
+        verify_kernel(root, "linux-lts")
 
 
 def new_point(store, kind):
@@ -259,8 +264,8 @@ def main():
 
 def update_error(reason):
     actions = {
-        "kernel": ("Check /boot/vmlinuz-linux and the matching vmlinuz and modules.dep in /usr/lib/modules.",
-                   "Vérifiez /boot/vmlinuz-linux et les fichiers vmlinuz et modules.dep correspondants dans /usr/lib/modules."),
+        "kernel": ("Check vmlinuz-linux and the linux-lts files in /boot, and the matching vmlinuz and modules.dep in /usr/lib/modules.",
+                   "Vérifiez vmlinuz-linux et les fichiers linux-lts dans /boot, ainsi que les fichiers vmlinuz et modules.dep correspondants dans /usr/lib/modules."),
         "space": ("Make at least 2 GiB available on the system volume, then retry.",
                   "Libérez de l’espace sur le volume système pour disposer de 2 Gio, puis réessayez."),
         "busy": ("Wait for Recovery to finish, then retry.",

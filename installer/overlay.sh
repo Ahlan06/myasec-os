@@ -40,3 +40,10 @@ sed -i -E '
   s/#D35400/#AFA6FF/g
   s|https://calamares.io/|https://github.com/Ahlan06/myasec-os/|
 ' "$brand"
+# The live session never boots the fallback kernel. Without this, archiso would copy its boot
+# files twice into the image. The installer rebuilds them from the package.
+mkdir -p "$r/root"
+cat > "$r/root/customize_airootfs.sh" <<'CUSTOMIZE'
+#!/usr/bin/bash
+rm -f /boot/vmlinuz-linux-lts /boot/initramfs-linux-lts*.img
+CUSTOMIZE

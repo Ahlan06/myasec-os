@@ -29,6 +29,19 @@ Toolbox, Welcome et Recovery sont chargés depuis `../apps/*/web`, sans copie. `
 
 Couleurs, verre et police reprennent `../apps/toolbox/web/style.css`. L'image de l'installeur est un aperçu hors VM (Calamares 3.3.5).
 
+## Les outils du Toolbox
+
+Dans le Toolbox du site, « Ouvrir » lance un outil qui marche dans le navigateur (`src/lab/`) :
+
+- **Wireshark** : lit de vraies captures pcap et pcapng, avec des filtres et une enquête en trois questions.
+- **Terminal** : `dig`, `whois` et `curl` vont vraiment sur Internet ; `tshark`, `jq`, `sha256sum` et d'autres travaillent sur place. Un outil qui ne peut pas tourner dans une page web le dit et donne sa version dans l'ISO.
+- **Internet** : recherche sur Wikipédia et ouverture des sites qui l'acceptent. Les autres s'ouvrent dans un onglet.
+- **Métadonnées**, **mots de passe** et **Kate**.
+
+Aucun serveur ne nous appartient : les questions partent du navigateur vers `dns.google` (ou `cloudflare-dns.com`), `rdap.org`, Wikipédia, ou l'adresse demandée. Les fichiers ouverts ne sont jamais envoyés. `src/lab/versions.json` vient des paquets de l'ISO 0.6.1.
+
+    npm test    # lecture des captures comparée au vrai TShark s'il est installé
+
 ## Langues
 
 Le site est en anglais par défaut, avec un choix EN / FR dans la barre du haut. Chaque texte s'écrit `t("English", "Français")`, comme dans les applications (`src/i18n.jsx`).

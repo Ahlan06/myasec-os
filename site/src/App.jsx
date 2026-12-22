@@ -3,7 +3,8 @@ import Landing from "./landing/Landing.jsx";
 import { useTheme } from "./theme.jsx";
 
 const Desktop = lazy(() => import("./desktop/Desktop.jsx"));
-const DESKTOP = ["bureau", "accueil", "outils", "welcome", "recovery", "apparence", "obtenir", "actualites", "documentation", "communaute"];
+const DESKTOP = ["bureau", "accueil", "outils", "welcome", "recovery", "apparence", "obtenir", "actualites", "documentation", "communaute",
+  "terminal", "internet", "wireshark", "exiftool", "keepassxc", "kate"];
 
 const onDesktop = () => DESKTOP.includes(location.hash.slice(1));
 

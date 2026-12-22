@@ -182,6 +182,7 @@ body.busy { user-select:none }
   .looks { gap:4px; padding:14px 10px }
   .dock { height:62px; border-radius:20px; padding:0 5px 10px; bottom:12px }
   .dock a { --size:min(42px, (100vw - 80px) / 8); padding:0 3px }
+  .dock :is([data-dock=apparence], [data-dock=actualites], [data-dock=welcome]) { display:none }
   .label { display:none }
 }
 @media (prefers-reduced-motion:reduce) { .desktop *, .window.min { animation:none !important; transition:none !important } }

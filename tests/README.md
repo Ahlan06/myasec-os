@@ -12,7 +12,7 @@ A01, the software-rendered desktop checks and A03 run in GitHub Actions. A08 req
 | A06 | Install with LUKS and test wrong and correct passphrases | Wrong phrase denies access. Correct phrase unlocks the target and boots |
 | A07 | Select overlapping profiles offline, reconnect and interrupt download | Base remains usable. Retry completes without duplicates |
 | A08 | Update, create a personal file, then restore from rescue media | Previous kernel and modules boot together. Personal file survives |
-| A09 | Inspect the installed system on an isolated network, listeners, firewall, AppArmor and outbound traffic | No telemetry, incoming SSH or unrequested heavy services. Network checks are partial. AppArmor is separate. |
+| A09 | Inspect the installed system on an isolated network, listeners, firewall, AppArmor and outbound traffic | No telemetry, incoming SSH or unrequested heavy services. Network checks are partial. AppArmor must be active, enforce profiles and block a probe |
 | A10 | Repeat standard install in French and English | No terminal needed, correct keyboard and locale persist |
 | A11 | Verify release signature and digest, then change a copy of the image | Authentic artifact passes, altered copy fails |
 
@@ -49,7 +49,9 @@ Run `python3 tests/test_network.py` for the non-privileged checks. After A03, th
 
 The guest must acquire its virtual DHCP lease. After login and 15 idle seconds, check UFW's default incoming deny policy, inactive and disabled SSH and heavy services, and TCP/UDP listeners. Allow loopback except SSH and non-loopback UDP DHCP client ports 68 and 546 only.
 
-The runner requires an observed DHCP request as a positive control. It counts outbound frames from boot to shutdown, without contacting any external service. A temporary capture of up to 58 bytes per frame is outside the artifact directory and removed even on failure. Only aggregated counts go to `alpha-evidence/network.txt`. Traffic counts do not identify telemetry, inspect contents or prove how services behave with Internet access. AppArmor still needs its own validation.
+The runner requires an observed DHCP request as a positive control. It counts outbound frames from boot to shutdown, without contacting any external service. A temporary capture of up to 58 bytes per frame is outside the artifact directory and removed even on failure. Only aggregated counts go to `alpha-evidence/network.txt`. Traffic counts do not identify telemetry, inspect contents or prove how services behave with Internet access.
+
+**AppArmor.** During A03, on the installed system, `tests/security.py` requires the security module, its service and at least one enforced profile. It fails if the kernel logged a denial during the setup, the desktop session and the offline tools. A copy of `cat` then gets a temporary profile and must lose access to a file that its permissions still allow. The result goes to `apparmor.txt`. The profiles come from the Arch package. No Myasec application is confined by a profile of its own.
 
 ## Control Center and login
 

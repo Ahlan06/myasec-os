@@ -96,9 +96,18 @@ finish)
     chroot "$target" mkinitcpio -k "$(uname -r)" -g /boot/initramfs-linux.img
     chroot "$target" grub-install --target=x86_64-efi --efi-directory=/boot/efi --removable --no-nvram
     echo 'GRUB_CMDLINE_LINUX_DEFAULT="console=tty0 console=ttyS0,115200n8"' >> "$target/etc/default/grub"
+    # Arch builds AppArmor into its kernels without selecting it. This variable also covers the
+    # recovery entries, and stays in the root subvolume with the kernel it applies to.
+    echo 'GRUB_CMDLINE_LINUX="lsm=landlock,lockdown,yama,integrity,apparmor,bpf"' >> "$target/etc/default/grub"
     chroot "$target" grub-mkconfig -o /boot/grub/grub.cfg
     grep -q vmlinuz-linux "$target/boot/grub/grub.cfg"
     grep -q 'rootflags=subvol=@' "$target/boot/grub/grub.cfg"
+    # Every Linux entry, not only the default one.
+    if grep -vq 'lsm=[a-z,]*apparmor' < <(grep '^[[:space:]]*linux[[:space:]]' "$target/boot/grub/grub.cfg"); then exit 1; fi
+    # Load the profiles of the distribution at boot. Keep the compiled policy between boots.
+    sed -i 's/^#write-cache$/write-cache/' "$target/etc/apparmor/parser.conf"
+    grep -qx 'write-cache' "$target/etc/apparmor/parser.conf"
+    chroot "$target" systemctl enable apparmor.service
     # Each installation gets its own local signing key, never one copied from the image.
     rm -rf "$target/etc/pacman.d/gnupg"
     chroot "$target" pacman-key --init

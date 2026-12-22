@@ -11,6 +11,7 @@ import time
 
 import network
 import recovery
+import security
 import updates
 from boot import capture, firmware, iso, kvm_available, out
 
@@ -294,6 +295,7 @@ with tempfile.TemporaryDirectory() as name:
                 verify("""grep -q '^KEYMAP=fr' /etc/vconsole.conf && grep -q '"XkbLayout" "fr"' /etc/X11/xorg.conf.d/00-keyboard.conf && grep -Fxq 'LayoutList=fr' /etc/xdg/kxkbrc && ! test -e /etc/systemd/user/plasma-kwin_wayland.service.d/myasec-locale1.conf""", "keyboard")
                 verify("""test "$(readlink /etc/localtime)" = /usr/share/zoneinfo/Europe/Paris && grep -Fxq 'LANG=en_US.UTF-8' /etc/locale.conf && grep -Fxq 'LC_TIME=fr_FR.UTF-8' /etc/locale.conf""", "location")
                 verify("""systemctl is-active --quiet ufw && sudo -n env LC_ALL=C ufw status verbose | grep -q '^Status: active' && sudo -n env LC_ALL=C ufw status verbose | grep -q 'deny (incoming)'""", "firewall")
+                security.verify(send, wait)
             elif visit == 1:
                 screen("resumed")
                 screen("themes", "ret", "2")

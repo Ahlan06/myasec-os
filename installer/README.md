@@ -6,6 +6,7 @@ Use only a new, disposable UEFI x86-64 VM with a single empty virtual disk of at
 
 ## Implementation
 
+- `timezones.py` redraws the time zone map as dots before the build. Every pixel keeps its zone, so choosing a city gives the same result as in Calamares.
 - `build.sh` checks the upstream source archive against a fixed SHA-256 and compiles the selected Calamares modules. The build cache is keyed by the recipe.
 - `overlay.sh` adds the wizard to the live filesystem. The live user can run the fixed launcher without a password.
 - `launch` checks the VM and records the target device and disk sequence before showing a warning. The wizard asks for confirmation before changes.

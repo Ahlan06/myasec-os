@@ -4,7 +4,7 @@ import { REPO, inEnglish } from "../data/content.js";
 import { useT } from "../i18n.jsx";
 
 export const STEPS = [
-  ["vm", ["Virtual machine", "Machine virtuelle"]], ["iso", ["Build the ISO", "Construire l’ISO"]],
+  ["vm", ["Virtual machine", "Machine virtuelle"]], ["iso", ["Download the ISO", "Télécharger l’ISO"]],
   ["disk", ["Install", "Installer"]], ["limits", ["Compatibility", "Compatibilité"]]
 ];
 const guide = (path, label) => <a href={`${REPO}/blob/main/${path}`}>{label}</a>;
@@ -25,10 +25,11 @@ const pages = {
   ),
   iso: t => (
     <>
-      <h2>{t("Build the ISO", "Construisez l’ISO")}</h2>
-      <p>{t("There is no image to download yet. You build the ISO from the repository, then it boots without installing anything.",
-        "Il n’y a pas encore d’image à télécharger. L’ISO se construit depuis le dépôt, puis démarre sans rien installer.")}</p>
-      <p>{guide("iso/README.md", t("Follow the build steps", "Suivre les étapes de construction"))}</p>
+      <h2>{t("Download the ISO", "Téléchargez l’ISO")}</h2>
+      <p>{t("The ISO starts without installing anything. Its page has the file, the settings for your computer and a way to check the download.",
+        "L’ISO démarre sans rien installer. Sa page donne le fichier, les réglages pour votre ordinateur et de quoi vérifier le téléchargement.")}</p>
+      <p><a className="primary" href="#telecharger">{t("Open the download page", "Ouvrir la page Télécharger")}</a></p>
+      <p className="small">{guide("iso/README.md", t("Or build it from the source code", "Ou la construire depuis le code source"))}</p>
     </>
   ),
   disk: t => (

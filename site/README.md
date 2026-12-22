@@ -29,6 +29,12 @@ Toolbox, Welcome et Recovery sont chargés depuis `../apps/*/web`, sans copie. `
 
 Couleurs, verre et police reprennent `../apps/toolbox/web/style.css`. L'image de l'installeur est un aperçu hors VM (Calamares 3.3.5).
 
+## La page Télécharger
+
+Adresse `#telecharger`, dans `src/download/`. Pour une nouvelle version, modifier seulement `src/data/release.js` : adresse, taille et empreinte du fichier. Les réglages par ordinateur sont dans `src/data/computers.js` ; n'y écrire comme testé que ce qui l'a été.
+
+La vérification du fichier se fait dans le navigateur, sans envoi. Elle repère un fichier abîmé, elle ne remplace pas une signature.
+
 ## Les outils du Toolbox
 
 Dans le Toolbox du site, « Ouvrir » lance un outil qui marche dans le navigateur (`src/lab/`) :

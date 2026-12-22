@@ -1,11 +1,10 @@
-import { useState } from "react";
-import { AnimatePresence, motion, MotionConfig, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { NEWS, REPO, inEnglish } from "../data/content.js";
+import { AnimatePresence, motion, MotionConfig, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { NEWS, inEnglish } from "../data/content.js";
 import { THEMES } from "../data/themes.js";
-import { Logo } from "../desktop/icons.jsx";
-import { LanguageSwitch, useT } from "../i18n.jsx";
-import { ThemeToggle } from "../theme.jsx";
+import { useT } from "../i18n.jsx";
 import Firewall from "./Firewall.jsx";
+import Footer from "./Footer.jsx";
+import Header from "./Header.jsx";
 import Keyboard from "./Keyboard.jsx";
 import { EASE, Late, Parallax, Segments, Title } from "./motion.jsx";
 import Packets from "./Packets.jsx";
@@ -14,31 +13,6 @@ import Recovery from "./Recovery.jsx";
 import Tools from "./Tools.jsx";
 import World from "./World.jsx";
 import "./landing.css";
-
-const SECTIONS = [["outils-inclus", ["Tools", "Outils"]], ["protection", ["Protection", "Protection"]], ["themes", ["Themes", "Thèmes"]], ["installation", ["Install", "Installation"]]];
-const guide = path => `${REPO}/blob/main/${path}`;
-
-function Header() {
-  const t = useT();
-  const { scrollY } = useScroll();
-  const [scrolled, setScrolled] = useState(false);
-  useMotionValueEvent(scrollY, "change", y => setScrolled(y > 50));
-  // Plain anchors would change the address, which also opens the desktop.
-  const go = id => event => {
-    event.preventDefault();
-    document.getElementById(id).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
-  };
-  return (
-    <header className={scrolled ? "top scrolled" : "top"}>
-      <nav aria-label={t("Main navigation", "Navigation principale")}>
-        <a className="name" href="#presentation" onClick={go("presentation")}><Logo />Myasec OS</a>
-        <ul>{SECTIONS.map(([id, label]) => <li key={id}><a href={`#${id}`} onClick={go(id)}>{t(...label)}</a></li>)}</ul>
-        <div className="prefs"><LanguageSwitch /><ThemeToggle /></div>
-        <a className="cta small" href="#outils"><span>{t("Try ", "Tester le ")}</span>Toolbox</a>
-      </nav>
-    </header>
-  );
-}
 
 // The next wallpaper spreads from the theme switch, at the top right.
 function Wall({ theme }) {
@@ -73,7 +47,7 @@ export default function Landing({ theme, setTheme }) {
             <Title as="h1" lead="Myasec OS." rest={t("The Linux desktop for security, DevOps and cloud.", "Le bureau Linux pour la sécurité, le\u00a0DevOps et le cloud.")} />
             <Late className="offer" wait={0.55}>
               <p>{t("Arch Linux and KDE Plasma, with 71 packages already installed. Version 0.6.1 alpha, for virtual machines.", "Arch Linux et KDE Plasma, avec 71 paquets déjà installés. Version 0.6.1 alpha, pour machine virtuelle.")}</p>
-              <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#obtenir">{t("Install in a VM", "Installer en VM")}</a></p>
+              <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#telecharger">{t("Download the ISO", "Télécharger l’ISO")}</a></p>
             </Late>
             <Stage>
               <Wall theme={theme} />
@@ -136,8 +110,7 @@ export default function Landing({ theme, setTheme }) {
                     [t("Virtual disk", "Disque virtuel"), t("48 GiB", "48 Gio")], [t("Firmware", "Démarrage"), "UEFI"], ["Secure Boot", t("Off", "Désactivé")]
                   ].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
                 </dl>
-                <p className="fine">{t("No ISO to download yet: you build it from the repository.", "Pas encore d’ISO à télécharger\u00a0: elle se construit depuis le dépôt.")}</p>
-                <p><a href={guide("iso/README.md")}>{t("Build the ISO", "Construire l’ISO")}</a></p>
+                <p><a className="cta" href="#telecharger">{t("Download the ISO", "Télécharger l’ISO")}</a></p>
               </div>
             </div>
           </section>
@@ -156,13 +129,7 @@ export default function Landing({ theme, setTheme }) {
             <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#bureau">{t("Open the whole desktop", "Ouvrir tout le bureau")}</a></p>
           </section>
         </main>
-        <footer>
-          <p><a href={REPO}>{t("Source code", "Code source")}</a><a href={guide(t(inEnglish("docs/installation-vm.md"), "docs/installation-vm.md"))}>{t("Install guide", "Guide d’installation")}</a><a href={`${REPO}/issues`}>{t("Report a problem", "Signaler un problème")}</a></p>
-          <p>
-            {t("Code licensed under GPL-3.0-only. Third-party software and artwork keep their own licenses. Independent project, not affiliated with Apple or Kali Linux. Recovery is shown with sample data.",
-              "Code sous licence GPL-3.0-only. Les logiciels et visuels tiers gardent leurs licences. Projet indépendant, sans lien avec Apple ni avec Kali Linux. Recovery est montré avec des données d’exemple.")}
-          </p>
-        </footer>
+        <Footer />
       </div>
     </MotionConfig>
   );

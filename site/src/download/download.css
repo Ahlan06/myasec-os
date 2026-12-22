@@ -1,0 +1,42 @@
+/* The download page. Colours, radius and type come from landing.css. */
+.land .top [aria-current] { font-weight:600 }
+.download .get { display:flex; justify-content:space-between; align-items:end; gap:32px 60px; margin:34px 0 48px }
+.download .get > div { display:grid; justify-items:start; gap:10px } .download .get p { font-size:16px; color:var(--text) }
+.download .big { display:inline-flex; align-items:baseline; gap:14px; padding:19px 34px; font-size:22px; line-height:28px; letter-spacing:-.015em }
+.download .big small { font-size:17px; font-weight:400; opacity:.86 }
+.download .get dl { flex:0 1 390px; margin:0; font-size:16px } .download .get dl div { padding:7px 0 }
+.download .under { margin-top:14px }
+.land .copy { color:var(--link); font-weight:500 } .land .copy:hover { text-decoration:underline; text-underline-offset:.2em }
+
+.download .how { margin:26px 0 auto; padding-bottom:24px }
+.download .how ol { display:grid; gap:16px; counter-reset:step; margin-bottom:20px }
+.download .how li { counter-increment:step; display:grid; grid-template-columns:30px 1fr; font-size:19px; line-height:1.42; letter-spacing:-.01em; max-width:36em }
+.download .how li::before { content:counter(step); font-weight:600; color:var(--dim) }
+
+.download .check { display:grid; grid-template-columns:1fr auto; align-items:center; gap:24px 40px; min-height:220px; padding:40px; border-radius:var(--r); border:2px dashed color-mix(in srgb, var(--ink) 20%, transparent); transition:background-color .25s, border-color .25s }
+.download .check h3 { font-size:clamp(28px, 3vw, 40px) } .download .check p { margin-top:8px; color:var(--text) } .download .check .fine { overflow-wrap:anywhere }
+.download .check.over { border-color:var(--act); background:var(--hover) }
+.download .check[data-state=good], .download .check[data-state=bad] { border-style:solid }
+.download .check[data-state=good] { border-color:#1f9d4d; background:color-mix(in srgb, #1f9d4d 10%, transparent) }
+.download .check[data-state=bad] { border-color:#d3342c; background:color-mix(in srgb, #d3342c 10%, transparent) }
+.download progress { width:min(300px, 34vw); height:8px; appearance:none; border:0; border-radius:99px; overflow:hidden; background:var(--well) }
+.download progress::-webkit-progress-bar { background:var(--well) } .download progress::-webkit-progress-value { background:var(--act); border-radius:99px; transition:width .2s } .download progress::-moz-progress-bar { background:var(--act) }
+.download .hand { margin-top:22px } .download .hand summary { color:var(--link); cursor:pointer; width:fit-content } .download .hand p { margin:16px 0 8px; color:var(--text) }
+.download .hand code { display:block; padding:14px 18px; border-radius:12px; background:var(--fog); font:15px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap:anywhere }
+
+.download .path { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px 44px; counter-reset:path }
+.download .path li { counter-increment:path; border-top:1px solid color-mix(in srgb, var(--ink) 22%, transparent); padding-top:22px }
+.download .path li::before { content:counter(path); display:block; font-size:clamp(44px, 5vw, 64px); line-height:1; font-weight:600; letter-spacing:-.04em; color:var(--dim); margin-bottom:26px }
+.download .path p { margin-top:10px; color:var(--text) } .download .more { margin-top:32px }
+.download .limits { min-height:0; display:grid; grid-template-columns:1fr 1.25fr; gap:24px 48px; padding:44px }
+.download .limits ul { display:grid; gap:14px } .download .limits li { padding-left:22px; position:relative; line-height:1.45 }
+.download .limits li::before { content:""; position:absolute; left:0; top:.68em; width:8px; height:2px; background:#a1a1a6 }
+
+@media (max-width:900px) {
+  .download .get { flex-direction:column; align-items:stretch; margin:26px 0 34px } .download .get dl { flex:auto }
+  .download .split .segments { display:grid; grid-template-columns:1fr 1fr; width:100%; border-radius:24px } .download .split .segments button { padding:11px 10px }
+  .download .how li { font-size:17px }
+  .download .check { grid-template-columns:1fr; justify-items:start; padding:28px 24px } .download progress { width:100% }
+  .download .path { grid-template-columns:1fr; gap:36px } .download .path li::before { margin-bottom:14px }
+  .download .limits { grid-template-columns:1fr; padding:28px 24px }
+}

@@ -147,7 +147,7 @@
 .land .last h2 { margin-bottom:32px; max-width:13em; font-size:clamp(40px, 5.6vw, 80px) }
 .land footer { background:var(--fog); padding:32px var(--edge) 44px; font-size:14px; color:var(--text) }
 .land footer p { max-width:52em } .land footer p + p { margin-top:10px }
-.land footer a { margin-right:24px; font-size:15px; line-height:36px }
+.land footer a { display:inline-block; margin-right:24px; font-size:15px; line-height:36px }
 
 @media (max-width:900px) {
   .land { font-size:17px }

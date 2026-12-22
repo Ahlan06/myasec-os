@@ -9,8 +9,17 @@ Site de présentation en React (Vite), sans autre bibliothèque.
 
 - Textes et actualités : `src/data/content.js`
 - Liste des paquets : lue directement dans `../packages/toolbox.json`
-- Images : écrans rendus depuis le code de la 0.6 Alpha, avec des données d'exemple pour Recovery
 
 ## Mise en ligne
 
 `vercel.json`, à la racine du dépôt, indique à Vercel comment construire ce dossier.
+
+## Le site est un bureau
+
+- `src/desktop/` : barre du haut, dock, fenêtres et applications réelles.
+- `src/windows/` : contenu écrit pour le site (installer, versions, documentation, communauté).
+- `src/data/` : textes et thèmes. Les paquets viennent de `../packages/toolbox.json`.
+
+Toolbox, Welcome et Recovery sont chargés depuis `../apps/*/web`, sans copie. `src/desktop/bridge.js` répond à la place de Python avec des données d'exemple. Une modification de ces applications change donc le site.
+
+Couleurs, verre et police reprennent `../apps/toolbox/web/style.css`. L'image de l'installeur est un aperçu hors VM (Calamares 3.3.5).

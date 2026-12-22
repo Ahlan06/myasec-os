@@ -1,0 +1,8 @@
+@font-face { font-family:Geist; src:url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight:100 900; font-display:swap }
+* { box-sizing:border-box; margin:0; padding:0 }
+html { -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased }
+button, input { font:inherit; color:inherit; border:0; background:none; letter-spacing:inherit }
+ul, ol { list-style:none }
+img, svg, iframe { display:block }
+h1, h2, h3 { text-wrap:balance }
+p { text-wrap:pretty }

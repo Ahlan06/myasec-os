@@ -1,6 +1,6 @@
 # Site de Myasec OS
 
-Site de présentation en React (Vite), sans autre bibliothèque.
+Site de présentation en React (Vite), avec Motion (Framer Motion) et la police Geist, sous licence OFL.
 
     npm ci
     npm run dev           # aperçu local
@@ -14,7 +14,12 @@ Site de présentation en React (Vite), sans autre bibliothèque.
 
 `vercel.json`, à la racine du dépôt, indique à Vercel comment construire ce dossier.
 
-## Le site est un bureau
+## Deux parties
+
+- `src/landing/` : page de présentation, à l'adresse du site. Règles visuelles en tête de `landing.css`.
+- Le bureau s'ouvre avec `#outils`, `#bureau` et les autres adresses listées dans `src/App.jsx`.
+
+## Le bureau
 
 - `src/desktop/` : barre du haut, dock, fenêtres et applications réelles.
 - `src/windows/` : contenu écrit pour le site (installer, versions, documentation, communauté).

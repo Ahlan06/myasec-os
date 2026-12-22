@@ -2,6 +2,8 @@
 // It answers the calls that Python answers in the OS. Nothing leaves the page.
 (() => {
   const site = () => window.frameElement.site;
+  // A preview on the presentation page must not take the focus or scroll the page.
+  if (site().still) HTMLElement.prototype.focus = () => {};
   const signal = () => {
     const listeners = [];
     return { connect: f => listeners.push(f), emit: (...args) => listeners.forEach(f => f(...args)) };

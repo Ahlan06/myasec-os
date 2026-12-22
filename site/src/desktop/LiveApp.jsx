@@ -78,7 +78,7 @@ export default function LiveApp({ id, title, theme, site }) {
     paint();
     const page = ref.current.contentDocument;
     if (matchMedia("(max-width:760px)").matches) page.getElementById("frame").classList.add("hidden-side");
-    page.addEventListener("pointerdown", () => ref.current?.site.focus(), true);
+    page.addEventListener("pointerdown", () => ref.current?.site.focus?.(), true);
   };
   const attach = node => {
     ref.current = node;

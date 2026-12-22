@@ -2,6 +2,7 @@
 import base64
 from collections import Counter
 import gzip
+from pathlib import Path
 import re
 import struct
 import time
@@ -33,29 +34,32 @@ if systemctl is-active --quiet "${units[@]}" || systemctl is-enabled --quiet "${
 echo A09_UNITS
 ip -4 -o addr show scope global | grep -q ' inet 10\.0\.2\.'
 echo A09_LEASE
-ss -H -lntu | awk '{
-    port=$5; sub(/^.*:/, "", port)
-    if (($1!="tcp" && $1!="udp") || port !~ /^[0-9]+$/) exit 1
-    scope=($5 ~ /^127\./ || $5 ~ /^\[::1\]:/) ? "local" : "bound"
-    print "A09_SOCKET", $1, scope, port
-}'
-echo A09_CHECKED
+python3 -I - <<'A09_PY'
+""" + Path(__file__).with_name("listeners.py").read_text() + """
+A09_PY
 """
 
 
 def check_sockets(output):
-    for marker in (b"UFW", b"UNITS", b"LEASE", b"CHECKED"):
+    for marker in (b"UFW", b"UNITS", b"LEASE"):
         if b"A09_" + marker not in output:
             raise RuntimeError("A09 failed at " + marker.decode())
     counts = Counter()
-    sockets = re.findall(rb"A09_SOCKET (tcp|udp) (local|bound) (\d{1,5})\r*\n", output)
-    if output.count(b"A09_SOCKET") != len(sockets):
+    controls = Counter()
+    totals = re.findall(rb"A09_CHECKED (\d+)\r*\n", output)
+    sockets = re.findall(rb"A09_SOCKET (tcp|udp) (local|bound|control) (\d{1,5})\r*\n", output)
+    if totals != [str(len(sockets)).encode()] or output.count(b"A09_SOCKET") != len(sockets):
         raise RuntimeError("Incomplete A09 socket report")
     for proto, scope, port in sockets:
         # Permit local IPC and the DHCP client. UFW alone is not proof of no listener.
         if int(port) == 22 or (scope == b"bound" and not (proto == b"udp" and int(port) in (68, 546))):
             raise RuntimeError(f"Unexpected A09 listener: {proto.decode()}/{int(port)}")
-        counts[scope.decode()] += 1
+        if scope == b"control":
+            controls[proto] += 1
+        else:
+            counts[scope.decode()] += 1
+    if controls != {b"tcp": 1, b"udp": 1}:
+        raise RuntimeError("A09 must observe exactly one TCP and one UDP loopback control")
     return counts
 
 
@@ -113,7 +117,8 @@ def exercise(guest, tmp, password):
     finally:
         trace.unlink(missing_ok=True)
     report = ("A09 restricted overlay. UFW denies incoming, SSH and heavy services inactive.\n"
-              f"Listener counts: {dict(sockets)}\nGuest frame counts: {dict(traffic)}\n"
+              "Loopback controls observed: TCP and UDP. Both closed after sampling.\n"
+              f"Listener counts (excluding controls): {dict(sockets)}\nGuest frame counts: {dict(traffic)}\n"
               "Boot through shutdown, including 15 idle seconds. No payload analysis or AppArmor check.\n")
     (out / "network.txt").write_text(report)
     print(report, flush=True)

@@ -12,7 +12,7 @@ GitHub Actions runs A01, the software-rendered desktop checks, A03, A08, the upd
 | A06 | Install with LUKS and test wrong and correct passphrases | Wrong phrase denies access. Correct phrase unlocks the target and boots |
 | A07 | Select overlapping profiles offline, reconnect and interrupt download | Base remains usable. Retry completes without duplicates |
 | A08 | Update, create a personal file, then restore from rescue media | Previous kernel and modules boot together. Personal file survives |
-| A09 | Inspect the installed system on an isolated network, listeners, firewall, AppArmor and outbound traffic | No telemetry, incoming SSH or unrequested heavy services. Network checks are partial. AppArmor must be active, enforce profiles and block a probe |
+| A09 | Inspect listeners, firewall and outbound traffic on an isolated VM. Test AppArmor on the installed system | Detect both temporary loopback ports. Reject SSH, unexpected listeners and unrequested heavy services. AppArmor must enforce profiles and block a probe. Traffic observation is partial |
 | A10 | Repeat standard install in French and English | No terminal needed, correct keyboard and locale persist |
 | A11 | Verify release signature and digest, then change a copy of the image | Authentic artifact passes, altered copy fails |
 
@@ -48,6 +48,8 @@ The first live boot switches through Azur, Aurore and Éclipse. Check the theme 
 Run `python3 tests/test_network.py` for the non-privileged checks. After A03, the VM runner boots an installed disk overlay with one restricted QEMU user network, no host or Internet routing and no port forwards. A03 and A08 still have no NIC. The overlay is discarded before A08.
 
 The guest must acquire its virtual DHCP lease. After login and 15 idle seconds, check UFW's default incoming deny policy, inactive and disabled SSH and heavy services, and TCP/UDP listeners. Allow loopback except SSH and non-loopback UDP DHCP client ports 68 and 546 only.
+
+The guest binds temporary TCP and UDP sockets on `127.0.0.1` with ports assigned by the kernel. A single `ss -H -lntu` sample must contain both exact endpoints. Both sockets close after sampling. Empty, incomplete or duplicate control results fail A09. The report excludes the controls from service counts. An empty service count is valid only after both controls pass.
 
 The runner requires an observed DHCP request as a positive control. It counts outbound frames from boot to shutdown, without contacting any external service. A temporary capture of up to 58 bytes per frame is outside the artifact directory and removed even on failure. Only aggregated counts go to `alpha-evidence/network.txt`. Traffic counts do not identify telemetry, inspect contents or prove how services behave with Internet access.
 

@@ -15,12 +15,22 @@ systemctl is-enabled --quiet apparmor.service
 systemctl is-active --quiet apparmor.service
 aa-enabled --quiet
 echo "ARMOR_ENFORCED=$(aa-status --enforced)"
+# The fusermount3 profile withholds these two capabilities on purpose (LP: #2122161), and logs it
+# at each mount. Accept them only if the document portal can still unmount and mount its folder.
+systemctl --user -M tester@ restart xdg-document-portal.service
+findmnt -rno TARGET -t fuse.portal | grep -qx "/run/user/$(id -u tester)/doc"
+echo ARMOR_FUSE
+sleep 1
+denials() {
+    journalctl -b -k --no-pager -o cat | grep 'apparmor="DENIED"' |
+        grep -vE 'operation="capable" .*profile="fusermount3" .*capname="(dac_override|setuid)"' || true
+}
 # Denials during the setup, the desktop session and the offline tools checked before.
-denied() { journalctl -b -k --no-pager -o cat | grep -c 'apparmor="DENIED"' || true; }
+denied() { denials | wc -l; }
 # Name what was blocked: profile, operation and path, without the other fields.
-journalctl -b -k --no-pager -o cat | grep 'apparmor="DENIED"' |
+denials |
     grep -oE '(operation|profile|name)="[^"]*"' | paste -sd ' ' | sed 's/ operation=/\noperation=/g' |
-    sort -u | head -12 | sed 's/^/ARMOR_LOG /' || true
+    sort -u | head -12 | sed -n 's/^./ARMOR_LOG &/p' || true
 before=$(denied)
 echo "ARMOR_DENIED=$before"
 
@@ -60,9 +70,12 @@ def summary(output):
     if values[b"DENIED"]:
         log = b"\n".join(re.findall(rb"ARMOR_LOG [ -~]+", output)).decode()
         raise RuntimeError("AppArmor blocked something during a normal session\n" + log)
+    if b"ARMOR_FUSE" not in output:
+        raise RuntimeError("The document portal was not checked under its AppArmor profile")
     if b"ARMOR_BLOCKED" not in output:
         raise RuntimeError("AppArmor did not block the probe")
-    return (f"AppArmor active, {values[b'ENFORCED']} profiles enforced, no denial during the session.\n"
+    return (f"AppArmor active, {values[b'ENFORCED']} profiles enforced, no unexpected denial during the session.\n"
+            "fusermount3 is refused two capabilities by design. The document portal still mounts.\n"
             "A probe was allowed, then blocked by its profile. No Myasec application has its own profile.\n")
 
 

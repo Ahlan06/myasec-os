@@ -6,6 +6,16 @@
 <title>Myasec OS</title>
 <meta name="description" content="Myasec OS: Arch Linux and KDE Plasma for cybersecurity, DevOps and cloud work.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%230071e3' d='M2 51 12 9 32 28 52 9 62 51 43 38 32 51 21 38Z'/%3E%3C/svg%3E">
+<script>
+// Same rule as src/theme.jsx, before the first paint.
+(() => {
+  let theme = null;
+  try { theme = localStorage.getItem("theme"); } catch {}
+  const known = ["Azur", "Aurore", "Eclipse"].includes(theme);
+  if (known ? theme === "Eclipse" : matchMedia("(prefers-color-scheme:dark)").matches) document.documentElement.classList.add("dark");
+})();
+</script>
+<style>body { background:#fff } .dark body { background:#000 }</style>
 </head>
 <body>
 <div id="root"></div>

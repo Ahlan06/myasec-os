@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { REPO } from "../data/content.js";
 import { LanguageSwitch, useLanguage } from "../i18n.jsx";
+import { ThemeToggle } from "../theme.jsx";
 import { Logo } from "./icons.jsx";
 
 const format = (date, lang) => date.toLocaleString(lang === "fr" ? "fr-FR" : "en-US", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -27,7 +28,7 @@ export default function MenuBar({ links, front, open }) {
           <li><a href="#presentation">{t("Leave the desktop", "Quitter le bureau")}</a></li>
         </ul>
       </nav>
-      <LanguageSwitch />
+      <div className="prefs"><LanguageSwitch /><ThemeToggle /></div>
       <time>{format(time, lang)}</time>
     </header>
   );

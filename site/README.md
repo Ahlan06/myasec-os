@@ -32,3 +32,7 @@ Couleurs, verre et police reprennent `../apps/toolbox/web/style.css`. L'image de
 ## Langues
 
 Le site est en anglais par défaut, avec un choix EN / FR dans la barre du haut. Chaque texte s'écrit `t("English", "Français")`, comme dans les applications (`src/i18n.jsx`).
+
+## Thème clair et sombre
+
+Le bouton soleil / lune suit la logique de l'OS : la lune choisit Éclipse, le soleil revient au dernier thème clair. Sans choix enregistré, le site suit le réglage du système (`src/theme.jsx`, et le script de `index.html` avant le premier affichage).

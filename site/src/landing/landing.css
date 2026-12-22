@@ -1,15 +1,18 @@
 /* Every rule starts with .land: the desktop uses some of the same class names.
    Direction given by the owner: one radius, three surfaces, two-tone titles, tight tracking.
    Inner radius = 28px - padding. */
-.land { --ink:#1d1d1f; --dim:#86868b; --text:#626267; --fog:#f5f5f7; --hair:rgb(0 0 0 / 6%); --r:28px; --act:#0071e3; --edge:max(24px, (100vw - 1240px) / 2);
-  font:400 18px/1.5 Geist, "Helvetica Neue", Arial, sans-serif; color:var(--ink); background:#fff; overflow-x:clip }
-.land a { color:#0066cc; text-decoration:none }
+.land { --ink:#1d1d1f; --dim:#86868b; --text:#626267; --fog:#f5f5f7; --hair:rgb(0 0 0 / 6%); --r:28px; --act:#0071e3; --link:#0066cc;
+  --paper:#fff; --bar:rgb(255 255 255 / 70%); --raised:#fff; --focal:#1d1d1f; --well:#e8e8ed; --hover:#f0f6ff; --mark:#1d1d1f; --on-mark:#fff; --grid:#0000000f; --edge:max(24px, (100vw - 1240px) / 2);
+  font:400 18px/1.5 Geist, "Helvetica Neue", Arial, sans-serif; color:var(--ink); background:var(--paper); overflow-x:clip; transition:background-color .4s, color .4s }
+.dark .land { --ink:#f5f5f7; --dim:#86868b; --text:#a1a1a6; --fog:#1c1c1e; --hair:rgb(255 255 255 / 13%); --link:#4aa3ff;
+  --paper:#000; --bar:rgb(0 0 0 / 66%); --raised:#4a4a4e; --focal:#2c2c2f; --well:#2c2c2f; --hover:#2b3440; --mark:#f5f5f7; --on-mark:#1d1d1f; --grid:#ffffff1c }
+.land a { color:var(--link); text-decoration:none }
 .land a:hover { text-decoration:underline; text-underline-offset:.2em }
 .land :focus-visible { outline:3px solid #0071e3; outline-offset:3px }
 .land button { cursor:pointer }
 
-.land .top { position:fixed; inset:0 0 auto; z-index:20; border-bottom:1px solid transparent; transition:background-color .3s, border-color .3s; background:#fff0 }
-.land .top.scrolled { background:rgb(255 255 255 / 70%); backdrop-filter:blur(12px) saturate(1.6); border-color:var(--hair) }
+.land .top { position:fixed; inset:0 0 auto; z-index:20; border-bottom:1px solid transparent; transition:background-color .3s, border-color .3s; background:transparent }
+.land .top.scrolled { background:var(--bar); backdrop-filter:blur(12px) saturate(1.6); border-color:var(--hair) }
 .land .top nav { height:60px; padding:0 var(--edge); display:flex; align-items:center; gap:30px }
 .land .top ul { display:flex; gap:28px; margin-left:auto }
 .land .top a { color:var(--ink); font-size:15px }
@@ -50,8 +53,9 @@
 .land .card { border-radius:var(--r); padding:32px; display:flex; flex-direction:column; min-height:440px; min-width:0; overflow:hidden }
 .land .wide { grid-column:span 2 }
 .land .fog { background:var(--fog) }
-.land .line { background:#fff; border:1px solid var(--hair) }
-.land .ink { background:var(--ink); color:#fff }
+.land .card, .land footer { transition:background-color .4s, border-color .4s }
+.land .line { background:var(--paper); border:1px solid var(--hair) }
+.land .ink { background:var(--focal); color:#fff }
 .land .ink h3 { color:#fff }
 .land .ink h3 span { color:#a1a1a6 }
 .land .fine { font-size:14px; line-height:1.45; color:var(--text) }
@@ -69,9 +73,9 @@
 .land .dates button { padding:9px 0; font-size:16px; color:var(--text); border-radius:12px; font-variant-numeric:tabular-nums; transition:color .2s }
 .land .dates button:hover { color:var(--ink) }
 .land .dates button[aria-pressed=true] { color:var(--ink); font-weight:600 }
-.land .tracks { display:grid; gap:7px; padding:8px 0; background:linear-gradient(to right, transparent calc(50% - 1px), #0000000f 0, #0000000f 50%, transparent 0) 0 0 / 25% 100% }
+.land .tracks { display:grid; gap:7px; padding:8px 0; background:linear-gradient(to right, transparent calc(50% - 1px), var(--grid) 0, var(--grid) 50%, transparent 0) 0 0 / 25% 100% }
 .land .track { height:44px }
-.land .track span { display:grid; place-items:center; width:25%; height:100%; border-radius:12px; background:#fff; box-shadow:0 1px 3px #0000001f, 0 6px 16px -8px #00000026; font-size:15px; font-weight:500; letter-spacing:-.01em; white-space:nowrap }
+.land .track span { display:grid; place-items:center; width:25%; height:100%; border-radius:12px; background:var(--raised); box-shadow:0 1px 3px #0000001f, 0 6px 16px -8px #00000026; font-size:15px; font-weight:500; letter-spacing:-.01em; white-space:nowrap }
 .land .mine span { background:var(--act); color:#fff }
 .land .timeline p { margin-top:14px; font-size:16px; color:var(--text); min-height:3em }
 
@@ -86,20 +90,20 @@
 .land .keys { display:grid; gap:5px; margin:0 0 26px }
 .land .keys > div { display:flex; gap:5px; justify-content:center }
 .land .keys kbd { flex:0 0 calc((100% - 45px) / 10); aspect-ratio:1 / 1.12; display:grid; place-items:center; border-radius:8px; background:var(--fog); box-shadow:inset 0 0 0 1px var(--hair), 0 1.5px 0 #0000001c; font:500 15px/1 Geist, sans-serif; color:var(--text) }
-.land .keys .moved { background:var(--ink); color:#fff }
+.land .keys .moved { background:var(--mark); color:var(--on-mark) }
 
-.land .segments { display:inline-flex; background:#e8e8ed; border-radius:999px; padding:4px; flex:none }
+.land .segments { display:inline-flex; background:var(--well); border-radius:999px; padding:4px; flex:none }
 .land .segments button { position:relative; padding:8px 18px; font-size:15px; line-height:20px; font-weight:500; border-radius:999px }
-.land .segments i { position:absolute; inset:0; border-radius:inherit; background:#fff; box-shadow:0 1px 4px #0000002b }
+.land .segments i { position:absolute; inset:0; border-radius:inherit; background:var(--raised); box-shadow:0 1px 4px #0000002b }
 .land .segments span { position:relative }
 .land .split { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:20px 40px; margin-bottom:44px }
 .land .split h2 { margin:0; max-width:14em }
 
 .land .packets { margin-top:auto; padding-top:32px; display:grid; gap:14px }
-.land .packets ul { background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 0 0 1px var(--hair) }
+.land .packets ul { background:var(--paper); border-radius:12px; overflow:hidden; box-shadow:0 0 0 1px var(--hair) }
 .land .packets li button { display:grid; grid-template-columns:28px 56px 1fr; width:100%; text-align:left; padding:10px 16px; font-size:16px; line-height:22px; font-variant-numeric:tabular-nums }
 .land .packets li + li { border-top:1px solid var(--hair) }
-.land .packets li button:hover { background:#f0f6ff }
+.land .packets li button:hover { background:var(--hover) }
 .land .packets li button[aria-pressed=true] { background:var(--act); color:#fff }
 .land .packets li :focus-visible { outline-offset:-3px }
 .land .reading { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr); gap:18px; align-items:center }
@@ -108,13 +112,15 @@
 .land .fields button[aria-pressed=true] { color:var(--ink); font-weight:600 }
 .land .packets code { display:grid; grid-template-columns:repeat(14, 1fr); row-gap:7px; font:14px/24px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color:var(--text); text-align:center }
 .land .packets code span { transition:background-color .2s, color .2s }
-.land .packets .on { background:var(--ink); color:#fff }
+.land .packets .on { background:var(--mark); color:var(--on-mark) }
 .land .packets .on:not(.on + .on) { border-radius:6px 0 0 6px }
 .land .packets .on:not(:has(+ .on)) { border-radius:0 6px 6px 0 }
 
 .land .map { padding:0; background:#95a9cb; justify-content:space-between }
 .land .world { flex:1; overflow:hidden; display:flex; align-items:center }
 .land .world .drift { width:100% }
+.dark .land .map { background:#7a8ba6 }
+.dark .land .world img { filter:brightness(.82) }
 .land .world img { width:100%; height:auto; scale:1.02 }
 .land .map h3 { background:var(--fog); padding:26px 32px 30px }
 .land dl { margin:20px 0 auto }
@@ -136,8 +142,9 @@
 @media (max-width:900px) {
   .land { font-size:17px }
   .land .top ul { display:none }
-  .land .top nav { gap:12px }
-  .land .top .language { margin-left:auto }
+  .land .top nav { gap:10px }
+  .land .top .cta span { display:none }
+  .land .top .prefs { margin-left:auto; gap:2px }
   .land .top .language button { line-height:30px }
   .land section { padding-top:100px }
   .land section.hero { padding-top:96px }
@@ -146,6 +153,7 @@
   .land .bento { grid-template-columns:minmax(0, 1fr); gap:14px }
   .land .wide { grid-column:auto }
   .land .card { padding:24px; min-height:0 }
+  .land .map { padding:0 }
   .land .stage, .land .stage.low { height:600px; min-height:0 }
   .land .preview { top:28px; width:calc(100% - 28px); margin-left:calc((100% - 28px) / -2); height:640px }
   .land .tools { grid-template-columns:minmax(0, 1fr); gap:18px }
@@ -165,4 +173,4 @@
   .land .versions li a { grid-column:1 / -1; grid-row:2 }
   .land .last { padding-bottom:110px }
 }
-@media (prefers-reduced-transparency:reduce) { .land .top.scrolled { background:#fff; backdrop-filter:none } }
+@media (prefers-reduced-transparency:reduce) { .land .top.scrolled { background:var(--paper); backdrop-filter:none } }

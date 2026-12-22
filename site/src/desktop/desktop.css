@@ -33,7 +33,10 @@ body.busy { user-select:none }
 .menubar :focus-visible { outline-color:#fff; outline-offset:-2px }
 .menubar .brand { display:flex; align-items:center; gap:8px; font-weight:700 }
 .logo { width:17px; height:17px }
-.menubar .language { margin-left:auto; margin-right:14px }
+.menubar .prefs { margin-left:auto; margin-right:12px; gap:4px }
+.menubar .mode { width:30px; height:24px; border-radius:5px }
+.menubar .mode:hover { background:#ffffff2b }
+.menubar .mode svg { width:16px; height:16px }
 .menubar .language button { padding:0 6px; line-height:22px; opacity:.8 }
 .menubar .language [aria-pressed=true] { background:#ffffff2e; opacity:1 }
 .menubar time { font-variant-numeric:tabular-nums; white-space:nowrap }
@@ -152,7 +155,8 @@ body.busy { user-select:none }
   .menubar { height:44px; font-size:16px; padding:0 8px }
   .menubar nav { flex:1; justify-content:space-between }
   .menubar time { display:none }
-  .menubar .language { order:-1; position:absolute; right:88px; margin:0 }
+  .menubar .prefs { position:absolute; right:80px; margin:0; gap:2px }
+  .menubar .mode { width:36px; height:36px }
   .menubar .language button { line-height:32px; min-width:38px }
   .menubar a { line-height:36px }
   .burger { display:block; height:36px; padding:0 12px; border-radius:6px; font-weight:500 }

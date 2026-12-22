@@ -11,6 +11,7 @@ import time
 
 import fallback
 import network
+import performance
 import recovery
 import security
 import updates
@@ -173,10 +174,13 @@ with tempfile.TemporaryDirectory() as name:
     with (tmp / "disk").open("xb") as disk:
         disk.truncate(40 * 1024**3)
     password = secrets.token_hex(10)
+    live = performance.Timeline()
     with guest(tmp, True) as (send, wait, keys, qmp):
         wait(live_console, 450)
+        live.mark("console")
         send(b"until busctl --user status org.kde.plasmashell >/dev/null 2>&1; do sleep 2; done; printf 'GUI:%s\\n' ready\n")
         wait(b"GUI:ready", 300)
+        live.mark("desktop")
         time.sleep(6)
         send(b"systemd-run --user --unit=myasec-install /usr/bin/sudo -n /usr/bin/bash /usr/local/lib/myasec/launch\n")
         send(b"for i in {1..100}; do if test -f /var/log/myasec-install.log; then sleep 3; cat /var/log/myasec-install.log; tail /var/log/myasec-launch.log; printf 'A03:%s\\n' started; break; fi; sleep 1; done\n")
@@ -208,12 +212,14 @@ with tempfile.TemporaryDirectory() as name:
         keys("alt-i")
         time.sleep(2)
         keys("alt-i")
+        installation = performance.Timeline()
         time.sleep(10)
         capture(qmp, "progress")
         send(b"tail -n 20 /var/log/myasec-launch.log; tail -n 15 /var/log/myasec-install.log; test -b /dev/vda2 && printf 'A03:%s\\n' partitioned\n")
         wait(b"A03:partitioned", 18)
         send(b"for i in {1..250}; do grep -q '^Installation complete' /var/log/myasec-install.log && { printf 'A03:%s\\n' copied; break; }; sleep 2; done; tail -n 20 /var/log/myasec-install.log\n")
         wait(b"A03:copied", 520)
+        installation.mark("end")
         time.sleep(10)
         capture(qmp, "finished")
         # Calamares has Restart now selected. -no-reboot stops QEMU on reset.
@@ -322,6 +328,7 @@ with tempfile.TemporaryDirectory() as name:
         "A03 passed: offline Calamares, location and French keyboard chosen in Calamares, UEFI disk-only boots, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n"
         f"Express passed in a disposable overlay. Scripted input to confirmation took {elapsed} s, including screenshot delays.\n"
         "Custom passed: offline setup, interruption, second login resume, French, AZERTY settings, Europe/Paris, reduced motion, Azur and deferred Cloud + DevOps. Third login without Welcome.\n")
+    performance.exercise(guest, tmp, password, live.marks, installation.marks["end"])
     fallback.exercise(guest, tmp, password)
     network.exercise(guest, tmp, password)
     recovery.exercise(guest, tmp, password)

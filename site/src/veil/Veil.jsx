@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import "./veil.css";
 
 // Two pictures, one for each theme, both slow and quiet.
-// Dark: curtains of light, a few waves that bend each other. Light: white silk, lit from the top left.
+// Dark: curtains of light, a few waves that bend each other. Light: shot silk, lit from the top left.
 // A grain finer than the eye hides the steps between close tones.
 const FRAGMENT = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -22,7 +22,11 @@ float cloth(vec2 p) {
 vec3 silk(vec2 uv, vec2 p) {
   float e = .006, h = cloth(p), dx = (cloth(p + vec2(e, 0.)) - h) / e, dy = (cloth(p + vec2(0., e)) - h) / e;
   float lit = dot(normalize(vec3(-dx * .3, -dy * .3, 1.)), normalize(vec3(-.5, .55, .9))), shade = smoothstep(.86, .2, lit);
-  return vec3(1.) - vec3(.135, .1, .04) * shade * smoothstep(-.15, .95, uv.y);
+  // Shot silk: blue, violet and a touch of pink trade places along the cloth. Each value is the light it keeps.
+  float turn = p.x * 1.5 - p.y * .8 + sin(p.y * 2.2 + time * .06) * .5 + time * .05;
+  vec3 blue = vec3(.42, .12, 0.), violet = vec3(.25, .22, 0.), pink = vec3(0., .21, .13);
+  vec3 tint = mix(mix(blue, violet, .42 + .42 * sin(turn)), pink, smoothstep(.35, 1., sin(turn * .8 + 2.1)) * .85);
+  return vec3(1.) - tint * (.14 + shade * .86) * smoothstep(-.1, .9, uv.y);
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / size, p = vec2((uv.x - .5) * size.x / size.y, uv.y);

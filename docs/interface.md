@@ -1,3 +1,5 @@
+**Français** · [English](interface.en.md)
+
 # Myasec Tour et identité visuelle
 
 ![Visite en français pendant le test en VM](screens/tour-fr.png)

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion, MotionConfig, useMotionValueEvent, useScroll } from "motion/react";
-import { NEWS, REPO } from "../data/content.js";
+import { NEWS, REPO, inEnglish } from "../data/content.js";
 import { THEMES } from "../data/themes.js";
 import map from "../assets/carte.webp";
 import { Logo } from "../desktop/icons.jsx";
@@ -135,7 +135,7 @@ export default function Landing({ theme, setTheme }) {
             <Reveal as="h2">{t("What changed.", "Ce qui a changé.")}</Reveal>
             <Reveal as="ul">
               {NEWS.slice(0, 3).map(item => (
-                <li key={item.version}><span>{item.version}</span><a href={item.link}>{t(...item.title)}</a><time>{t(...item.date)}</time></li>
+                <li key={item.version}><span>{item.version}</span><a href={t(inEnglish(item.link), item.link)}>{t(...item.title)}</a><time>{t(...item.date)}</time></li>
               ))}
             </Reveal>
           </section>
@@ -146,7 +146,7 @@ export default function Landing({ theme, setTheme }) {
           </section>
         </main>
         <footer>
-          <p><a href={REPO}>{t("Source code", "Code source")}</a><a href={guide("docs/installation-vm.md")}>{t("Install guide", "Guide d’installation")}</a><a href={`${REPO}/issues`}>{t("Report a problem", "Signaler un problème")}</a></p>
+          <p><a href={REPO}>{t("Source code", "Code source")}</a><a href={guide(t(inEnglish("docs/installation-vm.md"), "docs/installation-vm.md"))}>{t("Install guide", "Guide d’installation")}</a><a href={`${REPO}/issues`}>{t("Report a problem", "Signaler un problème")}</a></p>
           <p>
             {t("Code licensed under GPL-3.0-only. Third-party software and artwork keep their own licenses. Independent project, not affiliated with Apple or Kali Linux. Recovery is shown with sample data.",
               "Code sous licence GPL-3.0-only. Les logiciels et visuels tiers gardent leurs licences. Projet indépendant, sans lien avec Apple ni avec Kali Linux. Recovery est montré avec des données d’exemple.")}

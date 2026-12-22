@@ -77,7 +77,13 @@ class Recovery(QObject):
         else:
             self.changed.emit({"error": "selection"})
 
-    def finished(self, status, _reason):
+    def finished(self, status, reason):
+        # pkexec returns 126 when the user dismisses the authorization dialog.
+        if not self.live and status == 126 and reason == QProcess.NormalExit:
+            self.process.readAllStandardOutput()
+            print("Recovery cancelled", flush=True)
+            self.refresh()
+            return
         try:
             result = json.loads(bytes(self.process.readAllStandardOutput()))
             if status and "error" not in result:

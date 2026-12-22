@@ -15,13 +15,14 @@ export default function MenuBar({ links, front, open }) {
   return (
     <header className="menubar">
       <nav aria-label="Navigation principale" onKeyDown={event => event.key === "Escape" && setMenu(false)}>
-        <a className="brand" href="#accueil" onClick={go("accueil")}><Logo />Myasec OS</a>
+        <a className="brand" href="#bureau" onClick={go("accueil")}><Logo />Myasec OS</a>
         <button className="burger" aria-expanded={menu} aria-controls="links" onClick={() => setMenu(!menu)}>Menu</button>
         <ul id="links" className={menu ? "open" : undefined}>
           {links.map(([id, label]) => (
             <li key={id}><a href={`#${id}`} aria-current={front === id ? "page" : undefined} onClick={go(id)}>{label}</a></li>
           ))}
           <li><a href={REPO}>GitHub</a></li>
+          <li><a href="#presentation">Quitter le bureau</a></li>
         </ul>
       </nav>
       <time>{time}</time>

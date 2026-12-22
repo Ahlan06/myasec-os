@@ -1,30 +1,24 @@
 /* Colours, glass and type come from apps/toolbox/web/style.css: the site is a desktop of the OS. */
-:root {
+:root, .glass {
   color-scheme:light;
   --text:#1d1d1f; --sub:#515154; --blue:#0a84ff; --act:#0670dd; --link:#0058b8;
   --glass:rgb(243 244 247 / 78%); --layer:rgb(253 253 254 / 72%); --solid:#f5f5f7;
   --line:rgb(0 0 0 / 10%); --shine:rgb(255 255 255 / 62%); --item:rgb(255 255 255 / 58%); --press:rgb(0 0 0 / 8%);
   --blur:blur(40px) saturate(170%);
-  font:15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif;
-  -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
+  --system:-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif;
 }
-:root.dark {
+.desktop { font:15px/1.5 var(--system) }
+:root.dark, .glass.dark {
   color-scheme:dark;
   --text:#fff; --sub:#c0c0c6; --link:#6cb6ff;
   --glass:rgb(26 25 34 / 74%); --layer:rgb(24 24 28 / 52%); --solid:#2a2a2e;
   --line:rgb(255 255 255 / 11%); --shine:rgb(255 255 255 / 17%); --item:rgb(255 255 255 / 6%); --press:rgb(255 255 255 / 13%);
 }
-* { box-sizing:border-box; margin:0; padding:0 }
-html, body { height:100%; overflow:hidden; overscroll-behavior:none }
-body { color:var(--text); background:#17486b }
+.desktop, .desktop body { height:100%; overflow:hidden; overscroll-behavior:none }
+.desktop body { color:var(--text); background:#17486b }
 body.busy { user-select:none }
-.dark body { background:#0b072b }
-button, input { font:inherit; color:inherit; border:0; background:none }
-a { color:var(--link); text-underline-offset:.2em }
-ul { list-style:none }
-img, svg, iframe { display:block }
-h1, h2 { text-wrap:balance }
-p { text-wrap:pretty }
+.desktop.dark body { background:#0b072b }
+:where(.desktop) a { color:var(--link); text-underline-offset:.2em }
 :focus-visible { outline:3px solid #0a84ffb0; outline-offset:2px }
 .glyph { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
 .small { font-size:13px; line-height:1.45; color:var(--sub) }
@@ -180,5 +174,5 @@ p { text-wrap:pretty }
   .dock a { --size:min(42px, (100vw - 80px) / 8); padding:0 3px }
   .label { display:none }
 }
-@media (prefers-reduced-motion:reduce) { *, .window.min { animation:none !important; transition:none !important } }
+@media (prefers-reduced-motion:reduce) { .desktop *, .window.min { animation:none !important; transition:none !important } }
 @media (prefers-reduced-transparency:reduce) { :root { --glass:var(--solid); --blur:none } .menubar { background:#14202c } .dock { background:var(--solid) } }

@@ -1,3 +1,5 @@
+**Français** · [English](logiciels-0.4.en.md)
+
 # Myasec OS 0.4 Alpha — utiliser les logiciels
 
 Dans KDE, appuie sur **Alt + Espace**, saisis **Myasec Toolbox** et valide. L’application fonctionne en français ou en anglais selon la langue de la session. Cette alpha démarre par défaut en anglais. Le bureau, le dock, le centre de contrôle et les trois thèmes restent disponibles.
@@ -32,11 +34,11 @@ L’entrée **Included packages** (Paquets inclus) affiche les 71 paquets sélec
 | DevSecOps | Gitleaks, SOPS, age, ShellCheck |
 | Développement et terminal | Kate, Neovim, Python, pipx, uv, Bash, Zsh, SQLite, Konsole, Fastfetch, tmux, eza, bat, fzf, ripgrep, zoxide, jq, yq |
 
-Les commandes cloud distantes demandent du réseau et tes propres autorisations. L’image ne contient aucun compte. Docker et le serveur SSH sont arrêtés. Le compte ne rejoint ni le groupe docker ni le groupe wireshark. La présence d’UFW ne garantit pas une politique de filtrage active. Les tests de durcissement restent prévus pour la 0.6.
+Les commandes cloud distantes demandent du réseau et tes propres autorisations. L’image ne contient aucun compte. Docker et le serveur SSH sont arrêtés. Le compte ne rejoint ni le groupe docker ni le groupe wireshark. Sur un système installé avec la 0.6, UFW est actif et refuse les connexions entrantes. Cette politique n’est vérifiée que sur le système installé, pas dans la session Live.
 
 ## Ajouter des profils après installation
 
-1. [Installe sur le disque virtuel neuf](installation-vm.md), éjecte l’ISO et vérifie le démarrage hors ligne. Crée un instantané de la VM avant toute mise à jour. Cette alpha ne crée pas de point de restauration automatique.
+1. [Installe sur le disque virtuel neuf](installation-vm.md), éjecte l’ISO et vérifie le démarrage hors ligne. Crée un instantané de la VM avant toute mise à jour. Depuis la 0.6, [Recovery](recovery.md) crée aussi un point avant la mise à jour des paquets.
 2. Pour télécharger des compléments, connecte la VM installée à Internet en mode NAT. Dans **Profiles** (Profils), coche les ensembles souhaités. Tu peux conserver la sélection sur ce compte et revenir plus tard. En Live, l’aperçu est temporaire et l’installation des profils est désactivée.
 3. Vérifie les estimations de téléchargement et d’espace installé. Elles portent sur les paquets directs manquants aux versions de la construction. Les dépendances et la mise à jour du système peuvent augmenter ces chiffres.
 4. Clique sur **Review in Konsole** (Vérifier dans Konsole). Saisis ton mot de passe administrateur dans Konsole. Lis la transaction complète de Pacman avant de confirmer. Elle inclut la mise à jour du système. En cas d’échec, vérifie le réseau, l’horloge et l’espace disponible avant de réessayer. Ne désactive pas la vérification des signatures.

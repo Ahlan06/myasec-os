@@ -1,3 +1,5 @@
+**Français** · [English](installation-vm.en.md)
+
 # Myasec OS 0.6 Alpha — installation en VM
 
 Cette version expérimentale installe KDE Plasma 6 hors ligne sur un **disque virtuel neuf**. Les données persistent après le retrait de l’ISO. La session Live reste temporaire.

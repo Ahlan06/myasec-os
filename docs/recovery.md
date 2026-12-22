@@ -1,3 +1,5 @@
+**Français** · [English](recovery.en.md)
+
 # Myasec Recovery · 0.6 Alpha
 
 Sur une VM x86-64 UEFI, une installation neuve de la 0.6 crée les trois sous-volumes Btrfs nécessaires à Recovery. Si une ancienne installation utilise une racine unique, Recovery signale les volumes manquants et laisse le disque intact.
@@ -35,6 +37,6 @@ La partition EFI est montée sur `/boot/efi`. Les fichiers `/etc/myasec-layout` 
 
 Le scénario A08 démarre une VM hors ligne sur le disque créé par Calamares. Il installe un noyau Arch Linux LTS signé en même temps que la mise à jour d’un paquet témoin. Sur ce seul disque jetable, le test remplace les fichiers de démarrage par ceux du noyau LTS, redémarre sans support externe et relève la version en cours.
 
-Après restauration depuis l’ISO, le test exige un nouveau démarrage sans ISO sur le noyau d’origine. Il vérifie les empreintes des fichiers de démarrage, les modules, la base Pacman, un fichier personnel récent et le système précédent. Le rapport `recovery.txt` de l’archive `alpha-evidence` donne les versions observées. Ce scénario ne couvre pas encore une mise à niveau du même paquet `linux`, une coupure de courant ou un disque physique.
+Après restauration depuis l’ISO, le test exige un nouveau démarrage sans ISO sur le noyau d’origine. Il vérifie les empreintes des fichiers de démarrage, les modules, la base Pacman, un fichier personnel récent et le système précédent. Le rapport `recovery.txt` de l’archive `alpha-evidence` donne les versions observées. Une mise à niveau du paquet `linux` lui-même est testée à part. Les coupures de courant et les disques physiques ne sont pas couverts.
 
 Voir aussi les ressources sur les [sous-volumes Btrfs](https://btrfs.readthedocs.io/en/latest/Subvolumes.html), [crochets Pacman](https://man.archlinux.org/man/alpm-hooks.5.en) et [échange atomique de noms](https://man7.org/linux/man-pages/man2/rename.2.html).

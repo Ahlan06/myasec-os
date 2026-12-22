@@ -1,5 +1,8 @@
 export const REPO = "https://github.com/Ahlan06/myasec-os";
 
+// These guides also exist as <name>.en.md. Use t(inEnglish(link), link).
+export const inEnglish = link => link.replace(/(docs\/(?:installation-vm|welcome|recovery|interface|apparence|logiciels-0\.4))\.md$/, "$1.en.md");
+
 // Every text is [English, French]. Read it with t(...pair).
 // Dates taken from the commit history of the repository.
 export const NEWS = [

@@ -1,6 +1,6 @@
 import english from "../assets/installeur-en.webp";
 import french from "../assets/installeur-fr.webp";
-import { REPO } from "../data/content.js";
+import { REPO, inEnglish } from "../data/content.js";
 import { useT } from "../i18n.jsx";
 
 export const STEPS = [
@@ -20,7 +20,7 @@ const pages = {
           [t("Virtual disk", "Disque virtuel"), t("48 GiB, blank", "48 Gio, vierge")]
         ].map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
       </dl>
-      <p>{guide("docs/installation-vm.md", t("Read the full guide (in French)", "Lire le guide complet"))}</p>
+      <p>{guide(t(inEnglish("docs/installation-vm.md"), "docs/installation-vm.md"), t("Read the full guide", "Lire le guide complet"))}</p>
     </>
   ),
   iso: t => (

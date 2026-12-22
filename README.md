@@ -2,11 +2,11 @@
 
 An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built for students and professionals who want a ready-to-use KDE desktop in a VM or on an SSD.
 
-**0.6 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.md) with Calamares.
+**0.6 Alpha** — [Build and VM guide](iso/README.md). Experimental offline x86-64 UEFI live desktop with KDE Plasma 6. [Install in an isolated VM](docs/installation-vm.en.md) with Calamares.
 
 ## 0.6 Alpha development
 
-[Myasec Recovery](docs/recovery.md) uses the same window as Welcome and Toolbox. New 0.6 installations in a UEFI VM keep the system, personal files and recovery points on separate Btrfs subvolumes. Boot the live ISO to restore the system. Older layouts are not migrated automatically.
+[Myasec Recovery](docs/recovery.en.md) uses the same window as Welcome and Toolbox. New 0.6 installations in a UEFI VM keep the system, personal files and recovery points on separate Btrfs subvolumes. Boot the live ISO to restore the system. Older layouts are not migrated automatically.
 
 Before creating a point or restoring one, Recovery looks for an exact copy of `/boot/vmlinuz-linux` and a nonempty `modules.dep` in the same version directory under `/usr/lib/modules`. If this check fails, choose another point on the live ISO. On the installed system, check the kernel files before retrying the blocked package transaction. Keep the Pacman hook enabled.
 

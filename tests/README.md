@@ -51,7 +51,7 @@ The guest must acquire its virtual DHCP lease. After login and 15 idle seconds, 
 
 The runner requires an observed DHCP request as a positive control. It counts outbound frames from boot to shutdown, without contacting any external service. A temporary capture of up to 58 bytes per frame is outside the artifact directory and removed even on failure. Only aggregated counts go to `alpha-evidence/network.txt`. Traffic counts do not identify telemetry, inspect contents or prove how services behave with Internet access.
 
-**AppArmor.** During A03, on the installed system, `tests/security.py` requires the security module, its service and at least one enforced profile. It fails if the kernel logged a denial during the setup, the desktop session and the offline tools. A copy of `cat` then gets a temporary profile and must lose access to a file that its permissions still allow. The result goes to `apparmor.txt`. The profiles come from the Arch package. No Myasec application is confined by a profile of its own.
+**AppArmor.** During A03, on the installed system, `tests/security.py` requires the security module, its service and at least one enforced profile. It fails if the kernel logged a denial during the setup, the desktop session and the offline tools. A copy of `cat` then gets a temporary profile and must lose access to a file that its permissions still allow. The result goes to `apparmor.txt`. The profiles come from the Arch package. TShark's is widened to capture files, otherwise it refuses the Toolbox sample and the user's own captures. No Myasec application is confined by a profile of its own.
 
 ## Control Center and login
 

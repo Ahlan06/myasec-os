@@ -107,6 +107,12 @@ finish)
     # Load the profiles of the distribution at boot. Keep the compiled policy between boots.
     sed -i 's/^#write-cache$/write-cache/' "$target/etc/apparmor/parser.conf"
     grep -qx 'write-cache' "$target/etc/apparmor/parser.conf"
+    # The profile of TShark refuses every capture file, even the user's own. Its capture helper
+    # may already read them: grant TShark the same two rules, through the supported override.
+    test -f "$target/etc/apparmor.d/tshark"
+    grep -q 'local/tshark' "$target/etc/apparmor.d/tshark"
+    mkdir -p "$target/etc/apparmor.d/local"
+    printf '%s\n' 'file r /**.pcap{,ng}{,.gz},' 'owner rw /**.pcap{,ng}{,.gz},' >> "$target/etc/apparmor.d/local/tshark"
     chroot "$target" systemctl enable apparmor.service
     # Each installation gets its own local signing key, never one copied from the image.
     rm -rf "$target/etc/pacman.d/gnupg"

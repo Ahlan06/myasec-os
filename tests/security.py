@@ -17,7 +17,10 @@ aa-enabled --quiet
 echo "ARMOR_ENFORCED=$(aa-status --enforced)"
 # Denials during the setup, the desktop session and the offline tools checked before.
 denied() { journalctl -b -k --no-pager -o cat | grep -c 'apparmor="DENIED"' || true; }
-journalctl -b -k --no-pager -o cat | grep 'apparmor="DENIED"' | tail -5 || true
+# Name what was blocked: profile, operation and path, without the other fields.
+journalctl -b -k --no-pager -o cat | grep 'apparmor="DENIED"' |
+    grep -oE '(operation|profile|name)="[^"]*"' | paste -sd ' ' | sed 's/ operation=/\noperation=/g' |
+    sort -u | head -12 | sed 's/^/ARMOR_LOG /' || true
 before=$(denied)
 echo "ARMOR_DENIED=$before"
 
@@ -55,7 +58,8 @@ def summary(output):
     if not values[b"ENFORCED"]:
         raise RuntimeError("No AppArmor profile is enforced")
     if values[b"DENIED"]:
-        raise RuntimeError("AppArmor blocked something during a normal session")
+        log = b"\n".join(re.findall(rb"ARMOR_LOG [ -~]+", output)).decode()
+        raise RuntimeError("AppArmor blocked something during a normal session\n" + log)
     if b"ARMOR_BLOCKED" not in output:
         raise RuntimeError("AppArmor did not block the probe")
     return (f"AppArmor active, {values[b'ENFORCED']} profiles enforced, no denial during the session.\n"

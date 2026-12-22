@@ -82,9 +82,12 @@ Les contrôles portent sur une VM QEMU x86-64 UEFI jetable de 2 cœurs, 4 Gio de
 | Recovery | Annuler la demande KDE sans créer de point, puis en créer un seul après autorisation. Restaurer depuis l’ISO, redémarrer sans l’ISO et conserver un fichier personnel récent. | `recovery.txt` |
 | Mise à jour | Sous 2 Gio libres, refuser la transaction sans modifier les paquets ni les fichiers de démarrage. Après libération d’espace, mettre à jour les paquets signés hors ligne, vérifier les points avant mise à niveau et retrait, puis redémarrer sur disque seul. | `updates.txt` |
 
-La [construction de l’ISO 0.6.1](https://github.com/Ahlan06/myasec-os/actions/runs/51065483126) vérifie le nouveau nom et la version au démarrage. Le [contrôle des ports témoins](https://github.com/Ahlan06/myasec-os/actions/runs/51065542853) utilise encore l’image 0.6. Vérifier `revision.txt` et `SHA256SUMS` avant de rattacher un résultat à une image.
+Résultats du 22 décembre 2026 sous QEMU/KVM sur deux révisions distinctes de Myasec OS.
 
-L’observation réseau va du démarrage à l’arrêt de la VM et inclut 15 secondes au repos sur un réseau isolé. Elle ne démontre pas l’absence de télémétrie. Les essais ne couvrent ni une coupure de courant ni un SSD physique.
+- [ISO 0.6.1](https://github.com/Ahlan06/myasec-os/actions/runs/51065483126) · `011475d` · 41 tests réussis sous Linux. La VM a retrouvé le noyau 7.3.9 après restauration. Pacman a refusé la transaction à 1,47 Gio libres, puis la mise à jour de Linux 7.3.8 vers 7.3.9 a réussi après libération d’espace.
+- [Contrôle des ports](https://github.com/Ahlan06/myasec-os/actions/runs/51065542853) · `09f60b7` · 42 tests réussis sous Linux avec l’image 0.6. Les deux témoins ont été détectés puis fermés. Aucun autre port n’était en écoute lors du relevé.
+
+Vérifier `revision.txt` et `SHA256SUMS` avant de rattacher un résultat à une image. L’observation réseau va du démarrage à l’arrêt de la VM et inclut 15 secondes au repos sur un réseau isolé. Elle ne démontre pas l’absence de télémétrie. Les essais ne couvrent ni une coupure de courant ni un SSD physique.
 
 ## 6. Applications et identité
 

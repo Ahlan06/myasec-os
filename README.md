@@ -18,7 +18,10 @@ Use a new, isolated x86-64 UEFI VM with Secure Boot off. Calamares erases the en
 
 [ISO build and VM run](https://github.com/Ahlan06/myasec-os/actions/runs/51065483126) · [TCP and UDP control run](https://github.com/Ahlan06/myasec-os/actions/runs/51065542853) · [Test conditions and limits](tests/README.md)
 
-The ISO build checks the 0.6.1 filename and boot banner. The network run uses the earlier 0.6 image and checks the new TCP and UDP controls. Use the same revision and checksum when comparing results. CI artifacts expire and the ISO has no production signature.
+- `011475d` passed 41 tests on Linux. QEMU/KVM booted the 0.6.1 image, installed the system, restored the original kernel and booted from disk after a signed offline upgrade.
+- `09f60b7` passed 42 tests on Linux using the earlier 0.6 image. The guest detected both loopback controls and no other listeners at sampling time.
+
+Each result applies to its own revision. CI artifacts expire and the ISO has no production signature.
 
 ## Recovery
 

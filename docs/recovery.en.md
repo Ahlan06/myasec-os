@@ -15,11 +15,16 @@ Points are stored on the same disk. Keep a separate backup. Old points are not r
 
 ## If Recovery blocks an operation
 
-Before creating a point, Recovery compares the boot kernel with the `vmlinuz` file of each version installed under `/usr/lib/modules`. The matching folder must also hold a non-empty `modules.dep` file. Recovery repeats this check on the point you select from the ISO, then on the copy that will become the new root.
+Before creating a point, Recovery compares the boot kernel with the `vmlinuz` file of each version installed under `/usr/lib/modules`. The matching folder must also hold a non-empty `modules.dep` file. The LTS fallback kernel, `vmlinuz-linux-lts`, is checked the same way when present. Points created before it was added stay usable. Recovery repeats this check on the point you select from the ISO, then on the copy that will become the new root.
 
 - **From the ISO**, if the kernel or its index is missing, refresh the list and choose another point you trust. The first check is read-only.
 - **On the installed system**, if Pacman reports a mismatch, check the files listed before running the transaction again. If you cannot repair the kernel files, back up your data and use an earlier point from the ISO. Keep the Pacman hook enabled.
+- **If only the LTS kernel is at fault**, delete `vmlinuz-linux-lts` and `initramfs-linux-lts.img` from `/boot`, then reinstall the `linux-lts` package with Pacman. Only do this if the current kernel boots.
 - **If the volume is full**, free space until at least 2 GiB is available, and plan room for the packages too. If another operation is running, wait for it to finish.
+
+## If the current kernel no longer boots
+
+At startup, the GRUB menu shows an entry ending in **linux-lts**. Select it to use the fallback kernel, then restore a point from the ISO or repair the update. The current kernel stays the default. Only new installations have this entry.
 
 ## Contract with the installer
 

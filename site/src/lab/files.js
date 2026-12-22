@@ -11,7 +11,7 @@ const README = `Myasec OS lab
 This folder lives in your browser. Try:
   tshark -r example.pcap
   dig example.com MX
-  whois example.org
+  whois example.com
   mission
 `;
 files.set("README.txt", README);

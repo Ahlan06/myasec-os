@@ -118,7 +118,7 @@ Reliez-les avec | ; && et >. Les autres outils de Myasec OS donnent leur version
         || `Host ${found.name} ${t("not found", "introuvable")}: ${net.CODES[found.Status]}`;
     },
     whois: async ([value], stdin, signal) => {
-      if (!value || !/^[\w.:-]+$/.test(value)) fail(t("Give a domain or an address: whois example.org", "Donnez un domaine ou une adresse\u00a0: whois example.org"));
+      if (!value || !/^[\w.:-]+$/.test(value)) fail(t("Give a domain or an address: whois example.com", "Donnez un domaine ou une adresse\u00a0: whois example.com"));
       const number = /^\d+(\.\d+){3}$|:/.test(value);
       let found;
       try { found = await net.rdap(number ? "ip" : "domain", value.toLowerCase(), signal); } catch (error) { reach(error, value, signal); }

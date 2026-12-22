@@ -3,7 +3,7 @@ import { useLanguage } from "../i18n.jsx";
 import { createShell } from "./shell.js";
 import { receive } from "./tools.js";
 
-const TRY = ["help", "dig example.com", "whois example.org", "curl https://api.ipify.org", "tshark -r example.pcap", "mission", "fastfetch"];
+const TRY = ["help", "dig example.com", "whois example.com", "curl https://api.ipify.org", "tshark -r example.pcap", "mission", "fastfetch"];
 const past = [];
 
 export default function Terminal({ run, close }) {

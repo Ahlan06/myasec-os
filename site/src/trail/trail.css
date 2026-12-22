@@ -1,0 +1,2 @@
+/* White with "difference" gives the opposite of what is under it: white on the dark theme, black on the light one, and words stay readable. */
+.trail { position:fixed; left:0; top:0; width:340px; height:340px; z-index:30; display:none; pointer-events:none; mix-blend-mode:difference }

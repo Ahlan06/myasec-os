@@ -2,7 +2,9 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useT } from "./i18n.jsx";
 import { jump } from "./landing/Header.jsx";
 import Landing from "./landing/Landing.jsx";
+import { THEMES } from "./data/themes.js";
 import { useTheme } from "./theme.jsx";
+import Veil from "./veil/Veil.jsx";
 
 const Desktop = lazy(() => import("./desktop/Desktop.jsx"));
 const DESKTOP = ["bureau", "accueil", "outils", "welcome", "recovery", "apparence", "obtenir", "actualites", "documentation", "communaute",
@@ -38,6 +40,6 @@ export default function App() {
     if (part) part.scrollIntoView({ behavior: "instant" }); else scrollTo({ top: page === "landing" ? scroll.current : 0, behavior: "instant" });
   }, [page]);
 
-  if (page === "landing") return <Landing theme={theme} setTheme={setTheme} />;
-  return <Suspense>{page === "desktop" ? <Desktop theme={theme} setTheme={setTheme} /> : <Download theme={theme} />}</Suspense>;
+  if (page === "desktop") return <Suspense><Desktop theme={theme} setTheme={setTheme} /></Suspense>;
+  return <><Veil dark={THEMES[theme].dark} />{page === "landing" ? <Landing theme={theme} setTheme={setTheme} /> : <Suspense><Download theme={theme} /></Suspense>}</>;
 }

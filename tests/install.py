@@ -11,6 +11,7 @@ import time
 
 import network
 import recovery
+import updates
 from boot import capture, firmware, iso, kvm_available, out
 
 
@@ -320,3 +321,4 @@ with tempfile.TemporaryDirectory() as name:
         "Custom passed: offline setup, interruption, second login resume, French, AZERTY settings, Europe/Paris, reduced motion, Azur and deferred Cloud + DevOps. Third login without Welcome.\n")
     network.exercise(guest, tmp, password)
     recovery.exercise(guest, tmp, password)
+    updates.exercise(guest, tmp, password)

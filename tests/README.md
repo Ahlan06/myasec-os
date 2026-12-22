@@ -29,6 +29,16 @@ A03 installs once and removes the ISO. All sign-ins use an offline VM.
 
 Inspect `desktop-setup-*.ppm` and `installation.txt` in the evidence. Both live boots check that the Welcome launcher exists and its autostart entry is absent.
 
+## 0.6.1 · Update and free-space checks
+
+Use the alpha workflow's Arch container and test CD. The preparation step also needs the ISO package manifest mounted read-only at `/iso-packages`. The shipped image and its mirror list remain unchanged. The VM has no network interface.
+
+After A08 the same disposable installation receives the signed `linux` package from 14 December 2026 in the [Arch Linux Archive](https://archive.archlinux.org/repos/2026/12/14/core/os/x86_64/). The older package and its detached signature have pinned SHA-256 digests. Refresh them together when the baseline is no longer compatible with current Arch. The full current core and extra databases, packages differing from the ISO manifest, kernel and a small removable utility live on the read-only CD. Pacman requires trusted package signatures. Missing dependencies fail the test and must never be skipped.
+
+The guest reserves extents on its separate home subvolume, requires 512 MiB to less than 2 GiB free, then runs a full `pacman -Syu`. The Recovery hook must reject the transaction with English and French guidance. Check the installed package list, boot hashes, snapshot list and lock, release the allocation and retry. Require a newer kernel package, no pending upgrades, and a read-only point preceding both the upgrade and the removal of the temporary utility. Reboot without either CD and verify the actual kernel image, modules and personal file. Only selected evidence is exported to `updates.txt`.
+
+Run `python3 tests/test_updates.py` for the non-privileged tests. Never execute the embedded guest shell code on a host. This tests low space, not disk exhaustion or an interruption during a write.
+
 ## Desktop acceptance for 0.6
 
 The first live boot switches through Azur, Aurore and Éclipse. Check the theme IDs in the serial log and inspect the three desktop captures plus both GTK selector variants in alpha-evidence. The test queries the effective GTK 3 and GTK 4 settings and verifies the configured Kvantum style. Inspect Dolphin over Konsole for sidebar readability. Verify that a single top panel and a centered dock remain available, the wallpaper follows the selection and no missing widget is visible. The second boot checks the standard VGA fallback. The disk-only test exercises a newly installed user. Memory observations in the serial log are diagnostics, not comparative benchmarks.
@@ -63,7 +73,7 @@ The first live boot requires the web channel to initialize for both the main vie
 
 ## A08 · Kernel rollback in 0.6 Alpha
 
-Run `python3 tests/test_recovery.py` for the non-privileged checks. To run A03 and A08 locally, use a disposable Linux runner with the same ISO, QEMU, OVMF and Docker setup as the [alpha workflow](../.github/workflows/alpha.yml). Run its **Prepare signed Arch LTS kernel** step before `python3 tests/install.py`. The preparation container downloads the official Arch package, checks its SHA-256 and signature, then creates `build/a08/kernel.iso` outside the ISO and artifact directories. The guest has no network interface.
+Run `python3 tests/test_recovery.py` for the non-privileged checks. To run A03 and A08 locally, use a disposable Linux runner with the same ISO, QEMU, OVMF and Docker setup as the [alpha workflow](../.github/workflows/alpha.yml). Run its **Prepare signed Arch kernels and update repositories** step before `python3 tests/install.py`. The preparation container downloads the official Arch package, checks its SHA-256 and signature, then creates `build/a08/kernel.iso` outside the ISO and artifact directories. The guest has no network interface.
 
 1. Boot the installed disk with the test CD attached. Require the [native layout](../docs/recovery.md) and record the original running kernel, modules index, boot files and Pacman version on the separate home volume. Verify the CD contents and package signature again inside the VM.
 2. In Recovery, press Ctrl+N, cancel the KDE authorization prompt and verify that no point exists. Retry and authorize with the temporary VM account. Require one read-only manual point before installing the local test package. Upgrade it and install linux-lts in one Pacman transaction. Verify the automatic read-only point predates both changes.

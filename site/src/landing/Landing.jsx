@@ -2,7 +2,6 @@ import { useState } from "react";
 import { AnimatePresence, motion, MotionConfig, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { NEWS, REPO, inEnglish } from "../data/content.js";
 import { THEMES } from "../data/themes.js";
-import map from "../assets/carte.webp";
 import { Logo } from "../desktop/icons.jsx";
 import { LanguageSwitch, useT } from "../i18n.jsx";
 import { ThemeToggle } from "../theme.jsx";
@@ -13,6 +12,7 @@ import Packets from "./Packets.jsx";
 import Preview from "./Preview.jsx";
 import Recovery from "./Recovery.jsx";
 import Tools from "./Tools.jsx";
+import World from "./World.jsx";
 import "./landing.css";
 
 const SECTIONS = [["outils-inclus", ["Tools", "Outils"]], ["protection", ["Protection", "Protection"]], ["themes", ["Themes", "Thèmes"]], ["installation", ["Install", "Installation"]]];
@@ -124,8 +124,8 @@ export default function Landing({ theme, setTheme }) {
           <section id="installation">
             <Title lead={t("A virtual machine is enough.", "Une machine virtuelle suffit.")} rest={t("The installer takes you to the desktop.", "L’installeur vous guide jusqu’au bureau.")} />
             <div className="bento">
-              <div className="card map wide">
-                <Parallax by={16} className="world"><img src={map} width="780" height="340" loading="lazy" alt={t("World map of the installer, with Paris selected", "Carte du monde de l’installeur, avec Paris sélectionné")} /></Parallax>
+              <div className="card fog map wide">
+                <World />
                 <h3>{t("Find yourself on the map.", "Placez-vous sur la carte.")} <span>{t("Then choose your language and keyboard.", "Puis choisissez votre langue et votre clavier.")}</span></h3>
               </div>
               <div className="card line">

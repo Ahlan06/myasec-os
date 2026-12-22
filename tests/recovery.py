@@ -30,12 +30,12 @@ printf 'A08_KERNEL=%s\n' "$kernel"
 
 UPDATE = BASE + r"""
 test "$(cat "/usr/lib/modules/$kernel/pkgbase")" = linux
-test ! -e /boot/vmlinuz-linux-lts
 mkdir -m 700 "$proof"
 echo "$kernel" > "$proof/original"
-pacman -Q linux > "$proof/package"
+pacman -Q linux linux-lts > "$proof/package"
 cd /
 sha256sum boot/vmlinuz-linux boot/initramfs-linux.img boot/grub/grub.cfg \
+    boot/vmlinuz-linux-lts boot/initramfs-linux-lts.img \
     "usr/lib/modules/$kernel/modules.dep" > "$proof/original.sha256"
 
 media=$(mktemp -d)
@@ -66,7 +66,6 @@ points=(/.snapshots/*-update/system)
 test "${#points[@]}" = 1
 test "$(btrfs property get -ts "${points[0]}" ro)" = ro=true
 test "$(cat "${points[0]}/usr/share/myasec/a08-version")" = 1
-test ! -e "${points[0]}/boot/vmlinuz-linux-lts"
 (cd "${points[0]}" && sha256sum -c "$proof/original.sha256")
 sudo -u tester sh -c 'echo keep-after-restore > /home/tester/a08-personal'
 test ! -e "${points[0]}/home/tester/a08-personal"
@@ -95,12 +94,8 @@ sync
 
 VERIFY = BASE + r"""
 test "$kernel" = "$(cat "$proof/original")"
-test "$(pacman -Q linux)" = "$(cat "$proof/package")"
+test "$(pacman -Q linux linux-lts)" = "$(cat "$proof/package")"
 test "$(pacman -Qqo "/usr/lib/modules/$kernel/vmlinuz")" = linux
-test ! -e "/usr/lib/modules/$(cat "$proof/lts")"
-test ! -e /boot/vmlinuz-linux-lts
-test ! -e /boot/initramfs-linux-lts.img
-if pacman -Q linux-lts; then exit 1; fi
 cd /
 sha256sum -c "$proof/original.sha256"
 test "$(cat /usr/share/myasec/a08-version)" = 1

@@ -131,6 +131,8 @@ release=$(uname -r)
 test -s "/usr/lib/modules/$release/modules.dep"
 cmp /boot/vmlinuz-linux "/usr/lib/modules/$release/vmlinuz"
 test "$(pacman -Qqo "/usr/lib/modules/$release/vmlinuz")" = linux
+test -s /boot/initramfs-linux-lts.img
+cmp /boot/vmlinuz-linux-lts /usr/lib/modules/*-lts/vmlinuz
 echo "PACMAN_BOOT=$release"
 echo "PACMAN_VERSION=$(pacman -Q linux | cut -d' ' -f2)"
 """

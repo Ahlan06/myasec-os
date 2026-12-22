@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import time
 
+import fallback
 import network
 import recovery
 import security
@@ -321,6 +322,7 @@ with tempfile.TemporaryDirectory() as name:
         "A03 passed: offline Calamares, location and French keyboard chosen in Calamares, UEFI disk-only boots, Btrfs, no live user, sudo, Plasma, offline tools and configured package mirror.\n"
         f"Express passed in a disposable overlay. Scripted input to confirmation took {elapsed} s, including screenshot delays.\n"
         "Custom passed: offline setup, interruption, second login resume, French, AZERTY settings, Europe/Paris, reduced motion, Azur and deferred Cloud + DevOps. Third login without Welcome.\n")
+    fallback.exercise(guest, tmp, password)
     network.exercise(guest, tmp, password)
     recovery.exercise(guest, tmp, password)
     updates.exercise(guest, tmp, password)

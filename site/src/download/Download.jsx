@@ -7,7 +7,7 @@ import { THEMES } from "../data/themes.js";
 import { useLanguage } from "../i18n.jsx";
 import Footer from "../landing/Footer.jsx";
 import Header from "../landing/Header.jsx";
-import { EASE, Late, Parallax, Segments, Title } from "../landing/motion.jsx";
+import { EASE, Late, Parallax, Rise, Segments, Title, useArrival } from "../landing/motion.jsx";
 import Preview from "../landing/Preview.jsx";
 import "../landing/landing.css";
 import Check from "./Check.jsx";
@@ -30,6 +30,7 @@ function Copy({ text, children }) {
 
 export default function Download({ theme }) {
   const { t, lang } = useLanguage();
+  const go = useArrival(THEMES[theme].wallpaper);
   const [own] = useState(mine);
   const [computer, setComputer] = useState(own ?? "windows");
   const { app, link, steps, settings, note } = COMPUTERS[computer];
@@ -41,8 +42,8 @@ export default function Download({ theme }) {
         <Header download />
         <main>
           <section className="hero">
-            <Title as="h1" lead={t("Download Myasec OS.", "Téléchargez Myasec OS.")} rest={t("One file, and a virtual machine to open it.", "Un fichier, et une machine virtuelle pour l’ouvrir.")} />
-            <Late className="get" wait={0.55}>
+            <Title as="h1" go={go} lead={t("Download Myasec OS.", "Téléchargez Myasec OS.")} rest={t("One file, and a virtual machine to open it.", "Un fichier, et une machine virtuelle pour l’ouvrir.")} />
+            <Late className="get" go={go} wait={0.5}>
               <div>
                 <a className="cta big" href={RELEASE.url}>{t("Download the ISO", "Télécharger l’ISO")}<small>{size} {t("GB", "Go")}</small></a>
                 {RELEASE.account && <p>{t("Hosted on GitHub: ", "Hébergé sur GitHub\u00a0: ")}<a href="https://github.com/login">{t("sign in", "connectez-vous")}</a>{t(" first, with a free account.", " d’abord, avec un compte gratuit.")}</p>}
@@ -54,10 +55,10 @@ export default function Download({ theme }) {
                   .map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
               </dl>
             </Late>
-            <div className="stage low">
+            <Rise go={go} wait={0.65}><div className="stage low">
               <Parallax by={36} className="wall" style={{ backgroundImage: `url("${THEMES[theme].wallpaper}")` }} />
-              <Preview id="welcome" title={t("Welcome, the first screen of the installed system", "Welcome, le premier écran du système installé")} theme={theme} />
-            </div>
+              <Preview id="welcome" title={t("Welcome, the first screen of the installed system", "Welcome, le premier écran du système installé")} theme={theme} go={go} wait={1.05} />
+            </div></Rise>
             <p className="fine under">{t("Welcome, the application that opens when you first sign in.", "Welcome, l’application qui s’ouvre à la première connexion.")}</p>
           </section>
 

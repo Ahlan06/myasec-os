@@ -3,6 +3,7 @@ import { NEWS, inEnglish } from "../data/content.js";
 import { THEMES } from "../data/themes.js";
 import { useT } from "../i18n.jsx";
 import Fluid from "../fluid/Fluid.jsx";
+import Film, { firstPicture } from "./Film.jsx";
 import Firewall from "./Firewall.jsx";
 import Footer from "./Footer.jsx";
 import Header from "./Header.jsx";
@@ -34,12 +35,12 @@ function Stage({ children }) {
   const still = useReducedMotion();
   const { scrollY } = useScroll();
   const open = useTransform(scrollY, [0, 420], still ? [0, 0] : [0, 1]);
-  return <motion.div className="stage open" style={{ "--open": open }}>{children}</motion.div>;
+  return <motion.div className="stage open screen" style={{ "--open": open }}>{children}</motion.div>;
 }
 
 export default function Landing({ theme, setTheme }) {
   const t = useT();
-  const go = useArrival(THEMES[theme].wallpaper);
+  const go = useArrival(firstPicture(THEMES[theme].dark));
   return (
     <MotionConfig reducedMotion="user">
       <div className="land">
@@ -52,8 +53,7 @@ export default function Landing({ theme, setTheme }) {
               <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#telecharger">{t("Download the ISO", "Télécharger l’ISO")}</a></p>
             </Late>
             <Rise go={go} wait={0.65}><Stage>
-              <Wall theme={theme} />
-              <Preview id="outils" title={t("Toolbox and its cybersecurity tools", "Toolbox, avec ses outils de cybersécurité")} theme={theme} go={go} wait={1.05} />
+              <Film dark={THEMES[theme].dark} go={go} />
               <a className="cover" href="#outils"><span>{t("Open Toolbox", "Ouvrir le Toolbox")}</span></a>
             </Stage></Rise>
           </section>

@@ -29,6 +29,10 @@ Toolbox, Welcome et Recovery sont chargés depuis `../apps/*/web`, sans copie. `
 
 Couleurs, verre et police reprennent `../apps/toolbox/web/style.css`. L'image de l'installeur est un aperçu hors VM (Calamares 3.3.5).
 
+## Le film de l'accueil
+
+`src/landing/Film.jsx` : la vidéo fournie par le propriétaire (portable qui tourne, 10 s, sans coupure). Deux versions, `film-jour` sur blanc et `film-nuit` détourée sur fond sombre, chacune en grande et petite taille.
+
 ## Le fond
 
 `src/veil/` : un fond très lent derrière l'accueil et la page Télécharger : des voiles de lumière en thème sombre, une soie irisée en thème clair. Il est dessiné au tiers de la définition et 30 fois par seconde. Fixe si le système demande moins d'animations.

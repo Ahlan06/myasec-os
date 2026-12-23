@@ -7,7 +7,7 @@ import Firewall from "./Firewall.jsx";
 import Footer from "./Footer.jsx";
 import Header from "./Header.jsx";
 import Keyboard from "./Keyboard.jsx";
-import { EASE, Late, Parallax, Segments, Title } from "./motion.jsx";
+import { EASE, Late, Parallax, Rise, Segments, Title, useArrival } from "./motion.jsx";
 import Packets from "./Packets.jsx";
 import Preview from "./Preview.jsx";
 import Recovery from "./Recovery.jsx";
@@ -39,22 +39,23 @@ function Stage({ children }) {
 
 export default function Landing({ theme, setTheme }) {
   const t = useT();
+  const go = useArrival(THEMES[theme].wallpaper);
   return (
     <MotionConfig reducedMotion="user">
       <div className="land">
         <Header />
         <main>
           <section className="hero" id="presentation">
-            <Title as="h1" lead="Myasec OS." rest={t("The Linux desktop for security, DevOps and cloud.", "Le bureau Linux pour la sécurité, le\u00a0DevOps et le cloud.")} />
-            <Late className="offer" wait={0.55}>
+            <Title as="h1" go={go} lead="Myasec OS." rest={t("The Linux desktop for security, DevOps and cloud.", "Le bureau Linux pour la sécurité, le\u00a0DevOps et le cloud.")} />
+            <Late className="offer" go={go} wait={0.5}>
               <p>{t("Arch Linux and KDE Plasma, with 71 packages already installed. Version 0.6.1 alpha, for virtual machines.", "Arch Linux et KDE Plasma, avec 71 paquets déjà installés. Version 0.6.1 alpha, pour machine virtuelle.")}</p>
               <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#telecharger">{t("Download the ISO", "Télécharger l’ISO")}</a></p>
             </Late>
-            <Stage>
+            <Rise go={go} wait={0.65}><Stage>
               <Wall theme={theme} />
-              <Preview id="outils" title={t("Toolbox and its cybersecurity tools", "Toolbox, avec ses outils de cybersécurité")} theme={theme} />
+              <Preview id="outils" title={t("Toolbox and its cybersecurity tools", "Toolbox, avec ses outils de cybersécurité")} theme={theme} go={go} wait={1.05} />
               <a className="cover" href="#outils"><span>{t("Open Toolbox", "Ouvrir le Toolbox")}</span></a>
-            </Stage>
+            </Stage></Rise>
           </section>
 
           <section id="outils-inclus">

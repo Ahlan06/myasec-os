@@ -52,6 +52,36 @@ t=$(up); aws --version >/dev/null; echo "T aws-no-shell $t $(up)"
 systemctl --user start plasma-plasmashell; sleep 45; use shell-again
 printf 'SEEN:%s\n' done
 """
+import os
+if os.environ.get("KIND") == "shutdown":
+    PROBE = r"""
+# Ansible refuses to start without UTF-8.
+export LC_ALL=C.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+say() { printf 'SEEN_%s=%s\n' "$1" "$2"; }
+for i in {1..150}; do
+    if busctl --user status org.kde.plasmashell && busctl --user status org.kde.KWin; then break; fi >/dev/null 2>&1
+    sleep 2
+done
+busctl --user status org.kde.plasmashell >/dev/null 2>&1 && say desktop yes || say desktop no
+test -d /sys/firmware/efi && say uefi yes || say uefi no
+say kernel "$(uname -r)"
+say virtualization "$(systemd-detect-virt --vm)"
+say processors "$(nproc)"
+say memory "$(awk '/^MemTotal/ {print int($2/1024)}' /proc/meminfo)"
+for card in /sys/class/drm/card[0-9]; do
+    say display "$(basename "$(readlink -f "$card/device/driver")")"
+    say resolution "$(cat "$card"-*/modes 2>/dev/null | head -n1)"
+    break
+done
+lsblk -dnbo NAME,TYPE,SIZE | awk '$2=="disk" && $3>40000000000 {print $1, $3; exit}' | { read -r disk size; say disk "$disk"; say disk_gib "$((size/1024**3))"; }
+interface=$(ls /sys/class/net | grep -v '^lo$' | head -n1)
+test -n "$interface" && say network "$(basename "$(readlink -f "/sys/class/net/$interface/device/driver")")" || say network none
+say failed "$(systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd, | head -c 200)"
+# Each tool has 45 seconds. A slow virtual disk may need a second try, once the files are in memory.
+check() { tools=$(python /usr/share/myasec/toolbox/verify.py 2>&1); }
+if check; then say tools yes; elif check; then say tools yes; say tools_retry yes; else say tools no; tail -n 12 <<< "$tools"; fi
+printf 'SEEN:%s\n' done
+"""
 KEYS = ("desktop", "uefi", "kernel", "virtualization", "processors", "memory", "display", "resolution",
         "disk", "disk_gib", "network", "failed", "tools", "tools_retry")
 
@@ -115,7 +145,11 @@ def boot(name, folder):
             result["result"] = "passed" if not wrong and result["shutdown"] else "failed"
             result["problems"] = wrong + ([] if result["shutdown"] else ["shutdown"])
             if True:
-                print(vm.log[-9000:].decode(errors="replace"))
+                text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(\x07|\x1b.)", "", vm.log.decode(errors="replace").replace("\r", ""))
+                if os.environ.get("KIND") == "shutdown":
+                    print("LOGBEGIN", text[text.rindex("SEEN:done"):], "LOGEND", sep="\n")
+                else:
+                    print(*[l for l in text.splitlines() if re.search(r"^(T |USE |CPU)|vbox|LOC:|CAL:", l)], sep="\n")
         except Exception as error:
             result.update(result="failed", problems=[f"{type(error).__name__}: {error}"])
             try:

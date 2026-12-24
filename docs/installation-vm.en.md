@@ -1,6 +1,6 @@
 [Français](installation-vm.md) · **English**
 
-# Myasec OS 0.6.1 Alpha — installing in a VM
+# Myasec OS 0.7 Beta — installing in a VM
 
 This experimental version installs KDE Plasma 6 offline on a **new virtual disk**. Data stays after you remove the ISO. The live session remains temporary.
 
@@ -8,7 +8,7 @@ On a new virtual disk, the installer keeps the system, personal files and [Btrfs
 
 ## Verify the image
 
-Download `myasec-os-0.6.1-alpha-x86_64` from a successful [ISO build](https://github.com/Ahlan06/myasec-os/actions/workflows/alpha.yml) and extract the ZIP. Keep `myasec-os-0.6.1-alpha-x86_64.iso` and `SHA256SUMS` together. In that folder, run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Stop if the check fails. The checksum detects damaged files. The alpha has no publisher signature.
+Download `myasec-os-0.7-beta-x86_64` from a successful [ISO build](https://github.com/Ahlan06/myasec-os/actions/workflows/alpha.yml) and extract the ZIP. Keep `myasec-os-0.7-beta-x86_64.iso` and `SHA256SUMS` together. In that folder, run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Stop if the check fails. The checksum detects damaged files. The alpha has no publisher signature.
 
 ## Prepare an isolated VM
 
@@ -30,8 +30,10 @@ Download `myasec-os-0.6.1-alpha-x86_64` from a successful [ISO build](https://gi
 
 Open **Myasec Toolbox** with Alt + Space. The [software guide](logiciels-0.4.en.md) explains how to open a sample capture and check the cloud clients offline, then add profiles on the installed system.
 
+The **Brave** browser is in the dock. To use it, connect the VM to the internet after the installation. On the installed system it updates every day from [Brave's signed files](../packages/README.md#brave), without creating a Recovery point.
+
 ## Limits
 
-This alpha targets x86-64 UEFI VMs. It has no dual boot, resizing, encryption or installation on a physical SSD. Detecting partitions and signatures does not guarantee that a disk is empty. If the installation fails after partitioning, keep the VM for diagnosis and try again with a new virtual disk.
+This beta targets x86-64 UEFI VMs. It has no dual boot, resizing, encryption or installation on a physical SSD. Detecting partitions and signatures does not guarantee that a disk is empty. If the installation fails after partitioning, keep the VM for diagnosis and try again with a new virtual disk.
 
 The live session logs are in `/var/log/myasec-launch.log` and `/var/log/myasec-install.log`. Check their content before you share them.

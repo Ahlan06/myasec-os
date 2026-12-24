@@ -1,6 +1,6 @@
 [Français](recovery.md) · **English**
 
-# Myasec Recovery · 0.6.1 Alpha
+# Myasec Recovery · 0.7 Beta
 
 On an x86-64 UEFI VM, a new installation creates the three Btrfs subvolumes that Recovery needs. If an older installation uses a single root, Recovery reports the missing volumes and leaves the disk untouched.
 
@@ -8,7 +8,7 @@ On an x86-64 UEFI VM, a new installation creates the three Btrfs subvolumes that
 
 - In Plasma, start **Myasec Recovery** with **Alt + Space**. Click **Create a point** or press **Ctrl + N** in the list of points. KDE asks for administrator authorization. If you cancel, the list comes back and no point is created. Dates are shown in UTC.
 - Before packages are upgraded or removed, a Pacman hook creates a read-only point. The transaction stops if the point cannot be created or if less than 2 GiB is free. This is a minimum reserve and does not guarantee room for the whole transaction.
-- To restore, shut the VM down, boot from the [verified 0.6.1 ISO](installation-vm.en.md#verify-the-image) and leave the installed disk unmounted. Open **Myasec Recovery**, select a point and check the date and partition. **Cancel** is the default choice.
+- To restore, shut the VM down, boot from the [verified 0.7 ISO](installation-vm.en.md#verify-the-image) and leave the installed disk unmounted. Open **Myasec Recovery**, select a point and check the date and partition. **Cancel** is the default choice.
 - After confirming, shut the VM down, eject the ISO and boot from the disk. The files in your home folder stay as they are now. The previous system is kept as another point.
 
 Points are stored on the same disk. Keep a separate backup. Old points are not removed automatically yet. A restore covers the system and the content of /boot outside the EFI partition. It repairs neither a damaged disk nor the EFI loader. Only use your own test disks and points you trust.

@@ -29,7 +29,7 @@ Terminal=false
 DESKTOP
 brand=$(find "$r/usr" "$r/etc" -path '*/branding/default/branding.desc' -print -quit)
 test -n "$brand"
-version="$(cat /src/iso/VERSION) Alpha"
+version="$(cat /src/iso/VERSION) Beta"
 sed -i -E 's/^( +)(productName|shortProductName|bootloaderEntryName):.*/\1\2: Myasec OS/;s/^( +)(versionedName|shortVersionedName):.*/\1\2: Myasec OS '"$version"'/;s/^( +)(version|shortVersion):.*/\1\2: '"$version"'/' "$brand"
 dir=$(dirname "$brand")
 cp show.qml stylesheet.qss "$dir/"

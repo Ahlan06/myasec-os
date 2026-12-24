@@ -119,7 +119,7 @@ Tester d’abord QEMU/KVM, puis VirtualBox, VMware, Proxmox et Hyper-V. Tester e
 | 0.5.1 Alpha | Parcours express et personnalisé testés hors ligne après retrait de l’ISO |
 | 0.6 Alpha | Sécurité, mises à jour et restauration vérifiées |
 | 0.6.1 Alpha | [Contrôles en VM](#52-validation-en-vm--061-alpha) du réseau, d’AppArmor, de Recovery et du manque d’espace lors des mises à jour |
-| 0.7 Beta | Mesures de ressources et matrice des VM publiées |
+| 0.7 Beta | [Mesures de ressources et matrice des VM](vm-0.7.md) publiées, navigateur Brave intégré |
 | 0.8 Beta | Pilotes, SSD, chiffrement et dual boot testés |
 | 0.9 RC | Parcours bilingues, applications V1, licences et signatures vérifiés |
 | 1.0 Genesis | Tests bloquants réussis, guide de dépannage et téléchargement officiel disponibles |

@@ -83,7 +83,7 @@ function render() {
   $("searchbar").hidden=page!=="points"||Boolean(data.restored);
   $("query").placeholder=t("Search","Rechercher");
   $("view").innerHTML=page==="guide"?instructions():history();
-  $("session").textContent="Myasec OS · 0.6.1 Alpha";
+  $("session").textContent="Myasec OS · 0.7 Beta";
   $("count").textContent=live?t("Live ISO","ISO Live"):t("Installed system","Système installé");
   $("sidebar-toggle").title=t("Toggle sidebar","Afficher ou masquer la barre latérale");
   document.querySelectorAll("[data-window]").forEach((el,i)=>el.title=fr?["Fermer","Réduire","Agrandir"][i]:["Close","Minimize","Maximize"][i]);

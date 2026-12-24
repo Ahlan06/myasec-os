@@ -57,7 +57,7 @@ test("captures and the case", async () => {
 });
 
 test("tools of the OS stay honest", async () => {
-  assert.match(await run("docker --version"), /^docker \d+\.\d+.*package in the 0\.6\.1 ISO/);
+  assert.match(await run("docker --version"), /^docker \d+\.\d+.*package in the 0\.7 ISO/);
   assert.match(await run("docker ps"), /cannot run in a web page/);
   assert.match(await run("nmap localhost"), /command not found/);
   assert.match(await run("constructor"), /command not found/);

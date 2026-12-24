@@ -1,5 +1,6 @@
 import catalog from "../../../packages/toolbox.json";
 import { REPO } from "../data/content.js";
+import { RELEASE } from "../data/release.js";
 import { useT } from "../i18n.jsx";
 
 const total = Object.values(catalog.base).flat().length;
@@ -7,7 +8,7 @@ const total = Object.values(catalog.base).flat().length;
 export default function About({ open }) {
   const t = useT();
   const facts = [
-    ["Version", "0.6.1 alpha"],
+    ["Version", RELEASE.version],
     [t("System", "Système"), "Arch Linux, KDE Plasma 6"],
     [t("Software", "Logiciels"), t(`${total} packages included`, `${total} paquets inclus`)],
     [t("Hardware", "Matériel"), t("UEFI virtual machine", "Machine virtuelle UEFI")]

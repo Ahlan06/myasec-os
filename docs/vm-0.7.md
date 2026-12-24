@@ -23,7 +23,7 @@ Le bureau (`plasmashell`, 353 Mio) et l'affichage (`kwin_wayland`, 234 Mio) pren
 
 ## Machines virtuelles essayées
 
-Démarrage de l'ISO jusqu'au bureau, vérification des outils hors ligne, détection d'un disque de 48 Gio et extinction. [Résultats et captures](https://github.com/Ahlan06/myasec-os/actions/runs/51655680841).
+Démarrage de l'ISO jusqu'au bureau, vérification des outils hors ligne, détection d'un disque de 48 Gio et extinction. [Résultats et captures](https://github.com/Ahlan06/myasec-os/actions/runs/51663141807) avec l'ISO 0.7 construite depuis `main`.
 
 | Logiciel | Matériel virtuel | Résultat |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Avec le pilote `vboxvideo`, KWin redessine l'écran sans arrêt, même quand rie
 
 - Le défaut existait déjà dans la 0.6.1. Il ne vient ni de Brave, ni des barres et widgets de Myasec : il reste quand on les retire tous. Il ne vient pas non plus de la résolution : QEMU en 1024 × 768 n'a pas ce problème.
 - Le défaut exact dans KWin ou dans le pilote `vboxvideo` n'est pas identifié. Il n'est donc pas corrigé.
-- Au total, les images avec Brave ont raté ce test 5 fois sur 7, et celles sans Brave 0 fois sur 7. Pourtant, sept mesures de durée par image ne montrent pas de ralentissement avec la 0.7. La vitesse des machines de GitHub varie beaucoup. Une aggravation reste possible, mais elle n'est pas démontrée.
+- Au total, les images avec Brave ont raté ce test 6 fois sur 8, et celles sans Brave 0 fois sur 7. Pourtant, sept mesures de durée par image ne montrent pas de ralentissement avec la 0.7. La vitesse des machines de GitHub varie beaucoup. Une aggravation avec la 0.7 est donc probable, mais sa cause n'est pas démontrée.
 
 ### Extinction sous VirtualBox
 

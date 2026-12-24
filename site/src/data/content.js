@@ -1,11 +1,16 @@
 export const REPO = "https://github.com/Ahlan06/myasec-os";
 
 // These guides also exist as <name>.en.md. Use t(inEnglish(link), link).
-export const inEnglish = link => link.replace(/(docs\/(?:installation-vm|welcome|recovery|interface|apparence|logiciels-0\.4))\.md$/, "$1.en.md");
+export const inEnglish = link => link.replace(/(docs\/(?:installation-vm|welcome|recovery|interface|apparence|logiciels-0\.4|vm-0\.7))\.md$/, "$1.en.md");
 
 // Every text is [English, French]. Read it with t(...pair).
 // Dates taken from the commit history of the repository.
 export const NEWS = [
+  { version: "0.7 Beta", date: ["December 24, 2026", "24 décembre 2026"],
+    title: ["The Brave browser, and published measurements", "Le navigateur Brave, et des mesures publiées"],
+    text: ["Brave is in the dock and updates every day from its signed files. Memory, start-up time and the virtual machines tried are published. In VirtualBox, choose the VMSVGA display.",
+      "Brave est dans le dock et se met à jour chaque jour à partir de ses fichiers signés. La mémoire, les temps de démarrage et les machines virtuelles essayées sont publiés. Sous VirtualBox, choisissez l’écran VMSVGA."],
+    link: `${REPO}/blob/main/docs/vm-0.7.md` },
   { version: "0.6.1 Alpha", date: ["December 22, 2026", "22 décembre 2026"],
     title: ["AppArmor, a fallback kernel and safer updates", "AppArmor, un noyau de secours et des mises à jour plus sûres"],
     text: ["Security profiles active on the installed system, a long-term kernel in the boot menu, and package updates that stop when disk space runs low.",

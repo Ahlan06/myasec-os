@@ -94,7 +94,7 @@ export default function Download({ theme }) {
               <code>{command}</code>
               <p>{t("The result must be:", "Le résultat doit être\u00a0:")}</p>
               <code>{RELEASE.digest}</code>
-              <p className="fine">{t("This check finds a damaged download. The alpha does not carry a publisher signature yet.", "Ce contrôle repère un téléchargement abîmé. L’alpha ne porte pas encore de signature de l’éditeur.")}</p>
+              <p className="fine">{t("This check finds a damaged download. The beta does not carry a publisher signature yet.", "Ce contrôle repère un téléchargement abîmé. La bêta ne porte pas encore de signature de l’éditeur.")}</p>
             </details>
           </section>
 
@@ -112,7 +112,7 @@ export default function Download({ theme }) {
 
           <section id="limites">
             <div className="card ink limits">
-              <h3>{t("This is an alpha.", "C’est une alpha.")} <span>{t("Keep it in a virtual machine.", "Gardez-la dans une machine virtuelle.")}</span></h3>
+              <h3>{t("This is a beta.", "C’est une bêta.")} <span>{t("Keep it in a virtual machine.", "Gardez-la dans une machine virtuelle.")}</span></h3>
               <ul>
                 <li>{t("Do not install it on a real PC or from a USB stick: that is not tested.", "Ne l’installez pas sur un vrai PC ni depuis une clé USB\u00a0: ce n’est pas testé.")}</li>
                 <li>{t("No dual boot and no disk encryption yet.", "Pas encore de double démarrage ni de chiffrement du disque.")}</li>

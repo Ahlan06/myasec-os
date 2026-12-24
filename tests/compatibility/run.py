@@ -38,13 +38,16 @@ lsblk -dnbo NAME,TYPE,SIZE | awk '$2=="disk" && $3>40000000000 {print $1, $3; ex
 interface=$(ls /sys/class/net | grep -v '^lo$' | head -n1)
 test -n "$interface" && say network "$(basename "$(readlink -f "/sys/class/net/$interface/device/driver")")" || say network none
 say failed "$(systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd, | head -c 200)"
+# Share of one core used to draw a desktop where nothing moves.
+ticks() { awk '{print $14+$15}' "/proc/$(pgrep -x kwin_wayland)/stat"; }
+sleep 30; before=$(ticks); sleep 10; say drawing "$((($(ticks) - before) / 10))"
 # Each tool has 45 seconds. A slow virtual disk may need a second try, once the files are in memory.
 check() { tools=$(python /usr/share/myasec/toolbox/verify.py 2>&1); }
 if check; then say tools yes; elif check; then say tools yes; say tools_retry yes; else say tools no; tail -n 12 <<< "$tools"; fi
 printf 'SEEN:%s\n' done
 """
 KEYS = ("desktop", "uefi", "kernel", "virtualization", "processors", "memory", "display", "resolution",
-        "disk", "disk_gib", "network", "failed", "tools", "tools_retry")
+        "disk", "disk_gib", "network", "failed", "drawing", "tools", "tools_retry")
 
 
 def read(output):
@@ -71,7 +74,8 @@ def boot(name, folder):
     subprocess.run(["sha256sum", "-c", "SHA256SUMS"], cwd=folder, check=True)
     out = Path("out")
     out.mkdir(exist_ok=True)
-    result = {"configuration": name, "image": images[0].name, "settings": QEMU.get(name) or VIRTUALBOX[name],
+    processor = re.search(r"model name\s*: (.*)", Path("/proc/cpuinfo").read_text())
+    result = {"configuration": name, "host": processor[1] if processor else None, "image": images[0].name, "settings": QEMU.get(name) or VIRTUALBOX[name],
               "sha256": (folder / "SHA256SUMS").read_text().split()[0]}
     with tempfile.TemporaryDirectory() as tmp:
         vm = machine(Path(tmp), images[0], name)
@@ -90,18 +94,13 @@ def boot(name, folder):
             result["ready_s"] = round(time.monotonic() - start, 1)
             time.sleep(5)
             vm.picture(out / f"{name}.png")
-            # Units that systemd had to kill, with their time since the start of the machine.
-            vm.send("(journalctl --user -f -n0 -o short-monotonic | grep --line-buffered -E 'timed out|Stopping|Stopped|Killing' > /dev/ttyS0 &) 2>/dev/null\n")
-            time.sleep(2)
-            vm.send("systemctl --no-ask-password poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown\n")
+            # Bash must not stay on the serial console: it can ignore the end of the session, and systemd
+            # then waits 90 seconds for it. A machine without a serial port has no such shell.
+            vm.send("systemctl --no-ask-password poweroff || busctl --user call org.kde.Shutdown /Shutdown org.kde.Shutdown logoutAndShutdown; exec sleep 600\n")
             started = time.monotonic()
             result["shutdown"] = vm.finish()
             result["shutdown_s"] = round(time.monotonic() - started, 1)
             result["shutdown_silences"] = vm.silences
-            result["shutdown_killed"] = sorted(set(re.findall(r"([\w@.-]+\.(?:service|scope)): State '[\w-]+' timed out",
-                                                              vm.log.decode(errors="replace"))))
-            print(*[line.strip()[-170:] for line in vm.log.decode(errors="replace").splitlines()
-                    if re.match(r"\s*\[ *\d+\.\d+\] myasec-live systemd", line)], sep="\n")
             wrong = problems(result["seen"])
             result["result"] = "passed" if not wrong and result["shutdown"] else "failed"
             result["problems"] = wrong + ([] if result["shutdown"] else ["shutdown"])

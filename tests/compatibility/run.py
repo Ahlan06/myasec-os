@@ -38,9 +38,15 @@ lsblk -dnbo NAME,TYPE,SIZE | awk '$2=="disk" && $3>40000000000 {print $1, $3; ex
 interface=$(ls /sys/class/net | grep -v '^lo$' | head -n1)
 test -n "$interface" && say network "$(basename "$(readlink -f "/sys/class/net/$interface/device/driver")")" || say network none
 say failed "$(systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd, | head -c 200)"
+busy() { top -b -n2 -d6 -w 160 | awk '/^top/ {n++} n==2' | head -n 16; free -m | tail -n 2; cat /proc/pressure/*; }
+echo BUSY-BEFORE; busy
+( sleep 20; echo BUSY-DURING; busy ) &
 # Each tool has 45 seconds. A slow virtual disk may need a second try, once the files are in memory.
 check() { tools=$(python /usr/share/myasec/toolbox/verify.py 2>&1); }
 if check; then say tools yes; elif check; then say tools yes; say tools_retry yes; else say tools no; tail -n 12 <<< "$tools"; fi
+wait
+echo BUSY-AFTER $SECONDS; busy
+pkill -0 -a -f brave; journalctl --user -b --no-pager -o short-monotonic | grep -iE 'brave|plasmashell|kactivity|error' | tail -n 25 | cut -c1-200
 printf 'SEEN:%s\n' done
 """
 KEYS = ("desktop", "uefi", "kernel", "virtualization", "processors", "memory", "display", "resolution",

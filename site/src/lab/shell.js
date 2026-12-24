@@ -2,13 +2,16 @@ import { dump, filter, read as packets } from "./capture.js";
 import * as disk from "./files.js";
 import * as mission from "./mission.js";
 import * as net from "./net.js";
+import { RELEASE } from "../data/release.js";
 import versions from "./versions.json" with { type: "json" };
+
+const number = RELEASE.version.split(" ")[0];
 
 // Commands whose name differs from their package.
 const PACKAGE = {
   tshark: "wireshark-cli", wireshark: "wireshark-qt", dig: "bind", nslookup: "bind", host: "bind", http: "httpie", exiftool: "perl-image-exiftool", gpg: "gnupg",
   "keepassxc-cli": "keepassxc", wg: "wireguard-tools", ssh: "openssh", tofu: "opentofu", ansible: "ansible-core", gh: "github-cli", aws: "aws-cli-v2", az: "azure-cli",
-  gcloud: "google-cloud-cli", nvim: "neovim", pipx: "python-pipx", python3: "python", rg: "ripgrep", sqlite3: "sqlite", mcli: "minio-client", netstat: "net-tools", kubens: "kubectx"
+  gcloud: "google-cloud-cli", nvim: "neovim", "brave-browser": "myasec-brave", brave: "myasec-brave", pipx: "python-pipx", python3: "python", rg: "ripgrep", sqlite3: "sqlite", mcli: "minio-client", netstat: "net-tools", kubens: "kubectx"
 };
 const packageOf = name => (Object.hasOwn(PACKAGE, name) ? PACKAGE[name] : Object.hasOwn(versions, name) ? name : null);
 
@@ -242,8 +245,8 @@ Reliez-les avec | ; && et >. Les autres outils de Myasec OS donnent leur version
       return args.includes("-base64") ? btoa(String.fromCharCode(...data)) : [...data].map(b => b.toString(16).padStart(2, "0")).join("");
     },
 
-    fastfetch: () => [`live@myasec-live`, `----------------`, `OS        Myasec OS 0.6.1 Alpha x86_64`, `Kernel    Linux ${versions.linux}`, `Fallback  Linux LTS ${versions["linux-lts"]}`, `DE        KDE Plasma ${versions["plasma-desktop"]}`,
-      `Shell     bash ${versions.bash}`, `Packages  ${t("versions of the 0.6.1 ISO", "versions de l’ISO 0.6.1")}`, "", t("You are in a web page. The real system runs in a virtual machine.", "Vous êtes dans une page web. Le vrai système tourne dans une machine virtuelle.")].join("\n"),
+    fastfetch: () => [`live@myasec-live`, `----------------`, `OS        Myasec OS ${RELEASE.version} x86_64`, `Kernel    Linux ${versions.linux}`, `Fallback  Linux LTS ${versions["linux-lts"]}`, `DE        KDE Plasma ${versions["plasma-desktop"]}`,
+      `Shell     bash ${versions.bash}`, `Packages  ${t(`versions of the ${number} ISO`, `versions de l’ISO ${number}`)}`, "", t("You are in a web page. The real system runs in a virtual machine.", "Vous êtes dans une page web. Le vrai système tourne dans une machine virtuelle.")].join("\n"),
     pacman: args => {
       if (!args[0]?.startsWith("-Q")) return known("pacman", args);
       const wanted = args.slice(1);
@@ -261,7 +264,7 @@ Reliez-les avec | ; && et >. Les autres outils de Myasec OS donnent leur version
     const found = packageOf(name);
     if (!found) fail(`bash: ${name}: ${t("command not found. Type help.", "commande introuvable. Tapez help.")}`);
     const short = versions[found].replace(/^\d+:/, "");
-    if (args.some(arg => /^(-v|-V|--version|version)$/.test(arg))) return `${name} ${short}  (${t("package in the 0.6.1 ISO", "paquet de l’ISO 0.6.1")})`;
+    if (args.some(arg => /^(-v|-V|--version|version)$/.test(arg))) return `${name} ${short}  (${t(`package in the ${number} ISO`, `paquet de l’ISO ${number}`)})`;
     return fail(t(`${name} is installed in Myasec OS, but it cannot run in a web page.\nIts version there: ${short}`, `${name} est installé dans Myasec OS, mais ne peut pas tourner dans une page web.\nSa version là-bas\u00a0: ${short}`));
   };
   const run1 = ([name, ...args], stdin, signal) => {

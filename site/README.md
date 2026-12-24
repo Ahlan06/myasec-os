@@ -56,7 +56,7 @@ Dans le Toolbox du site, « Ouvrir » lance un outil qui marche dans le navigate
 - **Internet** : recherche sur Wikipédia et ouverture des sites qui l'acceptent. Les autres s'ouvrent dans un onglet.
 - **Métadonnées**, **mots de passe** et **Kate**.
 
-Aucun serveur ne nous appartient : les questions partent du navigateur vers `dns.google` (ou `cloudflare-dns.com`), `rdap.org`, Wikipédia, ou l'adresse demandée. Les fichiers ouverts ne sont jamais envoyés. `src/lab/versions.json` vient des paquets de l'ISO 0.6.1.
+Aucun serveur ne nous appartient : les questions partent du navigateur vers `dns.google` (ou `cloudflare-dns.com`), `rdap.org`, Wikipédia, ou l'adresse demandée. Les fichiers ouverts ne sont jamais envoyés. `src/lab/versions.json` vient des paquets de l'ISO 0.7.
 
     npm test    # lecture des captures comparée au vrai TShark s'il est installé
 

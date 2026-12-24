@@ -23,7 +23,7 @@ The desktop (`plasmashell`, 353 MiB) and the display (`kwin_wayland`, 234 MiB) t
 
 ## Virtual machines tried
 
-Booting the ISO to the desktop, checking the offline tools, detecting a 48 GiB disk and shutting down. [Results and captures](https://github.com/Ahlan06/myasec-os/actions/runs/51655680841).
+Booting the ISO to the desktop, checking the offline tools, detecting a 48 GiB disk and shutting down. [Results and captures](https://github.com/Ahlan06/myasec-os/actions/runs/51663141807) with the 0.7 ISO built from `main`.
 
 | Software | Virtual hardware | Result |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ With the `vboxvideo` driver, KWin redraws the screen without pause, even when no
 
 - The fault was already in 0.6.1. It comes neither from Brave nor from the Myasec panels and widgets: it stays when all of them are removed. It does not come from the resolution either: QEMU at 1024 × 768 does not have it.
 - The exact fault in KWin or in the `vboxvideo` driver is not identified, so it is not fixed.
-- In total, images with Brave failed this test 5 times out of 7, and images without it 0 times out of 7. Yet seven duration measurements per image show no slowdown with 0.7. The speed of GitHub machines varies a lot. A worsening remains possible but is not demonstrated.
+- In total, images with Brave failed this test 6 times out of 8, and images without it 0 times out of 7. Yet seven duration measurements per image show no slowdown with 0.7. The speed of GitHub machines varies a lot. A worsening with 0.7 is therefore likely, but its cause is not demonstrated.
 
 ### Shutting down in VirtualBox
 

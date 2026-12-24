@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, MotionConfig, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { NEWS, inEnglish } from "../data/content.js";
 import { THEMES } from "../data/themes.js";
+import { RELEASE } from "../data/release.js";
 import { useT } from "../i18n.jsx";
 import Fluid from "../fluid/Fluid.jsx";
 import Film, { firstPicture } from "./Film.jsx";
@@ -49,7 +50,7 @@ export default function Landing({ theme, setTheme }) {
           <section className="hero" id="presentation">
             <Title as="h1" go={go} lead="Myasec OS." rest={t("The Linux desktop for security, DevOps and cloud.", "Le bureau Linux pour la sécurité, le\u00a0DevOps et le cloud.")} />
             <Late className="offer" go={go} wait={0.5}>
-              <p>{t("Arch Linux and KDE Plasma, with 71 packages already installed. Version 0.6.1 alpha, for virtual machines.", "Arch Linux et KDE Plasma, avec 71 paquets déjà installés. Version 0.6.1 alpha, pour machine virtuelle.")}</p>
+              <p>{t(`Arch Linux and KDE Plasma, with 71 packages and the Brave browser already installed. Version ${RELEASE.version}, for virtual machines.`, `Arch Linux et KDE Plasma, avec 71 paquets et le navigateur Brave déjà installés. Version ${RELEASE.version}, pour machine virtuelle.`)}</p>
               <p className="actions"><a className="cta" href="#outils">{t("Try Toolbox", "Tester le Toolbox")}</a><a href="#telecharger">{t("Download the ISO", "Télécharger l’ISO")}</a></p>
             </Late>
             <Rise go={go} wait={0.65}><Stage>

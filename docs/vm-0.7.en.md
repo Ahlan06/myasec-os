@@ -23,7 +23,7 @@ The desktop (`plasmashell`, 353 MiB) and the display (`kwin_wayland`, 234 MiB) t
 
 ## Virtual machines tried
 
-Booting the ISO to the desktop, checking the offline tools, detecting a 48 GiB disk and shutting down. [Results and captures](https://github.com/Ahlan06/myasec-os/actions/runs/51644251492).
+Booting the ISO to the desktop, checking the offline tools, detecting a 48 GiB disk and shutting down. [Results and captures](https://github.com/Ahlan06/myasec-os/actions/runs/51655680841).
 
 | Software | Virtual hardware | Result |
 | --- | --- | --- |
@@ -33,13 +33,32 @@ Booting the ISO to the desktop, checking the offline tools, detecting a 48 GiB d
 | QEMU 8.2 | i440FX, VGA display, IDE disk | Passed |
 | QEMU 8.2 | “VMware SVGA” display | Failed with the 0.6.1 image, no picture. Not tried again |
 | VirtualBox 7.2 | EFI, VMSVGA display, SATA disk | Passed |
-| VirtualBox 7.2 | EFI, VBoxSVGA display, SATA disk | Failed: the desktop opens, but some tools do not answer within 45 seconds |
+| VirtualBox 7.2 | EFI, VBoxSVGA display, SATA disk | Avoid: the desktop opens, but it is very slow (see below) |
 
-**In VirtualBox, choose VMSVGA.** The desktop and tools are ready in 56 seconds, and shutting down takes 25 seconds. With VBoxSVGA, drawing the desktop keeps almost a whole core busy. The 0.6.1 image still passed this test. The 0.7 image failed it three times out of three, and the cause is not established.
+**In VirtualBox, choose VMSVGA.** The desktop and tools are ready in 34 to 56 seconds, and shutting down takes 13 to 17 seconds with the 0.7 image.
+
+### Why VBoxSVGA fails
+
+With the `vboxvideo` driver, KWin redraws the screen without pause, even when nothing moves. It keeps about one core of the two busy. Everywhere else it stays at 0%. Some tools then exceed the 45 seconds allowed by the test, mostly `aws` and `ansible`. In one run with the image without Brave, `aws` took 103 seconds, then 0.5 seconds once the desktop was stopped.
+
+| Image | Share of a core used for drawing | Tools under 45 s |
+| --- | --- | --- |
+| [Published 0.6.1](https://github.com/Ahlan06/myasec-os/actions/runs/51657598175), without Brave | 92% | Yes |
+| [Last image without Brave](https://github.com/Ahlan06/myasec-os/actions/runs/51657616898) | 108% | Yes |
+| [0.7](https://github.com/Ahlan06/myasec-os/actions/runs/51655680841) | 81% | No |
+
+- The fault was already in 0.6.1. It comes neither from Brave nor from the Myasec panels and widgets: it stays when all of them are removed. It does not come from the resolution either: QEMU at 1024 × 768 does not have it.
+- The exact fault in KWin or in the `vboxvideo` driver is not identified, so it is not fixed.
+- In total, images with Brave failed this test 5 times out of 7, and images without it 0 times out of 7. Yet seven duration measurements per image show no slowdown with 0.7. The speed of GitHub machines varies a lot. A worsening remains possible but is not demonstrated.
+
+### Shutting down in VirtualBox
+
+The shutdowns of more than 80 seconds published earlier came from the test: a shell stayed open on the serial port, and systemd waited 90 seconds for it. Without that shell, shutting down takes 10 to 17 seconds, with 0.6.1 as with 0.7. A VirtualBox VM has no serial port by default.
 
 ## Limits
 
 - VirtualBox was tried on a Linux host that is itself virtual. Neither Windows nor macOS was used as the host.
 - These tests boot the ISO. Full installation is only verified in QEMU with a VirtIO disk.
+- Shutting down a VirtualBox VM without a serial port could not be measured: the virtual power button did not turn it off within four minutes. The cause was not looked into.
 - VMware, Hyper-V, Proxmox, UTM and physical PCs are not tested.
 - A recognized network driver does not prove an Internet connection.

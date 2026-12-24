@@ -1,4 +1,5 @@
 """A03. Operate the real wizard, then boot only the disposable disk."""
+import base64
 from contextlib import contextmanager
 import json
 from pathlib import Path
@@ -15,7 +16,7 @@ import performance
 import recovery
 import security
 import updates
-from boot import capture, firmware, iso, kvm_available, live_console, out
+from boot import capture, firmware, iso, kvm_available, live_console, out, page
 
 
 def azerty(key):
@@ -303,6 +304,11 @@ with tempfile.TemporaryDirectory() as name:
                 verify("""test "$(readlink /etc/localtime)" = /usr/share/zoneinfo/Europe/Paris && grep -Fxq 'LANG=en_US.UTF-8' /etc/locale.conf && grep -Fxq 'LC_TIME=fr_FR.UTF-8' /etc/locale.conf""", "location")
                 verify("""systemctl is-active --quiet ufw && sudo -n env LC_ALL=C ufw status verbose | grep -q '^Status: active' && sudo -n env LC_ALL=C ufw status verbose | grep -q 'deny (incoming)'""", "firewall")
                 security.verify(send, wait)
+                verify("""pacman -Q myasec-brave && ! pacman -Sl myasec-local 2>/dev/null && systemctl is-enabled --quiet myasec-browser.timer""", "browser")
+                script = base64.b64encode(page.encode()).decode()
+                verify(f"base64 -d <<< {script} | bash", "browser-page", 60)
+                # No network in this machine: the daily update must end quietly.
+                verify("sudo -n systemctl start myasec-browser.service && ! systemctl --failed --no-legend | grep -q myasec-browser", "browser-offline", 90)
             elif visit == 1:
                 screen("resumed")
                 screen("themes", "ret", "2")

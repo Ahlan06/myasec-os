@@ -1,0 +1,23 @@
+name: Browser package
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['packages/brave.py', 'packages/myasec-browser.*', 'tests/browser.sh', 'tests/page.sh', 'tests/test_browser.py', '.github/workflows/browser.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 tests/test_browser.py
+      - name: Build, update and remove the real release in a new Arch system
+        run: |
+          # Privileged: the browser's sandbox and a machine without network need namespaces.
+          docker run --rm --privileged -v "$PWD:/src:ro" archlinux:base bash -ec '
+            pacman -Syu --noconfirm archlinux-keyring python
+            bash /src/tests/browser.sh'

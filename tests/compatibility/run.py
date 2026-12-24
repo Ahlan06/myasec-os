@@ -38,45 +38,6 @@ lsblk -dnbo NAME,TYPE,SIZE | awk '$2=="disk" && $3>40000000000 {print $1, $3; ex
 interface=$(ls /sys/class/net | grep -v '^lo$' | head -n1)
 test -n "$interface" && say network "$(basename "$(readlink -f "/sys/class/net/$interface/device/driver")")" || say network none
 say failed "$(systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd, | head -c 200)"
-up() { cut -d' ' -f1 /proc/uptime; }
-use() { top -b -n2 -d12 -w 150 | awk -v t="$1" '/^top/ {n++} n==2 && (/Cpu/ || /kwin|plasmash|kstats|Xwayl/) {print "USE", t, $0}'; }
-awk '/model name/ {print "CPU", $0; exit}' /proc/cpuinfo
-echo "T desktop $(up)"
-python -u /usr/share/myasec/toolbox/verify.py 2>&1 | while IFS= read -r l; do case $l in Checking*|Verif*|*Timeout*) echo "T $(up) $l";; esac; done
-echo "T end $(up)"; say tools yes
-use idle
-t=$(up); aws --version >/dev/null; echo "T aws $t $(up)"
-grep -E 'vbox|LOC|CAL' /proc/interrupts | cut -c1-60; sleep 10; grep -E 'vbox|LOC|CAL' /proc/interrupts | cut -c1-60
-systemctl --user stop plasma-plasmashell; sleep 6; use no-shell
-t=$(up); aws --version >/dev/null; echo "T aws-no-shell $t $(up)"
-systemctl --user start plasma-plasmashell; sleep 45; use shell-again
-printf 'SEEN:%s\n' done
-"""
-import os
-if os.environ.get("KIND") == "shutdown":
-    PROBE = r"""
-# Ansible refuses to start without UTF-8.
-export LC_ALL=C.UTF-8 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
-say() { printf 'SEEN_%s=%s\n' "$1" "$2"; }
-for i in {1..150}; do
-    if busctl --user status org.kde.plasmashell && busctl --user status org.kde.KWin; then break; fi >/dev/null 2>&1
-    sleep 2
-done
-busctl --user status org.kde.plasmashell >/dev/null 2>&1 && say desktop yes || say desktop no
-test -d /sys/firmware/efi && say uefi yes || say uefi no
-say kernel "$(uname -r)"
-say virtualization "$(systemd-detect-virt --vm)"
-say processors "$(nproc)"
-say memory "$(awk '/^MemTotal/ {print int($2/1024)}' /proc/meminfo)"
-for card in /sys/class/drm/card[0-9]; do
-    say display "$(basename "$(readlink -f "$card/device/driver")")"
-    say resolution "$(cat "$card"-*/modes 2>/dev/null | head -n1)"
-    break
-done
-lsblk -dnbo NAME,TYPE,SIZE | awk '$2=="disk" && $3>40000000000 {print $1, $3; exit}' | { read -r disk size; say disk "$disk"; say disk_gib "$((size/1024**3))"; }
-interface=$(ls /sys/class/net | grep -v '^lo$' | head -n1)
-test -n "$interface" && say network "$(basename "$(readlink -f "/sys/class/net/$interface/device/driver")")" || say network none
-say failed "$(systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd, | head -c 200)"
 # Each tool has 45 seconds. A slow virtual disk may need a second try, once the files are in memory.
 check() { tools=$(python /usr/share/myasec/toolbox/verify.py 2>&1); }
 if check; then say tools yes; elif check; then say tools yes; say tools_retry yes; else say tools no; tail -n 12 <<< "$tools"; fi
@@ -125,7 +86,7 @@ def boot(name, folder):
             if len(payload) > 3500:
                 raise ValueError("The probe exceeds the serial line limit")
             vm.send(f"echo {payload} | base64 -d | gzip -d | bash\n")
-            result["seen"] = read(vm.wait("SEEN:done", 900))
+            result["seen"] = read(vm.wait("SEEN:done", 420))
             result["ready_s"] = round(time.monotonic() - start, 1)
             time.sleep(5)
             vm.picture(out / f"{name}.png")
@@ -144,12 +105,8 @@ def boot(name, folder):
             wrong = problems(result["seen"])
             result["result"] = "passed" if not wrong and result["shutdown"] else "failed"
             result["problems"] = wrong + ([] if result["shutdown"] else ["shutdown"])
-            if True:
-                text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07\x1b]*(\x07|\x1b.)", "", vm.log.decode(errors="replace").replace("\r", ""))
-                if os.environ.get("KIND") == "shutdown":
-                    print("LOGBEGIN", text[text.rindex("SEEN:done"):], "LOGEND", sep="\n")
-                else:
-                    print(*[l for l in text.splitlines() if re.search(r"^(T |USE |CPU)|vbox|LOC:|CAL:", l)], sep="\n")
+            if result["problems"]:
+                print(vm.log[-40000:].decode(errors="replace"))
         except Exception as error:
             result.update(result="failed", problems=[f"{type(error).__name__}: {error}"])
             try:

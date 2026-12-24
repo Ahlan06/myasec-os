@@ -12,9 +12,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [ab, shutdown]
-        image: [51638765907, 51638942625]
+        kind: [size-small, size-wide, vbox, parts, noserial, exec, bash]
+        image: [51638942625]
         n: [1, 2, 3]
+        exclude:
+          - {kind: size-small, n: 3}
+          - {kind: size-wide, n: 3}
+          - {kind: vbox, n: 3}
+          - {kind: parts, n: 3}
     steps:
       - uses: actions/checkout@v4
         with: {persist-credentials: false}
@@ -40,25 +45,13 @@ jobs:
           for module in kvm_intel kvm_amd kvm; do if lsmod | grep -q "^$module "; then sudo modprobe -r "$module"; fi; done
           sudo /sbin/vboxconfig
           VBoxManage --version
+      - name: QEMU
+        if: startsWith(matrix.kind, 'size')
+        run: |
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf acl > /dev/null
+          for m in kvm kvm_intel kvm_amd; do sudo modprobe $m || true; done
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
       - name: Boot
-        env:
-          KIND: ${{ matrix.kind }}
         run: |
           lscpu | grep 'Model name'
-          if test "$KIND" = shutdown; then
-            sudo apt-get install -y mtools xorriso > /dev/null
-            iso=$(ls image/*.iso)
-            xorriso -indev "$iso" -report_el_torito plain 2>/dev/null
-            lba=$(xorriso -indev "$iso" -report_el_torito plain 2>/dev/null | awk '/boot img/ && /UEFI/ {print $NF}')
-            fat="$iso@@$((lba * 2048))"
-            mdir -i "$fat" -b ::/loader/entries
-            for e in $(mdir -i "$fat" -b ::/loader/entries | grep conf); do
-              mcopy -n -i "$fat" "$e" entry.conf
-              sed -i '/^options /s/$/ systemd.journald.forward_to_console=1 systemd.journald.tty_path=\/dev\/ttyS0 systemd.journald.max_level_console=info systemd.show_status=1/' entry.conf
-              mcopy -o -i "$fat" entry.conf "$e"; cat entry.conf; rm entry.conf
-            done
-            (cd image && sha256sum *.iso > SHA256SUMS)
-            python3 tests/compatibility/run.py virtualbox-vmsvga-sata image
-          else
-            python3 tests/compatibility/run.py virtualbox-vboxsvga-sata image
-          fi
+          python3 tests/compatibility/exp.py "${{ matrix.kind }}" image

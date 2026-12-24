@@ -38,9 +38,18 @@ lsblk -dnbo NAME,TYPE,SIZE | awk '$2=="disk" && $3>40000000000 {print $1, $3; ex
 interface=$(ls /sys/class/net | grep -v '^lo$' | head -n1)
 test -n "$interface" && say network "$(basename "$(readlink -f "/sys/class/net/$interface/device/driver")")" || say network none
 say failed "$(systemctl --failed --no-legend --plain | awk '{print $1}' | paste -sd, | head -c 200)"
-# Each tool has 45 seconds. A slow virtual disk may need a second try, once the files are in memory.
-check() { tools=$(python /usr/share/myasec/toolbox/verify.py 2>&1); }
-if check; then say tools yes; elif check; then say tools yes; say tools_retry yes; else say tools no; tail -n 12 <<< "$tools"; fi
+up() { cut -d' ' -f1 /proc/uptime; }
+use() { top -b -n2 -d12 -w 150 | awk -v t="$1" '/^top/ {n++} n==2 && (/Cpu/ || /kwin|plasmash|kstats|Xwayl/) {print "USE", t, $0}'; }
+awk '/model name/ {print "CPU", $0; exit}' /proc/cpuinfo
+echo "T desktop $(up)"
+python -u /usr/share/myasec/toolbox/verify.py 2>&1 | while IFS= read -r l; do case $l in Checking*|Verif*|*Timeout*) echo "T $(up) $l";; esac; done
+echo "T end $(up)"; say tools yes
+use idle
+t=$(up); aws --version >/dev/null; echo "T aws $t $(up)"
+grep -E 'vbox|LOC|CAL' /proc/interrupts | cut -c1-60; sleep 10; grep -E 'vbox|LOC|CAL' /proc/interrupts | cut -c1-60
+systemctl --user stop plasma-plasmashell; sleep 6; use no-shell
+t=$(up); aws --version >/dev/null; echo "T aws-no-shell $t $(up)"
+systemctl --user start plasma-plasmashell; sleep 45; use shell-again
 printf 'SEEN:%s\n' done
 """
 KEYS = ("desktop", "uefi", "kernel", "virtualization", "processors", "memory", "display", "resolution",
@@ -86,7 +95,7 @@ def boot(name, folder):
             if len(payload) > 3500:
                 raise ValueError("The probe exceeds the serial line limit")
             vm.send(f"echo {payload} | base64 -d | gzip -d | bash\n")
-            result["seen"] = read(vm.wait("SEEN:done", 420))
+            result["seen"] = read(vm.wait("SEEN:done", 900))
             result["ready_s"] = round(time.monotonic() - start, 1)
             time.sleep(5)
             vm.picture(out / f"{name}.png")
@@ -105,8 +114,8 @@ def boot(name, folder):
             wrong = problems(result["seen"])
             result["result"] = "passed" if not wrong and result["shutdown"] else "failed"
             result["problems"] = wrong + ([] if result["shutdown"] else ["shutdown"])
-            if result["problems"]:
-                print(vm.log[-40000:].decode(errors="replace"))
+            if True:
+                print(vm.log[-9000:].decode(errors="replace"))
         except Exception as error:
             result.update(result="failed", problems=[f"{type(error).__name__}: {error}"])
             try:

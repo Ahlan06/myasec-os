@@ -1,0 +1,43 @@
+name: Experiment
+on:
+  push:
+    branches: [claude/vbox-experiment]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [51638765907, 51638942625]
+        n: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: myasec-os-*-x86_64
+          merge-multiple: true
+          path: image
+          run-id: ${{ matrix.image }}
+          github-token: ${{ github.token }}
+      - name: Install VirtualBox from Oracle's signed repository
+        run: |
+          # Oracle's public key is kept here: its website refuses some GitHub machines (error 410).
+          # Only the key with the fingerprint published on virtualbox.org/wiki/Linux_Downloads is accepted,
+          # and apt still checks the signature of the repository with it.
+          key=tests/compatibility/oracle-virtualbox.asc
+          test "$(gpg --show-keys --with-colons "$key" | awk -F: '$1=="pub" {pub=1} $1=="fpr" && pub {print $10; pub=0}')" = B9F8D658297AF3EFC18D5CDFA2F683C52980AECF
+          sudo gpg --yes --output /usr/share/keyrings/oracle.gpg --dearmor "$key"
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle.gpg] https://download.virtualbox.org/virtualbox/debian noble contrib" | sudo tee /etc/apt/sources.list.d/virtualbox.list
+          sudo apt-get update
+          sudo apt-get install -y "linux-headers-$(uname -r)" virtualbox-7.2
+          # Recent kernels reserve the processor for KVM as soon as it is loaded.
+          for module in kvm_intel kvm_amd kvm; do if lsmod | grep -q "^$module "; then sudo modprobe -r "$module"; fi; done
+          sudo /sbin/vboxconfig
+          VBoxManage --version
+      - name: Boot
+        run: python3 tests/compatibility/run.py virtualbox-vboxsvga-sata image

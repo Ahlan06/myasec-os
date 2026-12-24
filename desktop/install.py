@@ -213,6 +213,10 @@ DefaultDarkLookAndFeel=org.myasec.eclipse.desktop
 DefaultLightLookAndFeel=org.myasec.azur.desktop
 """)
 
+write(root / "etc/xdg/mimeapps.list", "[Default Applications]\n" + "".join(
+    f"{kind}=brave-browser.desktop\n" for kind in ("text/html", "application/xhtml+xml",
+    "x-scheme-handler/http", "x-scheme-handler/https", "x-scheme-handler/about", "x-scheme-handler/unknown")))
+
 # Global login screen, independent of the temporary live account.
 greeter = share / "sddm/themes/myasec"
 shutil.copytree(source / "greeter", greeter)

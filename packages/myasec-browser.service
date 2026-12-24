@@ -1,0 +1,16 @@
+[Unit]
+Description=Update the Brave browser from its signed release
+Documentation=https://github.com/Ahlan06/myasec-os/blob/main/packages/README.md
+ConditionPathExists=!/run/archiso
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python -I /usr/lib/myasec-browser update
+TimeoutStartSec=30min
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=yes
+ProtectHome=yes
+NoNewPrivileges=yes

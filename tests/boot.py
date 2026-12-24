@@ -51,6 +51,10 @@ export QT_QPA_PLATFORM=wayland
 test -r /usr/share/applications/myasec-welcome.desktop && ! test -f /etc/xdg/autostart/myasec-welcome.desktop || { echo TOOL_ERROR; exit 1; }
 python /usr/share/myasec/toolbox/verify.py || { echo TOOL_ERROR; exit 1; }
 printf 'TOOLS:%s\n' ready
+# The sandbox stays on: Brave refuses to start when it cannot use it.
+test "$(xdg-mime query default x-scheme-handler/https)" = brave-browser.desktop || { echo TOOL_ERROR; exit 1; }
+timeout 90 brave-browser --headless=new --disable-gpu --user-data-dir="$(mktemp -d)" --dump-dom 'data:text/html,<title>x</title><p>page</p>' 2>/dev/null | grep -q '<p>page</p>' || { echo TOOL_ERROR; exit 1; }
+printf 'BROWSER:%s\n' "$(brave-browser --version)"
 if test "$CHECK_THEMES" = 1; then
   sleep 6
   test "$(plasma-apply-lookandfeel --list | grep -c '^org.myasec')" -eq 3 || { echo THEME_ERROR; exit 1; }

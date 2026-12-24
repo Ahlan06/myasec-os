@@ -73,6 +73,19 @@ g++ -std=c++20 -O2 -fPIC -shared /src/apps/toolbox/blur.cpp -I/usr/include/KF6/K
 mapfile -t requested < <(cat "$p/packages.x86_64" out/toolbox-profiles.txt)
 pacman -Sp --noconfirm --print-format '%n %v' "${requested[@]}" > out/profile-resolution.txt
 pacman -Q archiso > out/builder.txt
+# Brave comes from its own signed repository, repackaged without running anything from it.
+python -I /src/packages/brave.py build "$stage/local"
+repo-add -q "$stage/local/myasec-local.db.tar.gz" "$stage"/local/myasec-brave-*.pkg.tar
+printf '\n[myasec-local]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$stage/local" >> "$p/pacman.conf"
+echo myasec-brave >> "$p/packages.x86_64"
+install -Dm644 "$stage/local/brave-keyring.gpg" "$root/usr/share/myasec/brave-keyring.gpg"
+install -Dm755 /src/packages/brave.py "$root/usr/lib/myasec-browser"
+for unit in myasec-browser.service myasec-browser.timer; do
+  install -Dm644 "/src/packages/$unit" "$root/usr/lib/systemd/system/$unit"
+done
+mkdir -p "$units/timers.target.wants"
+ln -s /usr/lib/systemd/system/myasec-browser.timer "$units/timers.target.wants/"
+cp "$stage/local/brave.json" out/brave.txt
 mkarchiso -v -w "$stage/build" -o "$PWD/out" "$p"
 fs=$stage/build/x86_64/airootfs
 test -f "$fs/usr/share/wayland-sessions/plasma.desktop"
@@ -82,11 +95,13 @@ grep -Fxq 'ExecStart=/usr/bin/kwin_wayland_wrapper --xwayland' "$fs/usr/lib/syst
 test -x "$fs/usr/lib/myasec-recovery"
 test -s "$fs/usr/share/myasec/recovery/web/recovery.js"
 test ! -e "$fs/etc/pacman.d/hooks/00-myasec.hook"
+test -u "$fs/opt/brave.com/brave/chrome-sandbox"
+if grep -q myasec-local "$fs/etc/pacman.conf"; then exit 1; fi
 test "$(chroot "$fs" /usr/bin/id -gn live)" = live
 chroot "$fs" /usr/bin/ldd /usr/bin/calamares > out/installer-libs.txt
 if grep -q "not found" out/installer-libs.txt; then cat out/installer-libs.txt; exit 1; fi
 pacman -Q --root "$fs" > out/packages.txt
-chroot "$fs" /usr/bin/bash -ec 'for tool in wireshark aws az gcloud; do command -v "$tool"; done'
+chroot "$fs" /usr/bin/bash -ec 'for tool in wireshark aws az gcloud brave-browser; do command -v "$tool"; done'
 grep '^plasma-desktop 6\.' out/packages.txt
 cd out
 sha256sum "myasec-os-$version-alpha-x86_64.iso" > SHA256SUMS

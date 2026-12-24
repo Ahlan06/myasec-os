@@ -17,6 +17,7 @@ jobs:
       - run: python3 tests/test_browser.py
       - name: Build, update and remove the real release in a new Arch system
         run: |
-          docker run --rm -v "$PWD:/src:ro" archlinux:base bash -ec '
+          # Privileged: the browser's sandbox and a machine without network need namespaces.
+          docker run --rm --privileged -v "$PWD:/src:ro" archlinux:base bash -ec '
             pacman -Syu --noconfirm archlinux-keyring python
             bash /src/tests/browser.sh'

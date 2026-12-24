@@ -20,6 +20,17 @@ if ldd /opt/brave.com/brave/brave | grep 'not found'; then exit 1; fi
 if pacman -Ql myasec-brave | grep -E '/etc/|cron'; then exit 1; fi
 test "$(find /opt/brave.com -perm /6000)" = /opt/brave.com/brave/chrome-sandbox
 runuser -u nobody -- env HOME=/tmp/nobody brave-browser --version
+# Without network and with its sandbox, it must open a page and end by itself.
+useradd -m visitor
+page='data:text/html,<title>x</title><p>page</p>'
+start=$SECONDS
+code=0
+unshare --net runuser -u visitor -- timeout 100 brave-browser --headless=new --disable-gpu --user-data-dir=/home/visitor/probe --dump-dom "$page" > /tmp/page 2> /tmp/page.log || code=$?
+echo "Offline page: exit $code after $((SECONDS - start)) s"
+tail -c 3000 /tmp/page.log
+head -c 600 /tmp/page
+grep -q '<p>page</p>' /tmp/page
+test "$code" = 0
 pacman -R --noconfirm myasec-brave
 python -I /src/packages/brave.py update | grep -F 'not installed'
 test ! -e /opt/brave.com/brave/brave

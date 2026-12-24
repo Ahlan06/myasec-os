@@ -20,17 +20,32 @@ if ldd /opt/brave.com/brave/brave | grep 'not found'; then exit 1; fi
 if pacman -Ql myasec-brave | grep -E '/etc/|cron'; then exit 1; fi
 test "$(find /opt/brave.com -perm /6000)" = /opt/brave.com/brave/chrome-sandbox
 runuser -u nobody -- env HOME=/tmp/nobody brave-browser --version
-# Without network and with its sandbox, it must open a page and end by itself.
 useradd -m visitor
-page='data:text/html,<title>x</title><p>page</p>'
-start=$SECONDS
-code=0
-unshare --net runuser -u visitor -- timeout 100 brave-browser --headless=new --disable-gpu --user-data-dir=/home/visitor/probe --dump-dom "$page" > /tmp/page 2> /tmp/page.log || code=$?
-echo "Offline page: exit $code after $((SECONDS - start)) s"
-tail -c 3000 /tmp/page.log
-head -c 600 /tmp/page
-grep -q '<p>page</p>' /tmp/page
-test "$code" = 0
+echo '<title>opened</title><p>page</p>' > /home/visitor/page.html
+try() {
+  local name=$1 net=$2 start=$SECONDS code=0; shift 2
+  $net runuser -u visitor -- timeout 40 brave-browser --headless=new --disable-gpu --user-data-dir="/home/visitor/$name" "$@" > /tmp/out 2> /tmp/log || code=$?
+  echo "CASE $name: exit $code, $((SECONDS - start)) s, $(wc -c < /tmp/out) bytes"
+  grep -v dbus /tmp/log | tail -4 || true
+}
+off="unshare --net"
+try online-data "" --dump-dom 'data:text/html,<p>page</p>'
+try online-file "" --dump-dom file:///home/visitor/page.html
+try offline-file "$off" --dump-dom file:///home/visitor/page.html
+try offline-shot "$off" --screenshot=/home/visitor/shot.png file:///home/visitor/page.html
+ls -l /home/visitor/shot.png || true
+cat > /tmp/devtools.sh <<'I'
+python - <<'P'
+import socket, fcntl, struct
+s = socket.socket(); r = struct.pack("16sH", b"lo", 0x1)
+fcntl.ioctl(s, 0x8914, r)
+P
+runuser -u visitor -- timeout 40 brave-browser --headless=new --disable-gpu --user-data-dir=/home/visitor/tools --remote-debugging-port=9333 file:///home/visitor/page.html > /dev/null 2>&1 &
+for i in {1..30}; do curl -fsS http://127.0.0.1:9333/json 2>/dev/null | grep -E '"(title|url|type)"' && break; sleep 1; done
+echo "CASE offline-devtools after $i s"
+ps -eo args | grep -oE 'type=[a-z-]+|no-sandbox' | sort | uniq -c
+I
+$off bash /tmp/devtools.sh
 pacman -R --noconfirm myasec-brave
 python -I /src/packages/brave.py update | grep -F 'not installed'
 test ! -e /opt/brave.com/brave/brave

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: ['packages/brave.py', 'packages/myasec-browser.*', 'tests/browser.sh', 'tests/test_browser.py', '.github/workflows/browser.yml']
+    paths: ['packages/brave.py', 'packages/myasec-browser.*', 'tests/browser.sh', 'tests/page.sh', 'tests/test_browser.py', '.github/workflows/browser.yml']
 permissions:
   contents: read
 jobs:

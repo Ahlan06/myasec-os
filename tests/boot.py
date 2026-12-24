@@ -13,6 +13,7 @@ import tempfile
 import time
 
 out = Path("out")
+page = (Path(__file__).parent / "page.sh").read_text()
 version = (Path(__file__).resolve().parents[1] / "iso/VERSION").read_text().strip()
 iso = out / f"myasec-os-{version}-alpha-x86_64.iso"
 live_console = f"Myasec OS {version} Alpha | Live console".encode()
@@ -53,7 +54,8 @@ python /usr/share/myasec/toolbox/verify.py || { echo TOOL_ERROR; exit 1; }
 printf 'TOOLS:%s\n' ready
 # The sandbox stays on: Brave refuses to start when it cannot use it.
 test "$(xdg-mime query default x-scheme-handler/https)" = brave-browser.desktop || { echo TOOL_ERROR; exit 1; }
-timeout 90 brave-browser --headless=new --disable-gpu --user-data-dir="$(mktemp -d)" --dump-dom 'data:text/html,<title>x</title><p>page</p>' 2>/dev/null | grep -q '<p>page</p>' || { echo TOOL_ERROR; exit 1; }
+(
+@PAGE@) || { echo TOOL_ERROR; exit 1; }
 printf 'BROWSER:%s\n' "$(brave-browser --version)"
 if test "$CHECK_THEMES" = 1; then
   sleep 6
@@ -343,7 +345,7 @@ def boot(attempt):
                     data += chunk
                     if not sent and live_console in data:
                         time.sleep(2)
-                        payload = base64.b64encode(gzip.compress((f"CHECK_THEMES={int(attempt == 1)}\n" + probe).encode()))
+                        payload = base64.b64encode(gzip.compress((f"CHECK_THEMES={int(attempt == 1)}\n" + probe.replace("@PAGE@", page)).encode()))
                         if len(payload) > 4000:
                             raise ValueError("Serial probe exceeds terminal line limit")
                         vm.stdin.write(b"echo " + payload + b" | base64 -d | gzip -d | bash\n")

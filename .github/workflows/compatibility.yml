@@ -1,0 +1,83 @@
+name: Virtual machine compatibility
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Run of the ISO workflow to test. Empty for the last successful one on main.
+        type: string
+  pull_request:
+    paths: ['tests/compatibility/**', '.github/workflows/compatibility.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ inputs.run }}
+        run: |
+          runs="repos/$GITHUB_REPOSITORY/actions"
+          run=$WANTED
+          if test -z "$run"; then
+            run=$(gh api "$runs/workflows/alpha.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          fi
+          [[ $run =~ ^[0-9]+$ ]]
+          gh api "$runs/runs/$run" --jq '"ISO from \(.html_url), \(.head_sha)"' | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+  boot:
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration:
+          - q35-virtio-minimum
+          - q35-vga-sata
+          - q35-vga-nvme
+          - i440fx-vga-ide
+          - virtualbox-vmsvga-sata
+          - virtualbox-vboxsvga-sata
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: myasec-os-*-x86_64
+          merge-multiple: true
+          path: image
+          run-id: ${{ needs.image.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Install QEMU
+        if: startsWith(matrix.configuration, 'virtualbox') == false
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf acl
+          sudo setfacl -m "u:$USER:rw" /dev/kvm
+      - name: Install VirtualBox from Oracle's signed repository
+        if: startsWith(matrix.configuration, 'virtualbox')
+        run: |
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 --proto '=https' https://www.virtualbox.org/download/oracle_vbox_2016.asc -o oracle.asc
+          # Fingerprint published on virtualbox.org/wiki/Linux_Downloads.
+          gpg --show-keys --with-colons oracle.asc | awk -F: '$1=="fpr" {print $10; exit}' | grep -Fx B9F8D658297AF3EFC18D5CDFA2F683C52980AECF
+          sudo gpg --yes --output /usr/share/keyrings/oracle.gpg --dearmor oracle.asc
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle.gpg] https://download.virtualbox.org/virtualbox/debian noble contrib" | sudo tee /etc/apt/sources.list.d/virtualbox.list
+          sudo apt-get update
+          sudo apt-get install -y "linux-headers-$(uname -r)" virtualbox-7.2
+          # Recent kernels reserve the processor for KVM as soon as it is loaded.
+          for module in kvm_intel kvm_amd kvm; do if lsmod | grep -q "^$module "; then sudo modprobe -r "$module"; fi; done
+          sudo /sbin/vboxconfig
+          VBoxManage --version
+      - name: Boot the live ISO
+        run: python3 tests/compatibility/run.py "${{ matrix.configuration }}" image
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compatibility-${{ matrix.configuration }}
+          path: out/

@@ -2,7 +2,7 @@
 
 An Arch Linux distribution for cybersecurity, DevOps and cloud computing. Built for students and professionals who want a ready-to-use KDE Plasma 6 desktop.
 
-**0.6.1 Alpha** · [Get and verify the ISO](iso/README.md) · [Install in a VM](docs/installation-vm.en.md) · [Guide en français](docs/installation-vm.md)
+**0.6.1 Alpha** · [Get and verify the ISO](iso/README.md) · [Install in a VM](docs/installation-vm.en.md) · [Guide en français](docs/installation-vm.md) · [Measurements and tested VMs](docs/vm-0.7.en.md)
 
 Use a new, isolated x86-64 UEFI VM with Secure Boot off. Calamares erases the entire selected disk. This experimental build targets disposable virtual disks only.
 

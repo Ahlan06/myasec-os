@@ -15,8 +15,8 @@ import time
 out = Path("out")
 page = (Path(__file__).parent / "page.sh").read_text()
 version = (Path(__file__).resolve().parents[1] / "iso/VERSION").read_text().strip()
-iso = out / f"myasec-os-{version}-alpha-x86_64.iso"
-live_console = f"Myasec OS {version} Alpha | Live console".encode()
+iso = out / f"myasec-os-{version}-beta-x86_64.iso"
+live_console = f"Myasec OS {version} Beta | Live console".encode()
 firmware = Path("/usr/share/OVMF")
 def kvm_available():
     """Recheck permission for each VM. Device ACLs can change between boots."""

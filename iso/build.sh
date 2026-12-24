@@ -2,8 +2,8 @@
 set -euo pipefail
 [[ $EUID == 0 && $(uname -m) == x86_64 ]] || exit 1
 version=$(cat "$(dirname "$0")/VERSION")
-[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
-title="Myasec OS $version Alpha"
+[[ $version =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || exit 1
+title="Myasec OS $version Beta"
 stage=$(mktemp -d)
 p=$stage/profile
 mkdir -p out
@@ -18,7 +18,7 @@ file_permissions["/usr/lib/myasec-recovery"]="0:0:755"
 file_permissions["/usr/bin/calamares"]="0:0:755"
 file_permissions["/etc/sudoers.d/10-myasec-live"]="0:0:440"
 iso_name=myasec-os
-iso_version=$version-alpha
+iso_version=$version-beta
 iso_label=MYASEC_${version//./}
 iso_application="$title"
 iso_publisher="Myasec OS <https://github.com/Ahlan06/myasec-os>"
@@ -104,4 +104,4 @@ pacman -Q --root "$fs" > out/packages.txt
 chroot "$fs" /usr/bin/bash -ec 'for tool in wireshark aws az gcloud brave-browser; do command -v "$tool"; done'
 grep '^plasma-desktop 6\.' out/packages.txt
 cd out
-sha256sum "myasec-os-$version-alpha-x86_64.iso" > SHA256SUMS
+sha256sum "myasec-os-$version-beta-x86_64.iso" > SHA256SUMS

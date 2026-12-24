@@ -1,4 +1,4 @@
-name: Myasec OS 0.6.1 Alpha
+name: Myasec OS 0.7 Beta
 on:
   workflow_dispatch:
   push:
@@ -90,9 +90,9 @@ jobs:
             out/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: myasec-os-0.6.1-alpha-x86_64
+          name: myasec-os-0.7-beta-x86_64
           compression-level: 0
           path: |
-            out/myasec-os-0.6.1-alpha-x86_64.iso
+            out/myasec-os-0.7-beta-x86_64.iso
             out/SHA256SUMS
           if-no-files-found: error
